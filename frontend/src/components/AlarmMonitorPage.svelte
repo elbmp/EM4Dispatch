@@ -41,6 +41,7 @@
     MONITOR_GONGS,
     MONITOR_VOICES,
     loadMonitorSoundSettings,
+    monitorVoice,
     playMonitorAlarm,
     saveMonitorSoundSettings,
     stopMonitorAlarm,
@@ -204,7 +205,7 @@
           displayName: vehicleDisplayName(vehicle),
         }),
       );
-      playMonitorAlarm(alarmVehicles, monitorSound);
+      playMonitorAlarm(alarmVehicles, monitorSound, app.modId);
     }
     if (newEvent && (!firstPass || events.length > 1)) beginEventFocus(newEvent.id);
     else if (focusEventId !== null && !knownEventIds.has(focusEventId)) endEventFocus();
@@ -504,7 +505,7 @@
             <label class="sound-select">
               <span>Stimme</span>
               <select
-                value={monitorSound.voice}
+                value={monitorVoice(monitorSound, app.modId)}
                 disabled={!monitorSound.ttsEnabled}
                 onchange={(event) => updateMonitorSound({ voice: event.currentTarget.value as MonitorSoundSettings['voice'] })}
               >
@@ -528,7 +529,7 @@
             <button
               class="sound-test"
               disabled={monitorSound.volume === 0 || (!monitorSound.gongEnabled && !monitorSound.ttsEnabled)}
-              onclick={() => testMonitorAlarm(monitorSound)}
+              onclick={() => testMonitorAlarm(monitorSound, app.modId)}
             ><FaIcon icon={Volume2} size={14} /> Hörprobe abspielen</button>
           </div>
         </details>

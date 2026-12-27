@@ -101,12 +101,22 @@ describe('Alarmmonitor-Ton', () => {
   });
 });
 
-import { MONITOR_VOICES, saveMonitorSoundSettings } from './alarm-monitor-sound';
+import { MONITOR_VOICES, monitorVoice, saveMonitorSoundSettings } from './alarm-monitor-sound';
 
 describe('Alarmmonitor-Stimme', () => {
-  it('bietet Konrad und Marvin an und startet mit Konrad', () => {
-    expect(MONITOR_VOICES.map((voice) => voice.id)).toEqual(['konrad', 'marvin']);
-    expect(DEFAULT_MONITOR_SOUND_SETTINGS.voice).toBe('konrad');
+  it.each([['AUBMP', 'konrad'], [null, 'konrad'], ['ELBMP', 'thorsten'], ['AUBPlus', 'thorsten']])('startet bei %s mit %s', (modId, voice) => {
+    expect(MONITOR_VOICES.map((entry) => entry.id)).toEqual(['konrad', 'marvin', 'thorsten']);
+    expect(monitorVoice(DEFAULT_MONITOR_SOUND_SETTINGS, modId)).toBe(voice);
+    expect(monitorVoice({ ...DEFAULT_MONITOR_SOUND_SETTINGS, voice: 'marvin' }, modId)).toBe('marvin');
+  });
+
+  it('hat zu jedem Rufnamen jeder Stimme eine Datei', () => {
+    const files = Object.keys(import.meta.glob('/public/sounds/monitor/tts-*/**/*.{mp3,m4a}'));
+    const missing = MONITOR_VOICES.flatMap((voice) => [
+      `${voice.root}/intro.${voice.extension}`,
+      ...[...voice.callsigns].flatMap((callsign) => monitorVehicleSpeechSources(callsign, voice.id)),
+    ]).filter((source) => !files.includes(source.replace('.', '/public')));
+    expect(missing).toEqual([]);
   });
 
   it('spricht mit Marvin aus dem eigenen Ordner im m4a-Format', () => {
@@ -138,15 +148,17 @@ describe('Alarmmonitor-Stimme', () => {
     expect(monitorVehicleSpeechSources('4-VLF-1')).toEqual(['./sounds/monitor/tts-konrad/callsigns/4_vlf_1.mp3']);
   });
 
-  it('merkt sich die gewählte Stimme und fällt bei Unbekanntem auf Konrad zurück', () => {
+  it('merkt sich die gewählte Stimme und lässt bei Unbekanntem die Mod entscheiden', () => {
     let stored = '';
     saveMonitorSoundSettings(
       { ...DEFAULT_MONITOR_SOUND_SETTINGS, voice: 'marvin' },
       { setItem: (_key, value) => { stored = value; } },
     );
     expect(loadMonitorSoundSettings({ getItem: () => stored }).voice).toBe('marvin');
-    expect(loadMonitorSoundSettings({ getItem: () => JSON.stringify({ voice: 'siri', version: 2 }) }).voice).toBe('konrad');
-    // die abgelöste Microsoft-Stimme Conrad
-    expect(loadMonitorSoundSettings({ getItem: () => JSON.stringify({ voice: 'konrad', version: 2 }) }).voice).toBe('konrad');
+    expect(loadMonitorSoundSettings({ getItem: () => JSON.stringify({ voice: 'siri', version: 3 }) }).voice).toBeNull();
+    // bis Version 2 stand Konrad auch ohne eigene Wahl im Speicher
+    expect(loadMonitorSoundSettings({ getItem: () => JSON.stringify({ voice: 'konrad', version: 2 }) }).voice).toBeNull();
+    expect(loadMonitorSoundSettings({ getItem: () => JSON.stringify({ voice: 'marvin', version: 2 }) }).voice).toBe('marvin');
+    expect(loadMonitorSoundSettings({ getItem: () => JSON.stringify({ voice: 'konrad', version: 3 }) }).voice).toBe('konrad');
   });
 });

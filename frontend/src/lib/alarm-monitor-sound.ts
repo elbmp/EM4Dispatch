@@ -1,11 +1,14 @@
+import { isElbstadt } from './mod-brand';
+
 export type MonitorGongId = 'stuttgart' | 'hamburg' | 'soundxpro-fire-station';
-export type MonitorVoiceId = 'konrad' | 'marvin';
+export type MonitorVoiceId = 'konrad' | 'marvin' | 'thorsten';
 
 export interface MonitorSoundSettings {
   gongEnabled: boolean;
   ttsEnabled: boolean;
   gong: MonitorGongId;
-  voice: MonitorVoiceId;
+  /** null, solange niemand gewählt hat: dann entscheidet die Mod, siehe monitorVoice */
+  voice: MonitorVoiceId | null;
   volume: number;
 }
 
@@ -32,7 +35,7 @@ export const MONITOR_GONGS: ReadonlyArray<{ id: MonitorGongId; label: string; so
   },
 ];
 
-// Rufnamen des AUBMP, für beide Stimmen aufgenommen.
+// Rufnamen des AUBMP, für alle Stimmen aufgenommen.
 const AUBMP_MONITOR_CALLSIGNS = [
   '1_DLK_1', '1_ELW_1', '1_GWAS_1', '1_HLF_1', '1_HLF_2', '1_KDOW_1', '1_KLAF_1', '1_RTW_A',
   '11_HLF_1', '11_TLF_1',
@@ -45,7 +48,7 @@ const AUBMP_MONITOR_CALLSIGNS = [
   '72_NEF_A', '72_RTW_A', '72_RTW_B', '74_NEF_A', '74_RTW_A', '74_RTW_B',
   'CHRISTOPH_82', 'CHRISTOPH_84', '0_KLB_1', '0_FLB_1',
 ];
-// Nur Konrad (generiert). Für Marvin gibt es diese Aufnahmen nicht, eine fehlende Datei
+// Nur Konrad und Thorsten (generiert). Für Marvin gibt es diese Aufnahmen nicht, eine fehlende Datei
 // würde die Ansage beim ersten Submod-Fahrzeug abbrechen.
 const SUBMOD_MONITOR_CALLSIGNS = [
   '5_NEF_A', '6_NEF_A', '7_NEF_A', '32_NEF_A', '34_NEF_A', '35_NEF_A', '36_NEF_A', '37_NEF_A', '5_ITW_A', '2_MLF_1', '2_WLF_K_1', '6_RTW_A', '6_RTW_B', '7_RTW_A', '7_RTW_B',
@@ -57,9 +60,11 @@ const SUBMOD_MONITOR_CALLSIGNS = [
   // Elbstadt tauscht TLF, VLF und KEF zwischen den Wachen 2, 3 und 4
   '2_TLF_1', '4_VLF_1',
 ];
+const THORSTEN_MONITOR_CALLSIGNS = ['1_GWSAN_1', 'VA99_PKW_1', 'VA99_KLF_1'];
 
 // Vorab aufgenommene Fahrzeugansagen. Konrad ist die ElevenLabs-Stimme Konrad Fichte
 // aus scripts/generate-monitor-tts.py (mp3), Marvin eine eigene Aufnahme (m4a).
+// Thorsten kommt aus demselben Skript und spricht den Rettungsdienst von Elbstadt nach OPTA.
 export const MONITOR_VOICES: ReadonlyArray<{
   id: MonitorVoiceId;
   label: string;
@@ -81,18 +86,25 @@ export const MONITOR_VOICES: ReadonlyArray<{
     extension: 'm4a',
     callsigns: new Set(AUBMP_MONITOR_CALLSIGNS),
   },
+  {
+    id: 'thorsten',
+    label: 'Stimme Thorsten',
+    root: './sounds/monitor/tts-thorsten',
+    extension: 'mp3',
+    callsigns: new Set([...AUBMP_MONITOR_CALLSIGNS, ...SUBMOD_MONITOR_CALLSIGNS, ...THORSTEN_MONITOR_CALLSIGNS]),
+  },
 ];
 
 export const DEFAULT_MONITOR_SOUND_SETTINGS: MonitorSoundSettings = {
   gongEnabled: true,
   ttsEnabled: false,
   gong: 'stuttgart',
-  voice: 'konrad',
+  voice: null,
   volume: 0.7,
 };
 
 const SETTINGS_KEY = 'alarmMonitorSound';
-const SETTINGS_VERSION = 2;
+const SETTINGS_VERSION = 3;
 
 
 let activeAudio: HTMLAudioElement | null = null;
@@ -112,6 +124,11 @@ function isVoice(value: unknown): value is MonitorVoiceId {
   return MONITOR_VOICES.some((voice) => voice.id === value);
 }
 
+/** Die gewählte Stimme, ohne Wahl Thorsten in Elbstadt und Konrad überall sonst. */
+export function monitorVoice(settings: MonitorSoundSettings, modId: string | null): MonitorVoiceId {
+  return settings.voice ?? (isElbstadt(modId) ? 'thorsten' : 'konrad');
+}
+
 function voiceById(id: MonitorVoiceId) {
   return MONITOR_VOICES.find((voice) => voice.id === id) ?? MONITOR_VOICES[0];
 }
@@ -121,14 +138,17 @@ export function loadMonitorSoundSettings(storage: Pick<Storage, 'getItem'> = loc
     const raw = storage.getItem(SETTINGS_KEY);
     if (!raw) return { ...DEFAULT_MONITOR_SOUND_SETTINGS };
     const saved = JSON.parse(raw) as Partial<MonitorSoundSettings> & { version?: number };
-    const savedGong = saved.version === SETTINGS_VERSION && isGong(saved.gong)
+    const version = saved.version ?? 0;
+    const savedGong = version >= 2 && isGong(saved.gong)
       ? saved.gong
       : DEFAULT_MONITOR_SOUND_SETTINGS.gong;
+    // Bis Version 2 wurde der Standard Konrad mitgespeichert, auch wenn ihn niemand gewählt hatte.
+    const chosenVoice = isVoice(saved.voice) && (version >= 3 || saved.voice !== 'konrad');
     return {
       gongEnabled: saved.gongEnabled !== false,
       ttsEnabled: saved.ttsEnabled === true,
       gong: savedGong,
-      voice: isVoice(saved.voice) ? saved.voice : DEFAULT_MONITOR_SOUND_SETTINGS.voice,
+      voice: chosenVoice ? saved.voice! : null,
       volume: clampVolume(saved.volume),
     };
   } catch {
@@ -214,25 +234,29 @@ export function stopMonitorAlarm(): void {
 export function playMonitorAlarm(
   vehicles: MonitorAnnouncementVehicle[],
   settings: MonitorSoundSettings,
+  modId: string | null,
 ): boolean {
   stopMonitorAlarm();
   const token = playbackToken;
   const gongSource = settings.gongEnabled
     ? MONITOR_GONGS.find((gong) => gong.id === settings.gong)?.source
     : undefined;
-  const speechSources = settings.ttsEnabled ? monitorAnnouncementSources(vehicles, settings.voice) : [];
+  const speechSources = settings.ttsEnabled ? monitorAnnouncementSources(vehicles, monitorVoice(settings, modId)) : [];
   const sources = [...(gongSource ? [gongSource] : []), ...speechSources];
   if (settings.volume <= 0 || !sources.length) return false;
   void playSources(sources, settings.volume, token);
   return true;
 }
 
-export function testMonitorAlarm(settings: MonitorSoundSettings): boolean {
+export function testMonitorAlarm(settings: MonitorSoundSettings, modId: string | null): boolean {
   return playMonitorAlarm(
     [
       { gameVehicleId: '1_HLF_1', displayName: '1-HLF-1' },
-      { gameVehicleId: '1_RTW_A', displayName: '1-RTW-A' },
+      isElbstadt(modId)
+        ? { gameVehicleId: '1_RTW_1', displayName: '01/83-01' }
+        : { gameVehicleId: '1_RTW_A', displayName: '1-RTW-A' },
     ],
     settings,
+    modId,
   );
 }

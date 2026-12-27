@@ -1,17 +1,24 @@
 from __future__ import annotations
 
 import argparse
+import io
 import json
 import os
 import shutil
 import subprocess
 import urllib.request
+import wave
 from pathlib import Path
 
 
 # ElevenLabs-Stimme "Konrad Fichte"
 VOICE_ID = "loz8rFIyEGZqFnwI07Yo"
 MODEL_ID = "eleven_v4"
+
+# Freie Stimme "Thorsten" (CC0), gesprochen von Piper auf dem eigenen Rechner
+THORSTEN_MODEL = "de_DE-thorsten-high"
+# Senkt Thorsten auf die Lautstärke von Konrad
+THORSTEN_GAIN_DB = -7.4
 
 SPELLING_ALPHABET = {
     "a": "Anton",
@@ -56,11 +63,13 @@ TYPE_TEXT = {
     "kdow": "K D O W",
     "klaf": "K L A F",
     "klb": "K L B",
+    "klf": "K L F",
     "kmb": "K M B",
     "kran": "Kran",
     "mlf": "M L F",
     "nef": "N E F",
     "orgl": "Org L",
+    "pkw": "P K W",
     "rtw": "R T W",
     "rw": "R W",
     "tlf": "T L F",
@@ -68,6 +77,9 @@ TYPE_TEXT = {
     "vlf": "V L F",
     "wlf": "W L F",
 }
+
+# Elbstadt nennt den Rettungsdienst nach OPTA: 41_NEF_1 heißt dort 41/82-01.
+OPTA_TYPES = {"orgl": 10, "nef": 82, "rtw": 83, "itw": 86}
 
 # Exakt die regulären Fahrzeuge aus 4_LST/AUBMP.cfg, dazu die Kennungen der
 # Hypax-Submod. Versteckte Sammel- und
@@ -91,6 +103,9 @@ AUENBURG_MONITOR_CALLSIGNS = (
     "2_TLF_1", "4_VLF_1",
 )
 
+# Hat bisher nur Thorsten aufgenommen
+THORSTEN_CALLSIGNS = ("1_GWSAN_1", "VA99_PKW_1", "VA99_KLF_1")
+
 
 # Zahlen als Wörter, sonst liest die Stimme "1." als "erste".
 ONES = ["null", "eins", "zwei", "drei", "vier", "fünf", "sechs", "sieben", "acht", "neun", "zehn", "elf", "zwölf"]
@@ -106,7 +121,7 @@ def number_text(number: int) -> str:
     return ("ein" if ones == 1 else ONES[ones]) + "und" + TENS[tens]
 
 
-def callsign_text(identifier: str) -> str:
+def callsign_text(identifier: str, opta: bool = False) -> str:
     if identifier.startswith("Christoph_"):
         return "Christoph " + number_text(int(identifier.split("_")[1]))
     if identifier == "0_KLB_1":
@@ -115,41 +130,66 @@ def callsign_text(identifier: str) -> str:
         return "F L B Oberschwaben"
     if identifier == "2_WLF_K_1":
         return "zwei, W L F K, eins"
-    station, vehicle_type, suffix = identifier.split("_", maxsplit=2)
+    station, vehicle_type, suffix = identifier.removeprefix("VA").split("_", maxsplit=2)
+    # AUBMP zählt den Rettungsdienst mit Buchstaben, Ziffern hat nur Elbstadt.
+    if opta and suffix.isdigit() and vehicle_type.lower() in OPTA_TYPES:
+        return ", ".join(number_text(int(n)) for n in (station, OPTA_TYPES[vehicle_type.lower()], suffix))
     spoken_suffix = SPELLING_ALPHABET[suffix.lower()] if suffix.isalpha() else number_text(int(suffix))
     return ", ".join((number_text(int(station)), TYPE_TEXT[vehicle_type.lower()], spoken_suffix))
 
 
-def fragments() -> dict[str, str]:
+def fragments(callsigns: tuple[str, ...], opta: bool) -> dict[str, str]:
     result = {"intro.mp3": "Einsatz für:"}
     result.update({
-        f"callsigns/{identifier.lower()}.mp3": callsign_text(identifier)
-        for identifier in AUENBURG_MONITOR_CALLSIGNS
+        f"callsigns/{identifier.lower()}.mp3": callsign_text(identifier, opta)
+        for identifier in callsigns
     })
     return result
 
 
-def speak(text: str, api_key: str) -> bytes:
-    request = urllib.request.Request(
-        f"https://api.elevenlabs.io/v1/text-to-speech/{VOICE_ID}?output_format=mp3_44100_128",
-        data=json.dumps({"text": text, "model_id": MODEL_ID}).encode("utf-8"),
-        headers={"xi-api-key": api_key, "Content-Type": "application/json", "Accept": "audio/mpeg"},
-    )
-    with urllib.request.urlopen(request, timeout=60) as response:
-        return response.read()
+def konrad_speaker():
+    api_key = os.environ.get("ELEVENLABS_API_KEY", "")
+    if not api_key:
+        raise SystemExit("ELEVENLABS_API_KEY fehlt")
+
+    def speak(text: str) -> bytes:
+        request = urllib.request.Request(
+            f"https://api.elevenlabs.io/v1/text-to-speech/{VOICE_ID}?output_format=mp3_44100_128",
+            data=json.dumps({"text": text, "model_id": MODEL_ID}).encode("utf-8"),
+            headers={"xi-api-key": api_key, "Content-Type": "application/json", "Accept": "audio/mpeg"},
+        )
+        with urllib.request.urlopen(request, timeout=60) as response:
+            return response.read()
+
+    return speak
 
 
-def generate_one(output: Path, relative_path: str, text: str, api_key: str, force: bool) -> None:
+def thorsten_speaker(model: Path):
+    from piper_tts import PiperVoice  # pip install piper-tts
+
+    voice = PiperVoice.load(model)
+
+    def speak(text: str) -> bytes:
+        buffer = io.BytesIO()
+        with wave.open(buffer, "wb") as target:
+            # Ohne Satzende bricht Piper die letzte Silbe ab
+            voice.synthesize_wav(text.rstrip(":") + ".", target)
+        return buffer.getvalue()
+
+    return speak
+
+
+def generate_one(output: Path, relative_path: str, text: str, speak, gain_db: float, force: bool) -> None:
     target = output / relative_path
     if not force and target.is_file() and target.stat().st_size > 0:
         return
     target.parent.mkdir(parents=True, exist_ok=True)
-    raw = target.with_suffix(".raw.mp3")
-    raw.write_bytes(speak(text, api_key))
+    raw = target.with_suffix(".raw")
+    raw.write_bytes(speak(text))
     ffmpeg = shutil.which("ffmpeg")
     if not ffmpeg:
-        raw.replace(target)
-        return
+        raw.unlink()
+        raise SystemExit("ffmpeg fehlt")
     # Stille vorn und hinten weg, dann 0,5 Sekunden Pause bis zum nächsten Fahrzeug
     subprocess.run(
         [
@@ -157,7 +197,7 @@ def generate_one(output: Path, relative_path: str, text: str, api_key: str, forc
             "-af",
             "silenceremove=start_periods=1:start_duration=0.03:start_threshold=-45dB,"
             "areverse,silenceremove=start_periods=1:start_duration=0.03:start_threshold=-45dB,"
-            "areverse,apad=pad_dur=0.5",
+            f"areverse,volume={gain_db}dB,apad=pad_dur=0.5",
             "-c:a", "libmp3lame", "-q:a", "3", str(target),
         ],
         check=True,
@@ -165,10 +205,10 @@ def generate_one(output: Path, relative_path: str, text: str, api_key: str, forc
     raw.unlink()
 
 
-def generate(output: Path, api_key: str, force: bool = False) -> None:
-    items = fragments()
-    for relative_path, text in items.items():
-        generate_one(output, relative_path, text, api_key, force)
+def generate(output: Path, items: dict[str, str], voice: dict[str, str], speak, gain_db: float, force: bool) -> None:
+    if speak:
+        for relative_path, text in items.items():
+            generate_one(output, relative_path, text, speak, gain_db, force)
     expected_files = {output / relative_path for relative_path in items}
     for generated_file in output.rglob("*.mp3"):
         if generated_file not in expected_files:
@@ -176,12 +216,9 @@ def generate(output: Path, api_key: str, force: bool = False) -> None:
     (output / "manifest.json").write_text(
         json.dumps(
             {
-                "voice": "ElevenLabs Konrad Fichte",
-                "voice_id": VOICE_ID,
-                "model": MODEL_ID,
+                **voice,
                 "spelling_alphabet": SPELLING_ALPHABET,
                 "source": "AUBMP/4_LST/AUBMP.cfg",
-                "callsigns": list(AUENBURG_MONITOR_CALLSIGNS),
                 "pause_seconds": 0.5,
                 "files": len(items),
             },
@@ -195,23 +232,34 @@ def generate(output: Path, api_key: str, force: bool = False) -> None:
 
 def main() -> None:
     parser = argparse.ArgumentParser()
-    parser.add_argument(
-        "--output",
-        type=Path,
-        default=Path("frontend/public/sounds/monitor/tts-konrad"),
-    )
+    parser.add_argument("--voice", choices=("konrad", "thorsten"), default="konrad")
+    parser.add_argument("--model", type=Path, help=f"{THORSTEN_MODEL}.onnx, nur für thorsten")
+    parser.add_argument("--output", type=Path)
     parser.add_argument("--force", action="store_true")
     parser.add_argument("--manifest-only", action="store_true")
     args = parser.parse_args()
-    api_key = os.environ.get("ELEVENLABS_API_KEY", "")
-    if not api_key and not args.manifest_only:
-        raise SystemExit("ELEVENLABS_API_KEY fehlt")
+    thorsten = args.voice == "thorsten"
+    output = args.output or Path(f"frontend/public/sounds/monitor/tts-{args.voice}")
+    callsigns = AUENBURG_MONITOR_CALLSIGNS + (THORSTEN_CALLSIGNS if thorsten else ())
+    items = fragments(callsigns, opta=thorsten)
     if args.manifest_only:
         # Dateien sind schon da, nur Manifest schreiben (fehlende Dateien würden sonst angefragt)
-        missing = [path for path in fragments() if not (args.output / path).is_file()]
+        missing = [path for path in items if not (output / path).is_file()]
         if missing:
             raise SystemExit(f"fehlende Dateien: {missing}")
-    generate(args.output, api_key, False)
+        speak = None
+    elif thorsten:
+        if not args.model:
+            raise SystemExit("--model fehlt")
+        speak = thorsten_speaker(args.model)
+    else:
+        speak = konrad_speaker()
+    voice = (
+        {"voice": "Thorsten-Voice", "model": f"piper {THORSTEN_MODEL}", "license": "CC0-1.0", "callsigns": callsigns}
+        if thorsten
+        else {"voice": "ElevenLabs Konrad Fichte", "voice_id": VOICE_ID, "model": MODEL_ID, "callsigns": callsigns}
+    )
+    generate(output, items, voice, speak, THORSTEN_GAIN_DB if thorsten else 0.0, args.force)
 
 
 if __name__ == "__main__":
