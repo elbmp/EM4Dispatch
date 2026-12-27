@@ -5,24 +5,30 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Handbuch Elbstadt</title>
 <meta name="description" content="Handbuch zur EMERGENCY-4-Submod Elbstadt: Wachen, Fahrzeuge, Springer, OrgL, Hub und Web-Leitstelle.">
-<link rel="icon" href="bilder/logo.png">
+<link rel="icon" href="bilder/feuerwehr-signet-rot.svg">
 <script>
 // Vor dem ersten Zeichnen, sonst blitzt die helle Seite auf. Ohne eigene Wahl gilt die Einstellung des Geräts.
 let farbwahl = null; try { farbwahl = localStorage.getItem('handbuchFarbe'); } catch { /* gesperrter Speicher */ }
 document.documentElement.dataset.farbe = farbwahl ?? (matchMedia('(prefers-color-scheme: dark)').matches ? 'dunkel' : 'hell');
 </script>
 <style>
+@font-face { font-family: "DM Sans"; src: url(schrift/dm-sans-400.woff2) format("woff2"); font-weight: 400; font-display: swap; }
+@font-face { font-family: "DM Sans"; src: url(schrift/dm-sans-700.woff2) format("woff2"); font-weight: 600 700; font-display: swap; }
 :root {
-  --rot: #d90000; --rotgrund: #d90000; --logo: #ff0000; --grund: #fff; --text: #1d1e20; --leise: #5b5d62; --linie: #d5d5d1; --rand: #8b8b86; --flaeche: #f2f2f0; --rotflaeche: #fdeceb;
-  font-family: Aptos, "Segoe UI Variable Text", "Segoe UI", system-ui, sans-serif; font-size: 16px; line-height: 1.55; color: var(--text);
-  scroll-padding-top: 80px;
+  /* A little darker than the brand red #fe0000, small white text would be hard to read on that. */
+  --kopf: #e00000; --blau: #102b44; --rahmen: #102b44;
+  /* Corners: panels, controls, small marks. */
+  --ecke-gross: 12px; --ecke: 8px; --ecke-klein: 5px;
+  --rot: #c80000; --rotgrund: #d90000; --grund: #fff; --text: #14212c; --leise: #51606c; --linie: #d6d9da; --rand: #84919b; --flaeche: #f2f3f3; --rotflaeche: #fdeceb;
+  font-family: "DM Sans", "Segoe UI", system-ui, sans-serif; font-size: 16px; line-height: 1.55; color: var(--text);
+  scroll-padding-top: 89px;
 }
 @media screen {
-  :root { --rahmen: #272a30; --seite: #f0f0ec; }
+  :root { --seite: #f3f3f1; }
   :root[data-farbe=dunkel] {
     color-scheme: dark;
-    --rahmen: #30343c; --seite: #101113;
-    --rot: #ff756c; --rotgrund: #b81414; --grund: #17181b; --text: #e9eaec; --leise: #a5a8ae; --linie: #33363b; --rand: #6b6f77; --flaeche: #222429; --rotflaeche: #3d2021;
+    --kopf: #b30d0d; --blau: #35628a; --rahmen: #173a5a; --seite: #0e1318;
+    --rot: #ff7a70; --rotgrund: #c01010; --grund: #161c22; --text: #e8ecef; --leise: #a3afb8; --linie: #303a43; --rand: #6b7882; --flaeche: #1f272e; --rotflaeche: #3d2021;
   }
 }
 * { box-sizing: border-box; }
@@ -32,35 +38,36 @@ button { font: inherit; color: inherit; cursor: pointer; }
 :focus-visible { outline: 3px solid var(--text); outline-offset: 2px; }
 [hidden] { display: none !important; }
 
-.kopf { position: sticky; top: 0; z-index: 10; display: flex; align-items: center; gap: 24px; height: 64px; color: #fff; background: var(--rahmen); }
+.kopf { position: sticky; top: 0; z-index: 10; display: flex; align-items: center; gap: 24px; height: 64px; padding: 0 24px; color: #fff; background: var(--kopf); }
 .kopf :is(a, .farbe, input):focus-visible, .titelseite a:focus-visible, main > section > h1 a:focus-visible { outline-color: #fff; }
-.kopf::before { content: ""; width: 32px; height: 16px; background: var(--logo); flex: none; }
-.kopf > a { color: inherit; text-decoration: none; margin-left: -8px; white-space: nowrap; }
-.kopf img { height: 64px; width: 64px; display: block; }
+.kopf > a { display: flex; align-items: center; gap: 12px; color: inherit; text-decoration: none; white-space: nowrap; } .kopf > a b { font-size: 20px; }
+.kopf > a img { display: block; height: 42px; width: auto; }
 .suche { position: relative; margin-left: auto; width: min(400px, 45vw); }
-.farbe { width: 40px; height: 40px; padding: 9px; background: none; border: 1px solid #878b94; border-radius: 4px; flex: none; }
-.farbe:hover { background: #454a54; }
+.farbe { width: 40px; height: 40px; padding: 9px; background: none; border: 1px solid rgba(255, 255, 255, .6); border-radius: var(--ecke); flex: none; }
+.farbe:hover { background: rgba(255, 255, 255, .15); }
 .farbe svg { display: block; } .farbe .mond, [data-farbe=dunkel] .farbe .sonne { display: none; } [data-farbe=dunkel] .farbe .mond { display: block; }
 .fa { width: 16px; height: 16px; flex: none; fill: currentColor; }
-.farbe svg, .marke svg, .gross svg { fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
-.suche input { width: 100%; height: 40px; padding: 0 12px; font: inherit; color: var(--text); border: 1px solid var(--rand); border-radius: 4px; background: var(--grund); }
-.treffer { color: var(--text); position: absolute; top: 44px; left: 0; right: 0; max-height: 60vh; overflow: auto; margin: 0; padding: 4px 0; list-style: none; background: var(--grund); border: 1px solid var(--rand); border-radius: 4px; box-shadow: 0 2px 8px rgba(0,0,0,.12); }
-.treffer button { display: grid; grid-template-columns: 72px 1fr; gap: 12px; align-items: center; width: 100%; padding: 6px 12px; text-align: left; background: none; border: 0; }
+.farbe svg, .marke svg, .meldung svg, .gross svg { fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.suche input { width: 100%; height: 40px; padding: 0 12px; font: inherit; color: var(--text); border: 1px solid var(--rand); border-radius: var(--ecke); background: var(--grund); }
+.treffer { color: var(--text); position: absolute; top: 44px; left: 0; right: 0; max-height: 60vh; overflow: auto; margin: 0; padding: 6px; list-style: none; background: var(--grund); border: 1px solid var(--rand); border-radius: var(--ecke-gross); box-shadow: 0 2px 8px rgba(0,0,0,.12); }
+.treffer button { display: grid; grid-template-columns: 72px minmax(0, 1fr); gap: 12px; align-items: center; width: 100%; padding: 6px; text-align: left; background: none; border: 0; border-radius: var(--ecke); }
 .treffer button:hover, .treffer button:focus-visible { background: var(--flaeche); outline-offset: -3px; }
 .treffer img { width: 72px; height: 40px; object-fit: contain; }
 .treffer b, .treffer span { display: block; line-height: 1.3; }
-.treffer span { font-size: 14px; color: var(--leise); }
+.treffer span { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; font-size: 14px; color: var(--leise); }
 .treffer p { margin: 8px 12px; color: var(--leise); font-size: 15px; }
 
 .rahmen { display: grid; grid-template-columns: 264px minmax(0, 1fr); }
-.inhalt { position: sticky; top: 64px; align-self: start; max-height: calc(100vh - 64px); overflow: auto; scrollbar-width: thin; padding: 20px 8px 24px 24px; font-size: 14px; }
+.inhalt { position: sticky; top: 73px; align-self: start; max-height: calc(100vh - 73px); overflow: auto; scrollbar-width: thin; padding: 20px 8px 24px 24px; font-size: 14px; }
 .inhalt ul { list-style: none; margin: 0; padding: 0; }
 .inhalt p { margin: 14px 0 2px; padding: 0 10px; font-weight: 600; color: var(--leise); } .inhalt summary + p { margin-top: 0; }
-.inhalt a { display: flex; align-items: center; gap: 10px; padding: 3px 10px; line-height: 20px; color: var(--text); text-decoration: none; border-radius: 3px; }
+.inhalt a { display: flex; align-items: center; gap: 10px; padding: 3px 10px; line-height: 20px; color: var(--text); text-decoration: none; border-radius: var(--ecke); }
 .inhalt a:hover { background: color-mix(in srgb, var(--seite), var(--text) 8%); }
-.inhalt a[aria-current] { font-weight: 600; background: var(--grund); box-shadow: inset 3px 0 var(--rotgrund); }
+.inhalt a[aria-current] { font-weight: 600; color: var(--rot); background: var(--rotflaeche); }
 .inhalt .fa { width: 26px; height: 14px; color: var(--rot); }
-.inhalt [data-nr]::before { content: attr(data-nr); content: attr(data-nr) / ""; width: 26px; flex: none; font-size: 12px; font-weight: 700; text-align: center; color: #fff; background: var(--rotgrund); border-radius: 2px; }
+.inhalt [data-nr]::before { content: attr(data-nr); content: attr(data-nr) / ""; width: 26px; flex: none; font-size: 12px; font-weight: 700; text-align: center; color: #fff; background: var(--nummer); border-radius: var(--ecke-klein); }
+/* Fire stations are red, ambulance and doctor stations blue, in the list and on the map. */
+.inhalt a, .plan button { --nummer: var(--rotgrund); } :is(.inhalt a, .plan button):is([data-nr="21"], [data-nr="41"], [data-nr="42"]) { --nummer: var(--blau); }
 .inhalt [data-nr="VAW"]::before { font-size: 10px; }
 .inhalt ul:has([data-nr]) a:not([data-nr]) { padding-left: 46px; }
 .inhalt summary { display: none; }
@@ -68,14 +75,16 @@ main { padding: 20px 24px 80px 16px; min-width: 0; }
 h1 { margin: 0 0 12px; font-size: 30px; line-height: 1.2; color: var(--rot); }
 h2 { margin: 36px 0 12px; font-size: 21px; line-height: 1.3; }
 .marke { display: inline-block; padding: 4px; margin-left: 4px; line-height: 0; vertical-align: middle; color: var(--leise); opacity: 0; }
-.marke svg { width: 18px; height: 18px; }
+.marke svg { width: 18px; height: 18px; } .marke .haken { opacity: 0; }
+.marke.kopiert { opacity: 1; } .marke.kopiert .kette { opacity: 0; } .marke.kopiert .haken { opacity: 1; }
+.haken { stroke-width: 3; stroke-dasharray: 1 2; }
 :is(h1, h2, h3):hover > .marke, .marke:focus-visible { opacity: 1; } .marke:hover { color: var(--rot); }
 @media (hover: none) { .marke { opacity: .6; } }
 .ruf { color: inherit; text-decoration: none; } .ruf:hover { color: var(--rot); text-decoration: underline; text-underline-offset: 3px; }
-.meldung { position: fixed; left: 50%; bottom: 24px; transform: translateX(-50%); z-index: 20; padding: 10px 16px; color: var(--grund); background: var(--text); border-radius: 4px; }
+.meldung { position: fixed; left: 50%; bottom: 24px; transform: translateX(-50%); z-index: 20; display: flex; align-items: center; gap: 10px; padding: 10px 16px 10px 12px; color: var(--grund); background: var(--text); border-radius: var(--ecke); } .meldung svg { width: 20px; height: 20px; }
 p { margin: 0 0 14px; max-width: 72ch; }
 
-.gross { width: min(1180px, calc(100vw - 32px)); max-height: calc(100vh - 32px); padding: 0; overflow: auto; overscroll-behavior: contain; color: var(--text); background: var(--grund); border: 1px solid var(--linie); border-top: 8px solid var(--logo); border-radius: 4px; }
+.gross { width: min(1180px, calc(100vw - 32px)); max-height: calc(100vh - 32px); padding: 0; overflow: auto; overscroll-behavior: contain; color: var(--text); background: var(--grund); border: 1px solid var(--linie); border-radius: var(--ecke-gross); }
 .gross::backdrop { background: rgba(0, 0, 0, .7); }
 .gross-bild { display: grid; place-items: center; height: min(62vh, 620px); padding: 24px; background: var(--flaeche); }
 .gross-bild img { width: 100%; height: 100%; object-fit: contain; min-height: 0; }
@@ -83,14 +92,14 @@ p { margin: 0 0 14px; max-width: 72ch; }
 .gross-text { padding: 20px 24px 24px; } .gross-text h2 { margin: 0; } .gross-text > p { margin: 0 0 12px; color: var(--leise); }
 .gross-text dl { display: grid; grid-template-columns: 120px 1fr; gap: 4px 16px; margin: 0 0 16px; } .gross-text dt { font-weight: 600; } .gross-text dd { margin: 0; }
 .gross-knoepfe { position: absolute; top: 12px; right: 12px; display: flex; gap: 8px; }
-.gross-knoepfe button { width: 40px; height: 40px; padding: 8px; background: var(--grund); border: 1px solid var(--rand); border-radius: 4px; } .gross-knoepfe button:hover { background: var(--flaeche); } .gross-knoepfe svg { display: block; }
+.gross-knoepfe button { width: 40px; height: 40px; padding: 8px; background: var(--grund); border: 1px solid var(--rand); border-radius: var(--ecke); } .gross-knoepfe button:hover { background: var(--flaeche); } .gross-knoepfe svg { display: block; }
 [data-gross] { cursor: zoom-in; }
 .karte { display: grid; grid-template-columns: minmax(0, 760px) minmax(300px, 1fr); gap: 32px; margin-top: 20px; }
-.plan { position: sticky; top: 84px; align-self: start; }
+.plan { position: sticky; top: 93px; align-self: start; }
 .plan > img { display: block; width: 100%; height: auto; }
-.plan button { position: absolute; transform: translate(-50%, -50%); min-width: 40px; height: 34px; padding: 0 8px; font-weight: 700; font-size: 18px; line-height: 1; color: #fff; background: var(--rotgrund); border: 2px solid #fff; border-radius: 3px; }
-.plan button:hover { background: #a80000; }
-.plan button[aria-pressed=true] { background: #1d1e20; }
+.plan button { position: absolute; transform: translate(-50%, -50%); min-width: 40px; height: 34px; padding: 0 8px; font-weight: 700; font-size: 18px; line-height: 1; color: #fff; background: var(--nummer); border: 2px solid #fff; border-radius: var(--ecke); }
+.plan button:hover { background: color-mix(in srgb, var(--nummer), #000 20%); }
+.plan button[aria-pressed=true] { color: #102b44; background: #fff; border-color: #102b44; }
 .wache > img { display: block; width: 100%; height: 190px; object-fit: contain; object-position: left center; }
 .wache h2 { margin: 12px 0 0; }
 .wache > p { margin: 0 0 8px; color: var(--leise); }
@@ -114,30 +123,30 @@ tr { scroll-margin-top: 25vh; }
 tbody tr:hover td { background: color-mix(in srgb, var(--flaeche), var(--text) 4%); }
 tbody tr:target td { background: var(--rotflaeche); }
 
-.springer { border: 1px solid var(--linie); border-left: 8px solid var(--rotgrund); padding: 16px 20px; margin: 20px 0; }
+.springer { padding: 16px 20px; margin: 20px 0; background: var(--flaeche); border-radius: var(--ecke-gross); }
 .springer h3 { margin: 0 0 4px; font-size: 17px; }
 .plaetze { display: flex; align-items: center; gap: 6px; margin: 12px 0; }
-.plaetze i { width: 28px; height: 28px; border: 2px solid var(--rotgrund); border-radius: 3px; }
+.plaetze i { width: 28px; height: 28px; border: 2px solid var(--rotgrund); border-radius: var(--ecke-klein); }
 .plaetze i.frei { background: var(--rotgrund); }
 .plaetze span { margin-left: 8px; }
 .wahl { display: flex; flex-wrap: wrap; gap: 8px; margin: 12px 0; }
-.wahl button { min-height: 36px; padding: 0 12px; font-size: 15px; background: var(--grund); border: 1px solid var(--rand); border-radius: 4px; }
+.wahl button { min-height: 36px; padding: 0 12px; font-size: 15px; background: var(--grund); border: 1px solid var(--rand); border-radius: var(--ecke); }
 .wahl button:hover { background: var(--flaeche); }
 .wahl button[aria-pressed=true] { background: var(--rotgrund); border-color: var(--rotgrund); color: #fff; }
-.funde { display: grid; grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); gap: 2px; margin: 0; padding: 0; list-style: none; }
-.funde :is(a, button) { display: block; width: 100%; height: 100%; padding: 10px 12px; text-align: left; background: var(--flaeche); border: 0; color: var(--text); text-decoration: none; line-height: 1.35; }
+.funde { display: grid; grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); gap: 8px; margin: 0; padding: 0; list-style: none; }
+.funde :is(a, button) { display: block; width: 100%; height: 100%; padding: 10px 12px; text-align: left; background: var(--flaeche); border: 0; border-radius: var(--ecke); color: var(--text); text-decoration: none; line-height: 1.35; }
 .funde :is(a, button):hover { background: var(--rotflaeche); }
-.funde button[aria-pressed=true] { box-shadow: inset 0 0 0 3px var(--rotgrund); }
+.funde button[aria-pressed=true] { background: var(--rotflaeche); box-shadow: inset 0 0 0 2px var(--rotgrund); }
 .bilanz { display: flex; flex-wrap: wrap; gap: 4px 24px; margin: 12px 0; padding: 0; list-style: none; } .bilanz b { font-variant-numeric: tabular-nums; }
-.hinweis { margin: 0 0 8px; padding-left: 12px; border-left: 3px solid var(--rotgrund); }
-.check { margin: 0 0 14px; padding: 0; list-style: none; } .check label { display: block; padding: 4px 0 4px 28px; } .check input { float: left; width: 18px; height: 18px; margin: 3px 0 0 -28px; accent-color: var(--rotgrund); }
+.hinweis { margin: 0 0 8px; padding: 8px 12px; background: var(--rotflaeche); border-radius: var(--ecke); }
+.check { margin: 0 0 14px; padding: 0; list-style: none; } .check label { display: block; padding: 4px 0 4px 28px; } .check input { float: left; margin: 3px 0 0 -28px; }
 .funde img { display: block; width: 100%; height: 84px; object-fit: contain; margin-bottom: 8px; }
 .funde b, .funde span { display: block; } .funde span { font-size: 15px; }
 .lage { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 12px; margin: 12px 0; }
 .lage label { display: grid; gap: 4px; }
-.lage input { width: 100%; height: 36px; padding: 0 10px; font: inherit; color: inherit; background: var(--grund); border: 1px solid var(--rand); border-radius: 4px; }
+.lage input { width: 100%; height: 36px; padding: 0 10px; font: inherit; color: inherit; background: var(--grund); border: 1px solid var(--rand); border-radius: var(--ecke); }
 .folge { margin: 0; padding: 0; list-style: none; }
-.folge li { display: grid; grid-template-columns: 220px 1fr; gap: 16px; padding: 8px 0; border-top: 1px solid var(--linie); }
+.folge li { display: grid; padding: 8px 0; border-top: 1px solid var(--linie); }
 .folge li:first-child { border-top: 0; } .folge li.ja b { color: var(--rot); }
 .liste th:nth-child(n), .liste td:nth-child(n) { width: auto; } .liste th:first-child { width: 34%; }
 .liste.pool th:nth-child(1) { width: 24%; } .liste.pool th:nth-child(2) { width: 18%; }
@@ -148,34 +157,39 @@ main ul.punkte, main ol { margin: 0 0 14px; padding-left: 24px; max-width: 72ch;
 code { font-family: Consolas, monospace; font-size: .94em; }
 .zeile { display: grid; grid-template-columns: 96px 120px 1fr auto; gap: 16px; align-items: center; padding: 8px 0; border-top: 1px solid var(--linie); }
 .zeile img { width: 96px; height: 50px; object-fit: contain; }
-.stufen { display: flex; align-items: center; } .stufen button { width: 40px; height: 34px; background: none; border: 1px solid var(--rand); } .stufen button:first-of-type { margin-left: 10px; border-radius: 4px 0 0 4px; } .stufen button:last-of-type { margin-left: -1px; border-radius: 0 4px 4px 0; }
+.stufen { display: flex; align-items: center; } .stufen button { width: 40px; height: 34px; background: none; border: 1px solid var(--rand); } .stufen button:first-of-type { margin-left: 10px; border-radius: var(--ecke) 0 0 var(--ecke); } .stufen button:last-of-type { margin-left: -1px; border-radius: 0 var(--ecke) var(--ecke) 0; }
 .stufen button:hover { background: var(--flaeche); } .stufen button[aria-pressed=true] { position: relative; color: #fff; background: var(--rotgrund); border-color: var(--rotgrund); }
 .stufe { display: flex; align-items: center; gap: 10px; margin: 12px 0; }
-:where(input[type=checkbox]) { width: 18px; height: 18px; margin: 0; accent-color: var(--rotgrund); }
-.zeile > button { min-width: 116px; height: 36px; border: 1px solid var(--rot); border-radius: 4px; background: var(--grund); color: var(--rot); font-weight: 600; }
+:where(input[type=checkbox]) { width: 18px; height: 18px; margin: 0; appearance: none; flex: none; background: var(--grund); border: 1px solid var(--rand); border-radius: var(--ecke-klein); cursor: pointer; }
+input[type=checkbox]::before { content: ""; display: block; height: 100%; background: #fff; clip-path: inset(0 100% 0 0); mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 12.5l4.5 4.5L19 7.5'/%3E%3C/svg%3E") center / contain no-repeat; }
+input[type=checkbox]:checked { background: var(--rotgrund); border-color: var(--rotgrund); } input[type=checkbox]:checked::before { clip-path: inset(0); }
+@media (forced-colors: active) { input[type=checkbox] { appearance: auto; } input[type=checkbox]::before { content: none; } }
+.zeile > button { min-width: 116px; height: 36px; border: 1px solid var(--rot); border-radius: var(--ecke); background: var(--grund); color: var(--rot); font-weight: 600; }
 .zeile > button[aria-pressed=true] { background: var(--rotgrund); color: #fff; }
 .zeile > button:disabled { border-color: var(--linie); color: var(--leise); cursor: not-allowed; }
+.titelkopf img { display: block; width: auto; } .kirche { position: absolute; width: auto; opacity: .34; }
+.fluss { display: block; width: 100%; pointer-events: none; } .fluss .ufer { fill: #fff; } .fluss .wasser { fill: var(--blau); }
 .nur-druck, .nur-druck-tabelle { display: none; }
 .druckliste { columns: 2; column-gap: 8mm; margin: 6mm 0 0; padding: 0; list-style: none; }
-.druckliste li { display: grid; grid-template-columns: 9mm 1fr; padding: 1mm 0; break-inside: avoid; }
+.druckliste li { display: grid; grid-template-columns: 11mm 1fr; padding: 1mm 0; break-inside: avoid; }
 .druckliste b { color: var(--rot); }
 
 @media screen {
   body { font-size: 15px; background: var(--seite); }
   [data-weg] { display: none !important; }
-  .rahmen { border-top: 8px solid var(--logo); }
-  .titelseite { position: relative; padding: 4px 24px 24px; color: #fff; background: var(--rahmen); }
-  .titelseite > div:first-of-type { position: relative; z-index: 1; width: fit-content; }
-  .titelseite .zeichen, .titelseite .foto { display: none; }
-  /* The stripes of the fire engines. They start right of the text at every width. */
-  .welle { position: absolute; inset: 0 0 0 400px; overflow: hidden; } .welle svg { display: block; width: 100%; height: 100%; } .welle path { fill: none; vector-effect: non-scaling-stroke; }
-  .welle .lack { fill: var(--rotgrund); } .welle .weiss { stroke: #fff; stroke-width: 20px; } .welle .blau { stroke: #2f5da8; stroke-width: 7px; } .welle img { position: absolute; right: 7%; top: 50%; width: auto; height: 86%; transform: translateY(-50%); }
-  .titelseite h1 { margin: 0; font-size: 38px; line-height: 1.1; color: inherit; } .titelseite p { margin: 4px 0 0; font-size: 17px; } .titelseite .stand { font-size: 15px; color: #c3c6cc; }
+  /* The middle of the river lies on the title's lower edge. It sticks below the header, fluss() has made it a straight line by then. --e is one unit of its viewBox. */
+  .fluss { --e: 1.75px; position: sticky; z-index: 8; top: calc(68.5px - 10 * var(--e)); height: calc(20 * var(--e)); margin-top: calc(-10 * var(--e)); }
+  .titelseite { position: relative; height: 200px; padding: 22px 24px 0; overflow: hidden; color: #fff; background: var(--kopf); }
+  .titelkopf { position: relative; z-index: 1; display: flex; align-items: center; gap: 36px; } .titelkopf img { height: 106px; } .titelkopf div { padding-left: 36px; border-left: 1px solid rgba(255, 255, 255, .4); }
+  .titelseite .foto { display: none; }
+  .kirche { right: 48px; bottom: -6px; height: 198px; }
+  .titelseite h1 { margin: 0; font-size: 40px; line-height: 1.1; color: inherit; } .titelseite p { margin: 4px 0 0; font-size: 17px; } .titelseite .stand { font-size: 15px; }
 
   /* The title is the tab of the city map's frame. It hangs above the panel, so jumps have to leave room for it. */
-  main > section { position: relative; margin-top: 68px; padding: 14px 20px 8px; background: var(--grund); border: 1px solid var(--linie); border-top: 6px solid var(--rahmen); border-radius: 0 4px 4px 4px; scroll-margin-top: 44px; }
+  main > section { position: relative; margin-top: 68px; padding: 14px 20px 8px; background: var(--grund); border: 1px solid var(--linie); border-top: 6px solid var(--rahmen); border-radius: 0 var(--ecke-gross) var(--ecke-gross) var(--ecke-gross); scroll-margin-top: 44px; }
   main > section:is(:first-child, .station, .werkzeug) { margin-top: 40px; } main > :is(.station, .werkzeug) { scroll-margin-top: 200px; }
-  main > section > h1 { position: absolute; left: -1px; bottom: 100%; max-width: calc(100% + 2px); margin: 0; padding: 8px 8px 4px 20px; font-size: 20px; color: #fff; background: var(--rahmen); border-radius: 5px 5px 0 0; }
+  main > section > h1 { position: absolute; left: -1px; bottom: 100%; display: flex; align-items: center; max-width: calc(100% - 20px); margin: 0; padding: 8px 8px 4px 20px; font-size: 20px; color: #fff; background: var(--rahmen); border-radius: var(--ecke-gross) var(--ecke-gross) 0 0; }
+  main > section > h1::after { content: ""; position: absolute; left: calc(100% - 1px); bottom: 6px; width: 13px; height: 12px; background: radial-gradient(circle at 100% 0, transparent 11.5px, var(--rahmen) 12px); }
   main > section > h1 .marke, main > section > h1 .marke:hover { padding: 2px 4px; color: #fff; }
   .bloecke { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(440px, 100%), 1fr)); gap: 24px 48px; } .block > :first-child, .paar:first-child > h2, .links > h2:first-child { margin-top: 0; }
   main h2 { margin: 24px 0 8px; font-size: 18px; } main p { margin-bottom: 10px; max-width: 84ch; }
@@ -188,7 +202,7 @@ code { font-family: Consolas, monospace; font-size: .94em; }
   .werkzeug .springer { margin-top: 12px; } .springer > h2 { margin-top: 0; }
 }
 @media screen and (min-width: 1100px) {
-  .zwei { display: grid; grid-template-columns: minmax(0, 1.7fr) minmax(340px, 1fr); gap: 32px; align-items: start; } .zwei > .springer { position: sticky; top: 80px; }
+  .zwei { display: grid; grid-template-columns: minmax(0, 1.7fr) minmax(340px, 1fr); gap: 32px; align-items: start; } .zwei > .springer { position: sticky; top: 89px; }
 }
 @media screen and (min-width: 1720px) {
   .station:has(.gebaeude) { display: grid; grid-template: auto 1fr / 1fr 1fr; gap: 16px 40px; } .station > .links { grid-area: 1 / 1 / 3 / 2; }
@@ -201,7 +215,8 @@ code { font-family: Consolas, monospace; font-size: .94em; }
   button { transition: transform 160ms var(--raus), background-color 150ms ease, border-color 150ms ease, color 150ms ease; }
   button:active { transform: scale(.97); }
   .plan button:active { transform: translate(-50%, -50%) scale(.94); }
-  .marke { transition: opacity 150ms ease, color 150ms ease; } .inhalt a, .ruf { transition: color 150ms ease; }
+  .marke, .marke path { transition: opacity 150ms ease, color 150ms ease; }
+  .kopiert .haken, .meldung .haken { animation: zeichnen 500ms 60ms var(--raus) backwards; } input[type=checkbox]::before { transition: clip-path 200ms var(--hin); } .inhalt a, .ruf { transition: color 150ms ease; }
   td, .funde a, .plaetze i { transition: background-color 200ms ease; }
   .treffer, .meldung { transition: opacity 180ms var(--raus), transform 180ms var(--raus), display 180ms allow-discrete; }
   .treffer { transform-origin: top; } .treffer[hidden] { opacity: 0; transform: scale(.98); } .meldung[hidden] { opacity: 0; transform: translate(-50%, 8px); }
@@ -213,39 +228,44 @@ code { font-family: Consolas, monospace; font-size: .94em; }
   ::view-transition-group(root), ::view-transition-group(grossbild) { animation-duration: 280ms; animation-timing-function: var(--raus); }
   :root:active-view-transition * { transition: none; }
 }
+@keyframes zeichnen { from { stroke-dashoffset: 1; opacity: 0; } 5% { opacity: 1; } }
 @keyframes kreis { from { clip-path: circle(0 at var(--x) var(--y)); } to { clip-path: circle(var(--r) at var(--x) var(--y)); } }
 @media (max-width: 1000px) {
   .rahmen { display: block; }
-  .inhalt { top: 64px; z-index: 9; padding: 0 16px; font-size: 15px; background: var(--seite); border-bottom: 1px solid var(--linie); } .inhalt a { padding: 7px 10px; } main { padding: 20px 24px 64px; }
+  .inhalt { top: 73px; z-index: 9; padding: 0 16px; font-size: 15px; background: var(--seite); border-bottom: 1px solid var(--linie); } .inhalt a { padding: 7px 10px; } main { padding: 20px 24px 64px; }
   .inhalt summary { display: block; padding: 10px 0; font-weight: 600; cursor: pointer; } .inhalt summary::before { content: "+"; display: inline-block; width: 20px; color: var(--rot); } details[open] > summary::before { content: "\2212"; }
-  .inhalt details[open] { padding-bottom: 16px; } :root { scroll-padding-top: 120px; }
+  .inhalt details[open] { padding-bottom: 16px; } :root { scroll-padding-top: 129px; }
   .gross-bild { height: 46vh; padding: 64px 12px 12px; } .karte { grid-template-columns: minmax(0, 1fr); } .plan { position: relative; top: 0; }
+}
+@media screen and (max-width: 1000px) {
+  .titelkopf { gap: 20px; } .titelkopf div { padding-left: 20px; } .titelkopf img { height: 76px; } .titelseite { height: 160px; } .kirche { right: 24px; height: 140px; }
 }
 @media screen and (max-width: 760px) {
   .liste { table-layout: auto; } .liste th, .liste td { padding: 8px; } .liste th:nth-child(n), .liste.pool th:nth-child(n) { width: auto; } .pool td:first-child { white-space: nowrap; }
-  .titelseite { padding: 12px 16px 56px; } .titelseite h1 { font-size: 32px; } .welle { inset: auto 0 0 236px; height: 70px; } .welle .weiss { stroke-width: 12px; } .welle .blau { stroke-width: 4px; } .welle img { right: 12px; height: 58px; }
-  .kopf > img { display: none; } .farbe { margin-right: 16px; }
-  .kopf { gap: 12px; } .kopf::before { width: 12px; } .kopf > a { margin: 0; } .kopf > a span { display: none; }
-  main { padding: 16px 8px 64px; } main > section { padding: 12px 12px 4px; } main > section > h1 { padding-left: 12px; font-size: 17px; } .gebaeude { float: none; display: block; width: 100%; height: 200px; margin: 0 0 12px; object-position: center; }
+  .treffer { position: fixed; top: 60px; left: 12px; right: 12px; }
+  .kopf { gap: 12px; padding: 0 12px; } .kopf > a img { height: 36px; } .kopf > a b { font-size: 17px; } .kopf > a span { display: none; }
+  .titelseite { height: 194px; padding: 14px 16px 0; } .titelkopf { display: block; } .titelkopf img { height: 66px; } .titelkopf div { margin-top: 10px; padding: 0; border: 0; } .titelseite h1 { font-size: 28px; } .titelseite p { font-size: 15px; } .titelseite .stand { font-size: 13px; }
+  .kirche { right: 12px; bottom: -3px; height: 116px; } .fluss { --e: 1px; }
+  main { padding: 16px 8px 64px; } main > section { padding: 12px 12px 4px; } main > section > h1 { padding-left: 12px; font-size: 16px; } .gebaeude { float: none; display: block; width: 100%; height: 200px; margin: 0 0 12px; object-position: center; }
   .plan button { min-width: 28px; height: 26px; padding: 0 5px; font-size: 14px; }
   .fz thead { display: none; } .fz, .fz tbody { display: block; }
-  .fz tr { display: grid; grid-template-columns: 112px 1fr; margin-bottom: 2px; background: var(--flaeche); padding: 8px; column-gap: 12px; }
+  .fz tr { display: grid; grid-template-columns: 112px 1fr; margin-bottom: 8px; background: var(--flaeche); padding: 8px; column-gap: 12px; border-radius: var(--ecke); }
   .fz tr:target { background: var(--rotflaeche); }
   .fz td { padding: 0; background: none !important; border: 0; }
   .fz td:nth-child(2) { grid-column: 1; grid-row: 1 / 4; align-self: center; } .fz td img { width: 112px; height: 60px; }
   .fz td:not(:nth-child(2)) { grid-column: 2; } .fz td:nth-child(3) { padding-bottom: 6px; }
-  .folge li { grid-template-columns: 1fr; gap: 0; } .funde { grid-template-columns: 1fr 1fr; }
+  .funde { grid-template-columns: 1fr 1fr; }
   .zeile { grid-template-columns: 72px 1fr auto; gap: 10px; } .zeile img { width: 72px; grid-row: 1 / 3; } .zeile > span { grid-column: 2 / 4; grid-row: 2; } .zeile > button { min-width: 100px; }
 }
 
 @page {
   size: A4; margin: 28mm 18mm 20mm;
-  @top-left-corner { content: ""; background: linear-gradient(#f00, #f00) 0 50% / 13mm 5mm no-repeat; }
-  @top-left { content: "ELBSTADT SUBMOD für Emergency 4"; font: 9pt Aptos, "Segoe UI", sans-serif; }
-  @top-right { content: ""; width: 16mm; background: url(bilder/logo.png) 100% 50% / 16mm 16mm no-repeat; }
-  @bottom-right-corner { content: counter(page); font: 9pt Aptos, "Segoe UI", sans-serif; color: #fff; text-align: center; background: linear-gradient(#f00, #f00) 100% 40% / 11mm 8mm no-repeat; padding-left: 7mm; padding-bottom: 4mm; }
+  /* Inline, a file that only the print view needs is not loaded in time. */
+  @top-left-corner { content: ""; background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='66' height='105.5' viewBox='-1 -1 66 105.5' fill='%23e00000' fill-rule='evenodd'%3E%3Cpath d='M0 85V36L15 0 30 36V47H34V36L49 0 64 36V85C60 83.3 56 81.5 51 81.5C44.5 81.5 39.5 86.5 32 86.5C24.5 86.5 19.5 81.5 13 81.5C8 81.5 4 83.3 0 85Z M10 52V40Q10 34 15 29Q20 34 20 40V52Z M44 52V40Q44 34 49 29Q54 34 54 40V52Z M31 51C34.5 60.2 28.7 62.7 27.1 67.2Q25.8 64.7 27.2 60.8C17.9 67.5 22 78.9 32 78.9C42.5 78.9 47 64.9 31 51Z'/%3E%3Cpath d='M0 91.5C4 89.8 8 88 13 88C19.5 88 24.5 93 32 93C39.5 93 44.5 88 51 88C56 88 60 89.8 64 91.5V102C60 100.3 56 98.5 51 98.5C44.5 98.5 39.5 103.5 32 103.5C24.5 103.5 19.5 98.5 13 98.5C8 98.5 4 100.3 0 102Z'/%3E%3C/svg%3E") 100% 50% / auto 11mm no-repeat; }
+  @top-left { content: "Elbstadt, Handbuch für Emergency 4"; padding-left: 3mm; font: 9pt "DM Sans", "Segoe UI", sans-serif; color: #102b44; }
+  @bottom-right-corner { content: counter(page); font: 9pt "DM Sans", "Segoe UI", sans-serif; color: #fff; text-align: center; background: linear-gradient(#e00000, #e00000) 100% 40% / 11mm 8mm no-repeat; padding-left: 7mm; padding-bottom: 4mm; }
 }
-@page titel { margin: 0; @top-left-corner { content: none; background: none; } @top-left { content: none; } @top-right { content: none; background: none; } @bottom-right-corner { content: none; background: none; } }
+@page titel { margin: 0; @top-left-corner { content: none; background: none; } @top-left { content: none; } @bottom-right-corner { content: none; background: none; } }
 @media print {
   :root { font-size: 10.5pt; line-height: 1.4; }
   * { print-color-adjust: exact; }
@@ -254,14 +274,14 @@ code { font-family: Consolas, monospace; font-size: .94em; }
   .rahmen, .karte { display: block; } main { padding: 0; }
   section { margin: 0 !important; padding: 0 !important; border: 0 !important; break-before: page; } section.kurz { break-before: auto; break-inside: avoid; margin-top: 12mm !important; } a { color: inherit; text-decoration: none; }
   h1 { font-size: 16pt; } h2 { font-size: 12.5pt; margin: 14pt 0 6pt; break-after: avoid; } p { max-width: none; margin-bottom: 7pt; }
-  .plan { position: relative; top: 0; width: 146mm; margin: 0 auto; } .plan button { min-width: 8mm; height: 6.5mm; font-size: 10pt; border-width: 1pt; padding: 0 1mm; background: var(--rotgrund) !important; }
+  .plan { position: relative; top: 0; width: 146mm; margin: 0 auto; } .plan button { min-width: 8mm; height: 6.5mm; font-size: 10pt; border-width: 1pt; padding: 0 1mm; color: #fff !important; background: var(--nummer) !important; border-color: #fff !important; }
   .gebaeude { float: right; width: 58mm; height: 44mm; margin: -8mm 0 0 6mm; }
-  tr { break-inside: avoid; } th, td { padding: 3pt 6pt; } td img { height: 13mm; width: 28mm; } th:nth-child(1) { width: 32mm; } th:nth-child(2) { width: 34mm; } th:nth-child(3) { width: 46mm; }
- .springer { border: 0; padding: 0; margin: 0; }
-  .titelseite { display: block; page: titel; break-after: page; height: 296mm; padding: 24mm 22mm 0; position: relative; }
-  .titelseite img { display: block; } .titelseite .zeichen { width: 58mm; height: 58mm; }
-  .titelseite h1 { font-size: 40pt; margin: 12mm 0 2mm; } .titelseite p { font-size: 15pt; margin: 0; } .titelseite .stand { font-size: 11pt; margin-top: 8mm; color: var(--leise); }
-  .titelseite .foto { position: absolute; right: 14mm; bottom: 34mm; width: 138mm; } .titelseite::after { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 22mm; background: var(--logo); }
+  th { background: var(--rahmen); } tr { break-inside: avoid; } th, td { padding: 3pt 6pt; } td img { height: 13mm; width: 28mm; } th:nth-child(1) { width: 32mm; } th:nth-child(2) { width: 34mm; } th:nth-child(3) { width: 46mm; }
+ .springer { padding: 0; margin: 0; background: none; }
+  .titelseite { page: titel; break-after: page; position: relative; height: 296mm; padding: 24mm 22mm 0; color: #fff; background: linear-gradient(var(--kopf), var(--kopf)) 0 0 / 100% 150mm no-repeat; }
+  .titelkopf img { height: 38mm; } .titelseite h1 { font-size: 40pt; margin: 16mm 0 2mm; color: inherit; } .titelseite p { font-size: 15pt; margin: 0; } .titelseite .stand { font-size: 11pt; margin-top: 6mm; }
+  .kirche { right: 16mm; top: 81mm; height: 72mm; } .fluss { position: absolute; left: 0; top: 144mm; height: 12.2mm; }
+  .titelseite .foto { position: absolute; right: 36mm; bottom: 22mm; width: 138mm; }
   main ul.punkte, main ol { max-width: none; } .fz .extra span { display: inline; } .fz .extra span:not(:last-child)::after { content: ", "; }
   h2, h1 { break-after: avoid; } .paar { break-inside: avoid; }
 }
@@ -269,7 +289,7 @@ code { font-family: Consolas, monospace; font-size: .94em; }
 </head>
 <body>
 <header class="kopf">
-  <a href="#vorwort"><b>ELBSTADT</b> <span>Handbuch für Emergency 4</span></a>
+  <a href="#vorwort"><img src="bilder/feuerwehr-signet-weiss.svg" width="26" height="42" alt=""><b>Elbstadt</b> <span>Handbuch für Emergency 4</span></a>
   <div class="suche" role="search">
     <input id="suche" type="search" placeholder="Fahrzeug, Ausrüstung oder Thema suchen" aria-label="Fahrzeug, Ausrüstung oder Thema suchen" autocomplete="off">
     <ul class="treffer" id="treffer" hidden></ul>
@@ -278,22 +298,25 @@ code { font-family: Consolas, monospace; font-size: .94em; }
     <svg class="sonne" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>
     <svg class="mond" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8.5 8.5 0 0 1 9.5 4 8.5 8.5 0 1 0 20 14.5z"/></svg>
   </button>
-  <img src="bilder/logo.png" alt="">
 </header>
 
 <div class="titelseite" id="titelseite">
-  <img class="zeichen" src="bilder/logo.png" alt="">
-  <div>
-    <h1>Handbuch</h1>
-    <p><b>ELBSTADT SUBMOD</b> für Emergency 4</p>
-    <p class="stand" id="stand"></p>
+  <div class="titelkopf">
+    <img src="bilder/feuerwehr-logo-weiss.svg" alt="Feuerwehr Elbstadt">
+    <div>
+      <h1>Handbuch</h1>
+      <p>Submod für Emergency 4</p>
+      <p class="stand" id="stand"></p>
+    </div>
   </div>
+  <img class="kirche" src="bilder/kirche.svg" alt="">
   <img class="foto" src="bilder/Wache-4-Neustadt.webp" alt="" loading="lazy">
-  <div class="welle nur-web" aria-hidden="true">
-    <svg viewBox="0 0 1400 230" preserveAspectRatio="none"><path class="lack" d="M-60 262C240 210 380 62 660 62S1100 130 1410 84V240H-60Z"/><path class="weiss" d="M-60 262C240 210 380 62 660 62S1100 130 1410 84"/><path class="blau" d="M-60 262C240 210 380 62 660 62S1100 130 1410 84"/></svg>
-    <img src="bilder/wappen.webp" width="482" height="600" alt="">
-  </div>
 </div>
+<!-- The river from the city's logo, one period is 38 units wide. fluss() draws it. -->
+<svg class="fluss" id="fluss" viewBox="0 0 3800 20" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+  <pattern id="elbe" width="38" height="20" patternUnits="userSpaceOnUse"><path class="ufer"/><path class="wasser"/></pattern>
+  <rect width="3800" height="20" fill="url(#elbe)"/>
+</svg>
 
 <div class="rahmen">
   <nav class="inhalt" aria-label="Inhalt"><details id="klappe" open><summary>Inhalt</summary>
@@ -478,6 +501,9 @@ code { font-family: Consolas, monospace; font-size: .94em; }
       <p>Der erste B-Schlauch zwischen Hydrant und Fahrzeug kostet nichts. Jeder weitere nimmt 10 % der Wassermenge weg. Überflurhydranten liefern mehr als Unterflurhydranten.</p>
       <h2>Rettungsleitern am Kai</h2>
       <p>Im Hafen gibt es vier feste Leitern an der Kaimauer. Taucher und Strömungsretter steigen darüber ins Wasser und wieder heraus, auch mit einer geretteten Person.</p>
+      <h2>Sprungpolster</h2>
+      <p>1-HLF-1, 2-HLF-1 und 4-HLF-1 haben je ein Sprungpolster dabei. Damit lassen sich unverletzte Personen aus oberen Stockwerken retten, ohne dass eine Drehleiter da ist. Ein Feuerwehrmann holt es am HLF über „Ausrüstung Technische Hilfe“ und wird damit auf das Haus geschickt. Wo das Polster hinkommt, gibt das Haus vor. Solange er es aufstellt, lässt er sich nicht steuern. Bei Häusern, die keinen Platz für ein Sprungpolster vorsehen, erscheint der Befehl nicht.</p>
+      <p>Danach lässt es sich wieder aufnehmen und am nächsten Haus aufstellen oder ins HLF zurücklegen. Bleibt es an der Einsatzstelle liegen, hat das HLF auf der Wache trotzdem wieder eins.</p>
       <h2>Höhenrettung im Hafen</h2>
       <p>Der Einsatz Höhenrettung kann auch im Hafen vorkommen. Die verletzte Person liegt dann auf einer der beiden Containerbrücken oder oben auf einem Containerstapel, knapp acht Meter über dem Kai.</p>
       <h2>Holzkisten verladen</h2>
@@ -582,6 +608,7 @@ const komma = (s) => s.split(', ').map((x) => `<span>${fest(x)}</span>`).join(''
 // The OPTA code of a rescue vehicle hides its type, so the table names it.
 const OPTA = { 10: 'OrgL', 82: 'NEF', 83: 'RTW', 86: 'ITW' };
 const name = (ruf) => (ruf.includes(' ') ? ruf : `<b>${ruf}</b>${ruf.includes('/') ? ` <small>${OPTA[ruf.slice(3, 5)]}</small>` : ''}`);
+const HAKEN = '<path class="haken" pathLength="1" d="M5 12.5l4.5 4.5L19 7.5"/>';
 const knoepfe = (namen, an) => namen.map((n, i) => `<button data-i="${i}" aria-pressed="${i === an}">${n}</button>`).join('');
 
 const zeile = ([ruf, b, crew, extra], ab) => `<tr id="${anker(ruf)}"><td><a class="ruf" href="#${anker(ruf)}" title="Link kopieren">${name(ruf)}</a></td><td>${grossbild(b, ruf, anker(ruf))}</td>${ab ? '' : `<td>${komma(crew)}</td>`}<td class="extra">${komma(extra)}</td></tr>`;
@@ -614,13 +641,19 @@ const markiert = [...document.querySelectorAll('main > section > h1, main h2, ma
 for (const h of markiert) {
   const s = h.closest('section'), eigen = anker(h.textContent).toLowerCase();
   const id = h.tagName === 'H1' ? s.id : (h.id ||= s.classList.contains('station') || $(eigen) ? `${s.id}-${eigen}` : eigen);
-  h.insertAdjacentHTML('beforeend', `<a class="marke" href="#${id}" title="Link kopieren" aria-label="Link zu ${h.textContent}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 13.5a4.5 4.5 0 0 0 6.6.4l3-3a4.5 4.5 0 0 0-6.4-6.4l-1.5 1.5M14 10.5a4.5 4.5 0 0 0-6.6-.4l-3 3a4.5 4.5 0 0 0 6.4 6.4l1.5-1.5"/></svg></a>`);
+  h.insertAdjacentHTML('beforeend', `<a class="marke" href="#${id}" title="Link kopieren" aria-label="Link zu ${h.textContent}"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="kette" d="M10 13.5a4.5 4.5 0 0 0 6.6.4l3-3a4.5 4.5 0 0 0-6.4-6.4l-1.5 1.5M14 10.5a4.5 4.5 0 0 0-6.6-.4l-3 3a4.5 4.5 0 0 0 6.4 6.4l1.5-1.5"/>${HAKEN}</svg></a>`);
 }
 let meldezeit;
-function melde(text) { $('meldung').textContent = text; $('meldung').hidden = false; clearTimeout(meldezeit); meldezeit = setTimeout(() => { $('meldung').hidden = true; }, 1800); }
+function kopiert(a) {
+  document.querySelector('.kopiert')?.classList.remove('kopiert');
+  a.getBoundingClientRect(); // restarts the check mark when the same link is copied twice
+  a.classList.add('kopiert');
+  $('meldung').innerHTML = `<svg viewBox="0 0 24 24" aria-hidden="true">${HAKEN}</svg>Link kopiert`; $('meldung').hidden = false;
+  clearTimeout(meldezeit); meldezeit = setTimeout(() => { $('meldung').hidden = true; a.classList.remove('kopiert'); }, 1800);
+}
 addEventListener('click', (e) => {
   const a = e.target.closest('.marke, .ruf');
-  if (a) navigator.clipboard?.writeText(a.href).then(() => melde('Link kopiert'), () => {});
+  if (a) navigator.clipboard?.writeText(a.href).then(() => kopiert(a), () => {});
 });
 
 $('farbe').onclick = () => {
@@ -663,11 +696,11 @@ function zeigeWache(id) {
   const w = aufKarte.find((x) => x.id === id);
   $('wache').innerHTML = `${grossbild(w.bild, w.name, w.anker)}<h2>${w.name}</h2><p>${w.ort}</p><ul>${w.fz.map(([r, b, c]) =>
     `<li>${grossbild(b, r, anker(r))}<div><b>${r}</b><span>${c}</span></div></li>`).join('')}</ul><a href="#${w.anker}">Zur Seite der Wache</a>`;
-  for (const b of $('plan').querySelectorAll('button')) b.setAttribute('aria-pressed', b.dataset.id === id);
+  for (const b of $('plan').querySelectorAll('button')) b.setAttribute('aria-pressed', b.dataset.nr === id);
 }
 $('plan').insertAdjacentHTML('beforeend', aufKarte.map((w) =>
-  `<button data-id="${w.id}" style="left:${w.x}%;top:${w.y}%" title="${w.name}" aria-label="${w.name}">${w.id}</button>`).join(''));
-$('plan').onclick = (e) => { const b = e.target.closest('button'); if (b) zeigeWache(b.dataset.id); };
+  `<button data-nr="${w.id}" style="left:${w.x}%;top:${w.y}%" title="${w.name}" aria-label="${w.name}">${w.id}</button>`).join(''));
+$('plan').onclick = (e) => { const b = e.target.closest('button'); if (b) zeigeWache(b.dataset.nr); };
 zeigeWache('4');
 
 // Large view. Order is the order of the arrows: map, then every station with its vehicles.
@@ -761,11 +794,11 @@ addEventListener('keydown', (e) => { if (e.key === 'Escape') $('treffer').hidden
 addEventListener('click', (e) => { if (!e.target.closest('.suche')) $('treffer').hidden = true; });
 
 const MATERIALIEN = MATERIAL.map((m) => {
-  const funde = alle.flatMap(({ f }) => f[3].split(', ').filter((e) => e === m || e.endsWith(' ' + m)).map((e) => ({ f, e, n: parseInt(e) || 0 })));
+  const funde = alle.flatMap(({ f }) => f[3].split(', ').filter((e) => e === m || e.endsWith(' ' + m) || e === '1 ' + m.replace(/boards$/, 'board')).map((e) => ({ f, e, n: parseInt(e) || 0 })));
   return { roh: m, m: m.replace(/^l /, '').replace('Sack ', ''), funde: funde.sort((a, b) => b.n - a.n) };
 });
 $('materialtabelle').innerHTML = `<thead><tr><th>Material</th><th>Fahrzeuge</th></tr></thead><tbody>${MATERIALIEN.map(({ m, funde }) =>
-  `<tr><td>${m}</td><td>${funde.map(({ f, e, n }) => f[0].replace(/-/g, '\u2011') + (n ? `\u00a0(${fest(e.replace(/ (Atem|CSA|Sack|Sätze|Spine|Wasser|Schaum).*/, ''))})` : '')).join(', ')}</td></tr>`).join('')}</tbody>`;
+  `<tr><td>${m}</td><td>${funde.map(({ f, e, n }) => f[0].replace(/-/g, '\u2011') + (n ? `\u00a0(${fest(e.replace(/ (Atem|CSA|Sack|Satz|Sätze|Spine|Wasser|Schaum).*/, ''))})` : '')).join(', ')}</td></tr>`).join('')}</tbody>`;
 function zeigeMaterial(i) {
   $('material').innerHTML = knoepfe(MATERIALIEN.map((x) => x.m), i);
   $('funde').innerHTML = MATERIALIEN[i].funde.map(({ f, e }) => `<li><a href="#${anker(f[0])}">${bild(f[1])}<b>${f[0]}</b><span>${e}</span></a></li>`).join('');
@@ -776,6 +809,27 @@ zeigeMaterial(0);
 const kreuz = (farbe) => `<svg viewBox="0 0 36 36" aria-hidden="true"><path fill="${farbe}" d="M13 3h10v10h10v10H23v10H13V23H3V13h10z"/></svg>`;
 $('kreuze').innerHTML = [['#d90000', 'Rot: schwer verletzt. Auch Patienten der Kategorien Blau und Schwarz zählen als rot.'], ['#d9a400', 'Gelb: mittelschwer verletzt'], ['#2e8b34', 'Grün: leicht verletzt'], ['#8b8b86', 'Grau: niemand an Bord']]
   .map(([f, t]) => `<tr><td>${kreuz(f)}</td><td>${t}</td></tr>`).join('');
+
+// The river flattens while it scrolls towards the header: `t` is 0 for the wave of the logo and 1 for a white line of 3 px above a blue one of 6 px.
+let flussform;
+function zeichneFluss(t) {
+  if (t === flussform) return;
+  flussform = t;
+  const px = 20 / ($('fluss').clientHeight || 35), a = 5 * (1 - t), y = (welle, linie) => welle + (10 + linie * px - welle) * t;
+  const band = (oben, unten) => `M0 ${oben}c6.5 0 11.5 ${a} 19 ${a}s12.5 ${-a} 19 ${-a}V${unten}c-6.5 0-11.5 ${a}-19 ${a}s-12.5 ${-a}-19 ${-a}z`;
+  const [ufer, wasser] = $('elbe').children, mitte = y(3, -1.5);
+  // One pixel goes under the header, on phones the page would show through the gap.
+  ufer.setAttribute('d', band(y(0, -5.5), mitte + .5));
+  wasser.setAttribute('d', band(mitte, y(13.5, 4.5)));
+}
+function fluss() {
+  const ende = $('titelseite').offsetHeight - 4.5, t = ende > 0 ? Math.min(1, Math.max(0, scrollY / ende * 1.4 - .4)) : 1;
+  zeichneFluss(matchMedia('(prefers-reduced-motion: reduce)').matches ? Math.floor(t) : t * t * (3 - 2 * t));
+}
+addEventListener('scroll', fluss, { passive: true });
+addEventListener('resize', () => { flussform = undefined; fluss(); });
+addEventListener('beforeprint', () => zeichneFluss(0));
+addEventListener('afterprint', fluss);
 
 // Stations and tools are pages of their own, the other chapters share one. The address of any heading or vehicle opens its page.
 // A history entry that already has a `y` was visited before: Back and reload return to that spot.
@@ -796,6 +850,7 @@ function zeigeSeite() {
   if (y !== undefined) scrollTo({ top: y, behavior: 'instant' });
   else if (gewechselt && ziel && ziel !== neu) ziel.scrollIntoView({ behavior: 'instant' });
   else if (gewechselt) scrollTo({ top: 0, behavior: 'instant' });
+  fluss();
   merke();
 }
 addEventListener('hashchange', zeigeSeite);
@@ -829,7 +884,7 @@ function einsatz() {
   if (reserve.length) hinweise.push(`Nur bei erhöhter Alarmstufe besetzt: ${reserve.join(', ')}.`);
   if (fz.some((f) => f[0].startsWith('AB-')) && !fz.some((f) => f[0].includes('-WLF'))) hinweise.push('Für Abrollbehälter fehlt noch ein Wechsellader.');
   const material = MATERIALIEN.map(({ roh, funde }) => ({ roh, da: funde.filter((x) => dabei.has(x.f[0])) })).filter((x) => x.da.length)
-    .map(({ roh, da }) => { const n = da.reduce((s, x) => s + x.n, 0); return `<li>${n ? `<b>${n}</b> ` : ''}${roh}</li>`; }).join('');
+    .map(({ roh, da }) => { const n = da.reduce((s, x) => s + x.n, 0); return `<li>${n ? `<b>${n}</b> ` : ''}${n === 1 ? roh.replace(/boards$/, 'board') : roh}</li>`; }).join('');
   $('einsatz').innerHTML = !fz.length ? '<p style="margin:0">Noch kein Fahrzeug ausgewählt.</p>'
     : `<h3>${fz.length} ${fz.length === 1 ? 'Einheit' : 'Einheiten'}, ${min === max ? min : `${min} bis ${max}`} ${max === 1 ? 'Einsatzkraft' : 'Einsatzkräfte'}</h3><div class="wahl">${fz.map((f) => `<button data-r="${f[0]}" title="Entfernen" aria-label="${f[0]} entfernen">${f[0]} &times;</button>`).join('')}<button data-leer>Alle entfernen</button></div>
       <ul class="bilanz">${material}</ul>${hinweise.map((h) => `<p class="hinweis">${h}</p>`).join('')}`;

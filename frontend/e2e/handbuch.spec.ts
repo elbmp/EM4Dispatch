@@ -76,6 +76,22 @@ test('Handbuch zählt Kräfte, Material und Springer eines Einsatzes', async ({ 
   await expect(ergebnis).toHaveText('Noch kein Fahrzeug ausgewählt.');
 });
 
+test('Handbuch findet Unterbaumaterial, Behandlungsplatz, Sprungpolster und Spineboards an den richtigen Fahrzeugen', async ({ page }) => {
+  await page.goto('/handbuch/index.html#ausruestung');
+  const fahrzeuge = async (material: string) => {
+    await page.locator('#material').getByRole('button', { name: material, exact: true }).click();
+    return (await page.locator('#funde b').allTextContents()).sort();
+  };
+  expect(await fahrzeuge('Unterbaumaterial')).toEqual(['1-HLF-1', '1-HLF-2', '11-HLF-1', '2-HLF-1', '2-RW-1', '3-HLF-1', '31-HLF-1', '4-HLF-1', 'AB-Rüst']);
+  expect(await fahrzeuge('Behandlungsplatz (BHP)')).toEqual(['1-GW-SAN-1', 'AB-MANV']);
+  expect(await fahrzeuge('Sprungpolster')).toEqual(['1-HLF-1', '2-HLF-1', '4-HLF-1']);
+  expect(await fahrzeuge('Spineboards')).toEqual([
+    '01/83-01', '02/83-01', '02/83-05', '02/86-09', '03/83-01', '03/83-02', '06/83-01', '06/83-02', '07/83-01', '07/83-02', '1-GW-SAN-1', '1-HLF-1', '1-HLF-2', '11-HLF-1', '2-HLF-1',
+    '2-RW-1', '3-HLF-1', '31-HLF-1', '4-HLF-1', '4-VLF-1', '41/83-01', '41/83-02', '41/83-09', '42/86-01', 'AB-MANV', 'AB-Rüst', 'Christoph 112', 'Christoph Elbstadt',
+  ]);
+  expect(await fahrzeuge('Wasser')).not.toContain('AB-Mulde');
+});
+
 test('Handbuch zeigt Bilder groß an', async ({ page }) => {
   await page.goto('/handbuch/index.html#4-VLF-1');
   const gross = page.locator('#gross');
@@ -122,4 +138,41 @@ test('Springer-Rechner lässt die Besatzung des VLF wählen', async ({ page }) =
   await page.getByRole('group', { name: 'Besatzung' }).getByRole('button', { name: '2' }).click();
   await page.locator('#planer [data-r="4-VLF-1"]').click();
   await expect(page.locator('#plaetze')).toHaveText('2 von 4 Springern frei');
+});
+
+test('Handbuch zeigt Feuerwachen rot und Rettungswachen blau, in der Liste und auf der Karte', async ({ page }) => {
+  const farbe = (auswahl: string, pseudo?: string) => page.locator(auswahl).evaluate((e, p) => getComputedStyle(e, p).backgroundColor, pseudo);
+  for (const [nr, erwartet] of [['1', 'rgb(217, 0, 0)'], ['VAW', 'rgb(217, 0, 0)'], ['21', 'rgb(16, 43, 68)'], ['41', 'rgb(16, 43, 68)'], ['42', 'rgb(16, 43, 68)']]) {
+    expect(await farbe(`.inhalt [data-nr="${nr}"]`, '::before'), `Liste ${nr}`).toBe(erwartet);
+    expect(await farbe(`#plan [data-nr="${nr}"]`), `Karte ${nr}`).toBe(erwartet);
+  }
+});
+
+test('Handbuch glättet die Welle beim Scrollen zur Linie unter dem Kopf', async ({ page }) => {
+  const hub = () => page.locator('#elbe .wasser').evaluate((e) => Number(e.getAttribute('d')!.match(/11\.5 ([\d.]+) 19/)![1]));
+  const scrolle = (y: number) => page.evaluate((top) => scrollTo({ top, behavior: 'instant' }), y);
+  expect(await hub()).toBe(5);
+  await scrolle(130);
+  await expect.poll(hub).toBeLessThan(5);
+  expect(await hub()).toBeGreaterThan(0);
+  await scrolle(900);
+  await expect.poll(hub).toBe(0);
+  const kopf = (await page.locator('.kopf').boundingBox())!, linie = (await page.locator('#fluss').boundingBox())!;
+  expect(linie.y + linie.height / 2 - 4.5).toBeCloseTo(kopf.y + kopf.height, 0);
+  await scrolle(0);
+  await expect.poll(hub).toBe(5);
+  await page.goto('/handbuch/index.html#wache-4');
+  await expect.poll(hub).toBe(0);
+});
+
+test('Handbuch bestätigt das Kopieren eines Links mit einem Häkchen', async ({ page, context }) => {
+  await context.grantPermissions(['clipboard-read', 'clipboard-write']);
+  const marke = page.locator('#vorwort h1 .marke'), meldung = page.locator('#meldung');
+  await marke.click();
+  await expect(marke).toHaveClass(/kopiert/);
+  await expect(meldung).toHaveText('Link kopiert');
+  await expect(meldung.locator('.haken')).toBeVisible();
+  expect(await page.evaluate(() => navigator.clipboard.readText())).toMatch(/#vorwort$/);
+  await expect(meldung).toBeHidden();
+  await expect(marke).not.toHaveClass(/kopiert/);
 });
