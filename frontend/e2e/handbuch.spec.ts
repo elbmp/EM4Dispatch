@@ -137,3 +137,11 @@ test('Springer-Rechner lässt die Besatzung des VLF wählen', async ({ page }) =
   await page.locator('#planer [data-r="4-VLF-1"]').click();
   await expect(page.locator('#plaetze')).toHaveText('2 von 4 Springern frei');
 });
+
+test('Handbuch zeigt Feuerwachen rot und Rettungswachen blau, in der Liste und auf der Karte', async ({ page }) => {
+  const farbe = (auswahl: string, pseudo?: string) => page.locator(auswahl).evaluate((e, p) => getComputedStyle(e, p).backgroundColor, pseudo);
+  for (const [nr, erwartet] of [['1', 'rgb(217, 0, 0)'], ['VAW', 'rgb(217, 0, 0)'], ['21', 'rgb(16, 43, 68)'], ['41', 'rgb(16, 43, 68)'], ['42', 'rgb(16, 43, 68)']]) {
+    expect(await farbe(`.inhalt [data-nr="${nr}"]`, '::before'), `Liste ${nr}`).toBe(erwartet);
+    expect(await farbe(`#plan [data-nr="${nr}"]`), `Karte ${nr}`).toBe(erwartet);
+  }
+});
