@@ -321,7 +321,7 @@ export function sessionIsStale(session: AdminSession, ttlSeconds: number, now = 
 }
 
 // Downloads: Kanäle und Versionen des Mod-Servers. Hochgeladen wird mit
-// EMLstHub.exe --publish, hier stehen nur Freigabe, Zugangscode und Rückzug.
+// EM4DispatchHub.exe --publish, hier stehen nur Freigabe, Zugangscode und Rückzug.
 export type ModVersionStatus = 'draft' | 'published' | 'withdrawn';
 
 export const MOD_VERSION_STATUS_LABELS: Record<ModVersionStatus, string> = {

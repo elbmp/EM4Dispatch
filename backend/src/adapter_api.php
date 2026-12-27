@@ -19,7 +19,7 @@ const ADAPTER_ROUTES = [
     // Anmeldung des Hubs mit Discord, ohne Sitzung.
     'POST /v1/hub/login' => ['hub_login', false],
     'POST /v1/hub/logout' => ['hub_logout', false],
-    // Nur mit Betreiberschlüssel im Header X-Operator-Key, für EMLstHub.exe --publish.
+    // Nur mit Betreiberschlüssel im Header X-Operator-Key, für EM4DispatchHub.exe --publish.
     'POST /v1/uploads' => ['mod_upload_start', false],
     'PUT /v1/uploads/{sha256}/{chunk}' => ['mod_upload_chunk', false],
     'POST /v1/uploads/{sha256}/complete' => ['mod_upload_complete', false],

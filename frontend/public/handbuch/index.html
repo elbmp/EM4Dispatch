@@ -328,36 +328,36 @@ code { font-family: Consolas, monospace; font-size: .94em; }
 
     <section id="installation">
       <h1>Installation mit dem Hub</h1>
-      <p>Installiert und aktualisiert wird die Submod über den EMLstHub. Er stellt auch die Verbindung zwischen Spiel und Leitstelle her. Der Hub ist eine einzelne Datei, <code>EMLstHub.exe</code>, und muss selbst nicht installiert werden.</p>
+      <p>Installiert und aktualisiert wird die Submod über den EM4 Dispatch Hub. Er stellt auch die Verbindung zwischen Spiel und Leitstelle her. Der Hub ist eine einzelne Datei, <code>EM4DispatchHub.exe</code>, und muss selbst nicht installiert werden.</p>
       <ol>
         <li>Zuerst die Auenburg-Modifikation V1.1 installieren, wie es in ihrem Handbuch steht. Im Ordner <code>Mods</code> muss danach der Ordner <code>AUBMP</code> liegen.</li>
-        <li><code>EMLstHub.exe</code> von <a href="https://github.com/itshypax/AUBLstAdapter/releases/latest">github.com/itshypax/AUBLstAdapter</a> laden und starten. Der Hub sucht den Spielordner selbst. Findet er ihn nicht, lässt er sich von Hand auswählen.</li>
-        <li>Im Tab „Submod“ auf „Installieren“ klicken. Kanäle, die nicht öffentlich sind, erscheinen dort erst nach der Anmeldung mit Discord oder über „Mit Code hinzufügen“.</li>
+        <li><code>EM4DispatchHub.exe</code> von <a href="https://github.com/itshypax/EM4DispatchHub/releases/latest">github.com/itshypax/EM4DispatchHub</a> laden und starten. Der Hub sucht den Spielordner selbst. Findet er ihn nicht, lässt er sich von Hand auswählen.</li>
+        <li>Links die Seite „Elbstadt“ öffnen und auf „Installieren“ klicken. Kanäle, die nicht öffentlich sind, erscheinen dort erst, wenn sie unter „Zugänge“ per Discord oder Code freigeschaltet sind.</li>
         <li>Das Spiel über „Spiel starten“ öffnen. Der Hub lädt die Mod dabei gleich mit.</li>
       </ol>
       <p>Für den Mehrspieler müssen alle Mitspieler dieselbe Version haben.</p>
-      <h2>Die Tabs im Hub</h2>
+      <h2>Die Seiten im Hub</h2>
       <table class="liste">
-        <thead><tr><th>Tab</th><th>Was dort geht</th></tr></thead>
+        <thead><tr><th>Seite</th><th>Was dort geht</th></tr></thead>
         <tbody>
           <tr><td>Leitstelle</td><td>Code für die Web-Leitstelle anfordern, auf Wunsch mit PIN, Link kopieren oder im Browser öffnen</td></tr>
-          <tr><td>Submod</td><td>Elbstadt installieren, aktualisieren und reparieren</td></tr>
+          <tr><td>Elbstadt</td><td>Die Submod installieren, aktualisieren und reparieren, den Kanal wählen und die Änderungen aller Versionen lesen</td></tr>
           <tr><td>Spiel</td><td>Auflösung, Grafik und Ton aus der <code>em4.cfg</code> ändern, solange das Spiel geschlossen ist. Außerdem steht hier, ob Speicher-Patch und GUI eingerichtet sind.</td></tr>
           <tr><td>Neuigkeiten</td><td>Änderungen der letzten Versionen</td></tr>
         </tbody>
       </table>
       <h2>Aktualisieren und reparieren</h2>
-      <p>Gibt es eine neue Version, steht im Tab „Submod“ statt „Installieren“ der Knopf „Aktualisieren“. Geladen wird nur, was sich geändert hat. Stimmt etwas mit den Dateien nicht, stellt „Reparieren“ den veröffentlichten Stand wieder her. Den Ordner <code>Mods\AUBPlus</code> sollte man deshalb nicht von Hand ändern. Sich selbst aktualisiert der Hub beim Start.</p>
+      <p>Gibt es eine neue Version, steht auf der Seite „Elbstadt“ statt „Installieren“ der Knopf „Aktualisieren“. Geladen wird nur, was sich geändert hat. Stimmt etwas mit den Dateien nicht, stellt „Reparieren“ den veröffentlichten Stand wieder her. Den Ordner <code>Mods\AUBPlus</code> sollte man deshalb nicht von Hand ändern. Sich selbst aktualisiert der Hub beim Start.</p>
     </section>
 
     <section id="vor-der-runde" class="werkzeug kurz">
       <h1>Checkliste vor der Runde</h1>
       <p>Zum Abhaken für den Host:</p>
       <ul class="check">
-        <li><label><input type="checkbox"> Alle Mitspieler haben dieselbe Version, zu sehen im Tab „Submod“.</label></li>
-        <li><label><input type="checkbox"> Speicher-Patch und GUI sind eingerichtet, zu sehen im Tab „Spiel“.</label></li>
+        <li><label><input type="checkbox"> Alle Mitspieler haben dieselbe Version, zu sehen auf der Seite „Elbstadt“.</label></li>
+        <li><label><input type="checkbox"> Speicher-Patch und GUI sind eingerichtet, zu sehen auf der Seite „Spiel“.</label></li>
         <li><label><input type="checkbox"> Die Ports in Router und Firewall sind offen (siehe <a href="#mehrspieler">Mehrspieler</a>).</label></li>
-        <li><label><input type="checkbox"> Im Tab „Leitstelle“ ist ein Code angefordert, auf Wunsch mit PIN.</label></li>
+        <li><label><input type="checkbox"> Auf der Seite „Leitstelle“ ist ein Code angefordert, auf Wunsch mit PIN.</label></li>
         <li><label><input type="checkbox"> Disponent und Mitspieler haben den Code oder den Link.</label></li>
         <li><label><input type="checkbox"> Das Spiel ist über den Hub gestartet, und der Hub bleibt offen.</label></li>
       </ul>
@@ -523,14 +523,14 @@ code { font-family: Consolas, monospace; font-size: .94em; }
     <section id="technik">
       <h1>Technische Hinweise</h1>
       <h2>Speicher-Patch und GUI</h2>
-      <p>Ohne Patch nutzt Emergency 4 höchstens 2 GB Arbeitsspeicher. Für Elbstadt sollte der 4-GB-Patch eingerichtet sein, sonst kann das Spiel abstürzen. Ob er fehlt, zeigt der Hub im Tab „Spiel“ und verlinkt das Programm dafür. Dort steht auch, ob die Oberfläche aus dem Ordner <code>2_GUI</code> installiert ist (<code>gui_installer_11.exe</code>).</p>
+      <p>Ohne Patch nutzt Emergency 4 höchstens 2 GB Arbeitsspeicher. Für Elbstadt sollte der 4-GB-Patch eingerichtet sein, sonst kann das Spiel abstürzen. Ob er fehlt, zeigt der Hub auf der Seite „Spiel“ und verlinkt das Programm dafür. Dort steht auch, ob die Oberfläche aus dem Ordner <code>2_GUI</code> installiert ist (<code>gui_installer_11.exe</code>).</p>
       <h2>Mehrspieler</h2>
       <p>Im Router und in der Firewall müssen dieselben Ports offen sein wie bei der Grundmod: 80, 58282 (TCP), 54321 (TCP und UDP) und 12345 (UDP). Ruckelt das Spiel beim Host, merken es alle. Dann zuerst Schatten und Grafikdetails herunterstellen, das geht auch im Hub.</p>
       <h2>Wenn die Leitstelle nichts anzeigt</h2>
       <ul class="punkte">
         <li>Läuft der Hub noch, und hat er einen Code? Wird er während der Runde geschlossen, bekommt die Leitstelle keine Daten mehr.</li>
         <li>Hat die Runde schon begonnen? Vorher meldet die Mod keine Fahrzeuge.</li>
-        <li>Der Status im Tab „Leitstelle“ sagt kurz, was fehlt. Einzelheiten stehen im Log darunter.</li>
+        <li>Der Status auf der Seite „Leitstelle“ sagt kurz, was fehlt. Einzelheiten stehen im Log darunter.</li>
       </ul>
       <h2>Abstürze melden</h2>
       <p>Stürzt das Spiel ab, legt der Hub dessen Log als <code>absturz-logfile.txt</code> neben seine eigene Datei. Diese Datei gehört zu jeder Fehlermeldung. Läuft gerade eine Leitstellensitzung, schickt der Hub sein Protokoll und nach einem Absturz den letzten Teil des Spiel-Logs auch an den Server. Benutzernamen in Pfaden, IP-Adressen und Spielernamen entfernt er vorher.</p>

@@ -26,7 +26,7 @@ components:
       type: apiKey
       in: header
       name: X-Operator-Key
-      description: OPERATOR_KEY des Servers, Rückfall für `EMLstHub.exe --publish`
+      description: OPERATOR_KEY des Servers, Rückfall für `EM4DispatchHub.exe --publish`
     hubLogin:
       type: apiKey
       in: header
