@@ -4,7 +4,7 @@ const VERSION = '0.5.7', DATUM = '23. Dezember 2026';
 const RTW = '2 Notfallsanitäter', NEF = '1 Notarzt, 1 Notfallsanitäter', RTH = '1 Pilot, 1 Notarzt, 1 Notfallsanitäter';
 const HLF = '1 D-Dienst, 1 Maschinist, 4 Feuerwehrleute', LEITER = '1 Maschinist, 1 Feuerwehrmann';
 const WAHL = 'Mit 4: D-Dienst + Maschinist + 2 Feuerwehrleute, Mit 2: Maschinist + 1 Feuerwehrmann';
-const HLF_GERAET = '2000 l Wasser, 120 l Schaummittel, 4 Atemschutzgeräte, 2 CSA Form II, 2 Sack Bindemittel';
+const HLF_GERAET = '2000 l Wasser, 120 l Schaummittel, 4 Atemschutzgeräte, 2 CSA Form II, 2 Sack Bindemittel, 1 Satz Unterbaumaterial';
 const LEITER_GERAET = 'Kaminkehrerwerkzeug, 2 Atemschutzgeräte';
 const ELW = 'Alarmstufe erhöhen, Rettungsmittelknappheit, Notarztbegleitung reduzieren';
 
@@ -22,7 +22,7 @@ const WACHEN = [
     ['1-DLK-1', '1-DLK-1', LEITER, LEITER_GERAET],
     ['1-RTW-1', '1-RTW-1', RTW, ''],
     ['1-GW-AS-1', '1-GW-AS-1', '2 Feuerwehrleute', '20 Atemschutzgeräte, 10 CSA Form III, 10 CSA Form II'],
-    ['1-GW-SAN-1', '1-GW-SAN-1', '2 Feuerwehrleute', 'Zelt, 5 Spineboards']] },
+    ['1-GW-SAN-1', '1-GW-SAN-1', '2 Feuerwehrleute', 'Behandlungsplatz (BHP), 5 Spineboards']] },
   { id: '2', anker: 'wache-2', name: 'Feuer- und Rettungswache 2', ort: 'Bahnstadt', bild: 'Wache-2', x: 18.6, y: 19.8,
     text: ['Die Wache 2 steht in der Bahnstadt im Nordwesten. Sie ist für schwere technische Hilfe zuständig: Rüstwagen, Wechsellader mit Kran und der Abrollbehälter Rüst sind hier untergebracht. Das zweite Löschfahrzeug im Zug ist das TLF.',
       'Der Intensivtransportwagen 2-ITW-9 fährt nur bei erhöhter Alarmstufe. Er rückt mit einer Kraft aus und holt Notarzt und Notfallsanitäter unterwegs ab.'],
@@ -37,7 +37,7 @@ const WACHEN = [
     ['2-RW-1', '2-RW-1', WAHL, 'Rettungsplattform, 2 Sätze Unterbaumaterial, 4 Atemschutzgeräte, 4 CSA Form II, 4 Sack Bindemittel'],
     ['2-TLF-1', '2-TLF-1', '1 Maschinist, 1 Feuerwehrmann', '5000 l Wasser, 400 l Schaummittel, 2 Atemschutzgeräte'],
     ['2-RTW-5', '2-RTW-5', RTW, '']],
-    ab: [['AB-Rüst', 'AB-Ruest', '', 'Rettungsplattform, Rüsthölzer, Eingleiswerkzeug'],
+    ab: [['AB-Rüst', 'AB-Ruest', '', 'Rettungsplattform, Unterbaumaterial, Rüsthölzer, Eingleiswerkzeug'],
       ['AB-Pumpe', 'AB-Pumpe', '', 'Wasser aus offenem Gewässer'],
       ['AB-Dekon-P', 'AB-Dekon-P', '', 'Dekontamination für Unverletzte']] },
   { id: '3', anker: 'wache-3', name: 'Feuer- und Rettungswache 3', ort: 'Hafen', bild: 'Wache-3', x: 62.9, y: 15.6,
@@ -55,7 +55,7 @@ const WACHEN = [
     ['KLB Bad Greifszoll', 'KLB-Bad-Greifszoll', 'höchstens 4', '1 Patient, Gewässer-Ölsperre'],
     ['FLB Oberschwaben', 'FLB-Oberschwaben', 'höchstens 9', '9 Patienten']],
     ab: [['AB-Gefahrgut', 'AB-Gefahrgut', '', '2 CSA Form III, 2 CSA Form II, 10 Sack Bindemittel, Abdichtmaterial, Fässer'],
-      ['AB-Mulde', 'AB-Mulde', '', '6000 l Wasser, ausgebrannte Elektroautos, 42 Plätze für Holzkisten'],
+      ['AB-Mulde', 'AB-Mulde', '', 'Becken für ausgebrannte Elektroautos (kommt leer und fasst 6000 l), 42 Plätze für Holzkisten'],
       ['AB-Bindemittel', 'AB-Bindemittel', '', 'Bindemittel für Gewässer']] },
   { id: '4', anker: 'wache-4', name: 'Feuerwache 4', ort: 'Neustadt', bild: 'Wache-4-Neustadt', x: 92, y: 44.2,
     text: ['Die Feuerwache 4 liegt am östlichen Kartenrand in der Neustadt. Neben ELW, HLF und Drehleiter stehen hier das VLF und die Sonderfahrzeuge für Personensuche und Kampfmittelbeseitigung. Auch die Leitstelle Florian Elbstadt hat hier ihren Sitz.',
@@ -71,7 +71,7 @@ const WACHEN = [
     ['4-GW-RH-1', '4-GW-RH-1', '2 Feuerwehrleute, 2 Rettungshunde', 'Personensuche'],
     ['4-KMB-1', '4-KMBD-1', '1 Maschinist, 1 Entschärfer', 'Kampfmittelbeseitigung']],
     ab: [['AB-Wasser', 'AB-Wasser', '', '8000 l Wasser, 1000 l Schaummittel, 2 Atemschutzgeräte, Wasserwerfer'],
-      ['AB-MANV', 'AB-MANV', '', 'Zelt, 5 Spineboards'],
+      ['AB-MANV', 'AB-MANV', '', 'Behandlungsplatz (BHP), 5 Spineboards'],
       ['AB-Dekon-V', 'AB-Dekon-V', '', 'Dekontamination für Verletzte'],
       ['AB-Ölsperre', 'AB-Oel', '', 'Gewässer-Ölsperre']] },
   { id: '41', anker: 'wache-41', name: 'Rettungswache 41', ort: 'ASB, Hansestraße', bild: 'Rettungswache-41-ASB', x: 72.8, y: 71.9,
@@ -123,4 +123,4 @@ const WACHEN = [
 
 // Knöpfe unter "Ausrüstung finden", so geschrieben wie bei den Besonderheiten, ohne die Zahl davor.
 const MATERIAL = ['Atemschutzgeräte', 'CSA Form II', 'CSA Form III', 'l Wasser', 'l Schaummittel', 'Sack Bindemittel', 'Sprungpolster', 'Tierrettungsbox', 'Rettungsplattform',
-  'Unterbaumaterial', 'Eingleiswerkzeug', 'Kaminkehrerwerkzeug', 'Zelt', 'Spineboards', 'Kran', 'Wasser aus offenem Gewässer', 'Gewässer-Ölsperre', 'Infektionstransport'];
+  'Unterbaumaterial', 'Eingleiswerkzeug', 'Kaminkehrerwerkzeug', 'Behandlungsplatz (BHP)', 'Spineboards', 'Kran', 'Wasser aus offenem Gewässer', 'Gewässer-Ölsperre', 'Infektionstransport'];

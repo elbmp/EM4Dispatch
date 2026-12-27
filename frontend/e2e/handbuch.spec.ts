@@ -74,6 +74,18 @@ test('Handbuch zählt Kräfte, Material und Springer eines Einsatzes', async ({ 
   await expect(ergebnis).toHaveText('Noch kein Fahrzeug ausgewählt.');
 });
 
+test('Handbuch findet Unterbaumaterial, Behandlungsplatz und Sprungpolster an den richtigen Fahrzeugen', async ({ page }) => {
+  await page.goto('/handbuch/index.html#ausruestung');
+  const fahrzeuge = async (material: string) => {
+    await page.locator('#material').getByRole('button', { name: material, exact: true }).click();
+    return (await page.locator('#funde b').allTextContents()).sort();
+  };
+  expect(await fahrzeuge('Unterbaumaterial')).toEqual(['1-HLF-1', '1-HLF-2', '11-HLF-1', '2-HLF-1', '2-RW-1', '3-HLF-1', '31-HLF-1', '4-HLF-1', 'AB-Rüst']);
+  expect(await fahrzeuge('Behandlungsplatz (BHP)')).toEqual(['1-GW-SAN-1', 'AB-MANV']);
+  expect(await fahrzeuge('Sprungpolster')).toEqual(['1-HLF-1', '2-HLF-1', '4-HLF-1']);
+  expect(await fahrzeuge('Wasser')).not.toContain('AB-Mulde');
+});
+
 test('Handbuch zeigt Bilder groß an', async ({ page }) => {
   await page.goto('/handbuch/index.html#4-VLF-1');
   const gross = page.locator('#gross');
