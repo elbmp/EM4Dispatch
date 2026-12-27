@@ -162,3 +162,15 @@ test('Handbuch glättet die Welle beim Scrollen zur Linie unter dem Kopf', async
   await page.goto('/handbuch/index.html#wache-4');
   await expect.poll(hub).toBe(0);
 });
+
+test('Handbuch bestätigt das Kopieren eines Links mit einem Häkchen', async ({ page, context }) => {
+  await context.grantPermissions(['clipboard-read', 'clipboard-write']);
+  const marke = page.locator('#vorwort h1 .marke'), meldung = page.locator('#meldung');
+  await marke.click();
+  await expect(marke).toHaveClass(/kopiert/);
+  await expect(meldung).toHaveText('Link kopiert');
+  await expect(meldung.locator('.haken')).toBeVisible();
+  expect(await page.evaluate(() => navigator.clipboard.readText())).toMatch(/#vorwort$/);
+  await expect(meldung).toBeHidden();
+  await expect(marke).not.toHaveClass(/kopiert/);
+});
