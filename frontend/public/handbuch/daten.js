@@ -4,7 +4,7 @@ const VERSION = '0.5.7', DATUM = '23. Dezember 2026';
 const RTW = '2 Notfallsanitäter', NEF = '1 Notarzt, 1 Notfallsanitäter', RTH = '1 Pilot, 1 Notarzt, 1 Notfallsanitäter';
 const HLF = '1 D-Dienst, 1 Maschinist, 4 Feuerwehrleute', LEITER = '1 Maschinist, 1 Feuerwehrmann';
 const WAHL = 'Mit 4: D-Dienst + Maschinist + 2 Feuerwehrleute, Mit 2: Maschinist + 1 Feuerwehrmann';
-const HLF_GERAET = '2000 l Wasser, 120 l Schaummittel, 4 Atemschutzgeräte, 2 CSA Form II, 2 Sack Bindemittel, 1 Satz Unterbaumaterial';
+const HLF_GERAET = '2000 l Wasser, 120 l Schaummittel, 4 Atemschutzgeräte, 2 CSA Form II, 2 Sack Bindemittel, 1 Satz Unterbaumaterial, 1 Spineboard';
 const LEITER_GERAET = 'Kaminkehrerwerkzeug, 2 Atemschutzgeräte';
 const ELW = 'Alarmstufe erhöhen, Rettungsmittelknappheit, Notarztbegleitung reduzieren';
 
@@ -20,7 +20,7 @@ const WACHEN = [
     ['1-HLF-1', '1-HLF-1', HLF, 'Sprungpolster, ' + HLF_GERAET],
     ['1-HLF-2', '1-HLF-2', '1 D-Dienst, 1 Maschinist, 2 Feuerwehrleute', 'Tierrettungsbox, ' + HLF_GERAET],
     ['1-DLK-1', '1-DLK-1', LEITER, LEITER_GERAET],
-    ['1-RTW-1', '1-RTW-1', RTW, ''],
+    ['1-RTW-1', '1-RTW-1', RTW, '1 Spineboard'],
     ['1-GW-AS-1', '1-GW-AS-1', '2 Feuerwehrleute', '20 Atemschutzgeräte, 10 CSA Form III, 10 CSA Form II'],
     ['1-GW-SAN-1', '1-GW-SAN-1', '2 Feuerwehrleute', 'Behandlungsplatz (BHP), 5 Spineboards']] },
   { id: '2', anker: 'wache-2', name: 'Feuer- und Rettungswache 2', ort: 'Bahnstadt', bild: 'Wache-2', x: 18.6, y: 19.8,
@@ -32,12 +32,12 @@ const WACHEN = [
     ['2-HLF-1', '2-HLF-1', HLF, 'Sprungpolster, ' + HLF_GERAET],
     ['2-DLK-1', '2-DLK-1', LEITER, LEITER_GERAET],
     ['2-WLF-K-1', '2-WLF-K-1', '1 Maschinist', 'Kran'],
-    ['2-RTW-1', '2-RTW-1', RTW, ''],
-    ['2-ITW-9', '2-ITW-9', '1 Notarzt, 2 Notfallsanitäter', 'Infektionstransport, nur bei erhöhter Alarmstufe'],
-    ['2-RW-1', '2-RW-1', WAHL, 'Rettungsplattform, 2 Sätze Unterbaumaterial, 4 Atemschutzgeräte, 4 CSA Form II, 4 Sack Bindemittel'],
+    ['2-RTW-1', '2-RTW-1', RTW, '1 Spineboard'],
+    ['2-ITW-9', '2-ITW-9', '1 Notarzt, 2 Notfallsanitäter', 'Infektionstransport, nur bei erhöhter Alarmstufe, 1 Spineboard'],
+    ['2-RW-1', '2-RW-1', WAHL, 'Rettungsplattform, 2 Sätze Unterbaumaterial, 4 Atemschutzgeräte, 4 CSA Form II, 4 Sack Bindemittel, 1 Spineboard'],
     ['2-TLF-1', '2-TLF-1', '1 Maschinist, 1 Feuerwehrmann', '5000 l Wasser, 400 l Schaummittel, 2 Atemschutzgeräte'],
-    ['2-RTW-5', '2-RTW-5', RTW, '']],
-    ab: [['AB-Rüst', 'AB-Ruest', '', 'Rettungsplattform, Unterbaumaterial, Rüsthölzer, Eingleiswerkzeug'],
+    ['2-RTW-5', '2-RTW-5', RTW, '1 Spineboard']],
+    ab: [['AB-Rüst', 'AB-Ruest', '', 'Rettungsplattform, Unterbaumaterial, Rüsthölzer, Eingleiswerkzeug, 1 Spineboard'],
       ['AB-Pumpe', 'AB-Pumpe', '', 'Wasser aus offenem Gewässer'],
       ['AB-Dekon-P', 'AB-Dekon-P', '', 'Dekontamination für Unverletzte']] },
   { id: '3', anker: 'wache-3', name: 'Feuer- und Rettungswache 3', ort: 'Hafen', bild: 'Wache-3', x: 62.9, y: 15.6,
@@ -50,8 +50,8 @@ const WACHEN = [
     ['3-TMF-1', '3-TMF-1', LEITER, LEITER_GERAET + ', eigene Pumpe'],
     ['3-GW-W-1', '3-GW-W-1', 'Mit Tauchern: D-Dienst + Maschinist + 2 Taucher, Ohne: 2 Feuerwehrleute', 'Tauchausrüstung, Schlauchboot'],
     ['3-WLF-1', '3-WLF-1', '1 Maschinist', ''],
-    ['3-RTW-1', '3-RTW-1', RTW, ''],
-    ['3-RTW-2', '3-RTW-2', RTW, ''],
+    ['3-RTW-1', '3-RTW-1', RTW, '1 Spineboard'],
+    ['3-RTW-2', '3-RTW-2', RTW, '1 Spineboard'],
     ['KLB Bad Greifszoll', 'KLB-Bad-Greifszoll', 'höchstens 4', '1 Patient, Gewässer-Ölsperre'],
     ['FLB Oberschwaben', 'FLB-Oberschwaben', 'höchstens 9', '9 Patienten']],
     ab: [['AB-Gefahrgut', 'AB-Gefahrgut', '', '2 CSA Form III, 2 CSA Form II, 10 Sack Bindemittel, Abdichtmaterial, Fässer'],
@@ -67,7 +67,7 @@ const WACHEN = [
     ['4-DLK-1', '4-DLK-1', LEITER, LEITER_GERAET],
     ['4-WLF-1', '4-WLF-1', '1 Maschinist', ''],
     ['4-ORGL-1', '4-ORGL-1', '1 OrgL', 'Sichtung, Patientenablage, Klinikzuweisung'],
-    ['4-VLF-1', '4-VLF-1', WAHL, 'Tierrettungsbox, 750 l Wasser, 4 Atemschutzgeräte'],
+    ['4-VLF-1', '4-VLF-1', WAHL, 'Tierrettungsbox, 750 l Wasser, 4 Atemschutzgeräte, 1 Spineboard'],
     ['4-GW-RH-1', '4-GW-RH-1', '2 Feuerwehrleute, 2 Rettungshunde', 'Personensuche'],
     ['4-KMB-1', '4-KMBD-1', '1 Maschinist, 1 Entschärfer', 'Kampfmittelbeseitigung']],
     ab: [['AB-Wasser', 'AB-Wasser', '', '8000 l Wasser, 1000 l Schaummittel, 2 Atemschutzgeräte, Wasserwerfer'],
@@ -77,17 +77,17 @@ const WACHEN = [
   { id: '41', anker: 'wache-41', name: 'Rettungswache 41', ort: 'ASB, Hansestraße', bild: 'Rettungswache-41-ASB', x: 72.8, y: 71.9,
     text: ['Die Rettungswache des Arbeiter-Samariter-Bundes liegt an der Elbe und gehört zum Bereich der Wache 4. Früher standen ihre Fahrzeuge als 4-RTW und 4-NEF an der Feuerwache. Die Besatzungen tragen die Kleidung des ASB.'], fz: [
     ['41-NEF-1', '41-NEF-1', NEF, ''],
-    ['41-RTW-1', '41-RTW-1', RTW, ''],
-    ['41-RTW-2', '41-RTW-2', RTW, ''],
-    ['41-RTW-9', '41-RTW-9', RTW, 'nur bei erhöhter Alarmstufe']] },
+    ['41-RTW-1', '41-RTW-1', RTW, '1 Spineboard'],
+    ['41-RTW-2', '41-RTW-2', RTW, '1 Spineboard'],
+    ['41-RTW-9', '41-RTW-9', RTW, 'nur bei erhöhter Alarmstufe, 1 Spineboard']] },
   { id: '42', anker: 'wache-42', name: 'Notarztwache 42', ort: 'Domenik Hansen Klinik', bild: 'Notarztwache-42', x: 83.4, y: 94.9,
     text: ['Die Domenik Hansen Klinik im Süden hieß in der Grundmod Hanseklinik. Dort stehen ein Notarzteinsatzfahrzeug und der Intensivtransportwagen. Weil die Besatzung aus dem Klinikbetrieb kommt, dauert das Ausrücken länger: 20 bis 40 Sekunden beim NEF und 75 bis 105 Sekunden beim ITW. Ohne Notarzt ist der ITW nach 30 bis 45 Sekunden unterwegs.'], fz: [
     ['42-NEF-1', '42-NEF-1', NEF, ''],
-    ['42-ITW-1', '42-ITW-1', '2 bis 3, davon 2 Notfallsanitäter und auf Wunsch 1 Notarzt', 'Infektionstransport']] },
+    ['42-ITW-1', '42-ITW-1', '2 bis 3, davon 2 Notfallsanitäter und auf Wunsch 1 Notarzt', 'Infektionstransport, 1 Spineboard']] },
   { id: '21', anker: 'wache-21', name: 'Notarztwache 21', ort: 'Universitätsklinikum', bild: 'Notarztwache-21-Uniklinik', x: 20.4, y: 9.3,
     text: ['Das NEF der Uniklinik steht in einer Garage unter dem Hubschrauberlandeplatz. Oben ist Christoph Elbstadt stationiert, eine H145 des ADAC, die in der Grundmod Christoph 82 hieß. Der Hubschrauber startet 90 bis 149 Sekunden nach dem Alarm, aber nur zwischen 8 und 18 Uhr.'], fz: [
     ['21-NEF-1', '21-NEF-1', NEF, ''],
-    ['Christoph Elbstadt', 'Christoph-82', RTH, 'nur von 8 bis 18 Uhr, nicht bei Unwetter']] },
+    ['Christoph Elbstadt', 'Christoph-82', RTH, 'nur von 8 bis 18 Uhr, nicht bei Unwetter, 1 Spineboard']] },
   { id: 'VAW', anker: 'werkfeuerwehr', name: 'Betriebsfeuerwehr VAW', ort: 'VAW, Hafen', bild: 'Werkfeuerwehr-VAW', x: 79.4, y: 12.8,
     text: ['Das Werk VAW im Hafen hat eine eigene Feuerwehr. Die Leute arbeiten im Betrieb. Beim Alarm heult eine Sirene, sie laufen zur Halle, ziehen sich um und steigen ein. Der PKW rückt nach 45 bis 75 Sekunden aus, das KLF nach 55 bis 90 Sekunden.',
       'Wie viele Leute auf dem KLF mitfahren, ist jedes Mal anders. Im Mehrspieler gehört die Betriebsfeuerwehr zur Wache 3.'], fz: [
@@ -101,12 +101,12 @@ const WACHEN = [
     ['31-HLF-1', '31-HLF-1', HLF, HLF_GERAET],
     ['31-GW-L-1', '31-GWL-1', '1 Maschinist, 3 Feuerwehrleute', 'Wasser aus offenem Gewässer, 10 Sack Bindemittel'],
     ['6-NEF-1', '6-NEF-1', NEF, ''],
-    ['6-RTW-1', '6-RTW-1', RTW, ''],
-    ['6-RTW-2', '6-RTW-2', RTW, ''],
+    ['6-RTW-1', '6-RTW-1', RTW, '1 Spineboard'],
+    ['6-RTW-2', '6-RTW-2', RTW, '1 Spineboard'],
     ['7-NEF-1', '7-NEF-1', NEF, ''],
-    ['7-RTW-1', '7-RTW-1', RTW, 'Johanniter'],
-    ['7-RTW-2', '7-RTW-2', RTW, 'Johanniter'],
-    ['Christoph 112', 'Christoph-84', RTH, 'nicht bei Unwetter']] },
+    ['7-RTW-1', '7-RTW-1', RTW, 'Johanniter, 1 Spineboard'],
+    ['7-RTW-2', '7-RTW-2', RTW, 'Johanniter, 1 Spineboard'],
+    ['Christoph 112', 'Christoph-84', RTH, 'nicht bei Unwetter, 1 Spineboard']] },
   { anker: 'polizei', name: 'Polizei und Stadtwerke', ort: 'auf der Karte',
     text: ['Die Polizei hat sechs Funkstreifenwagen. Neu ist, dass sie die Leitstelle anrufen statt einen Sprechwunsch zu senden (siehe <a href="#funktionen">Weitere Spielfunktionen</a>).',
       'Die Stadtwerke haben außer den beiden Notdienstfahrzeugen jetzt einen Pritschenwagen mit Ladekran vom Bauhof. Er kann Holzkisten aufnehmen und abtransportieren.'], fz: [
