@@ -145,3 +145,20 @@ test('Handbuch zeigt Feuerwachen rot und Rettungswachen blau, in der Liste und a
     expect(await farbe(`#plan [data-nr="${nr}"]`), `Karte ${nr}`).toBe(erwartet);
   }
 });
+
+test('Handbuch glättet die Welle beim Scrollen zur Linie unter dem Kopf', async ({ page }) => {
+  const hub = () => page.locator('#elbe .wasser').evaluate((e) => Number(e.getAttribute('d')!.match(/11\.5 ([\d.]+) 19/)![1]));
+  const scrolle = (y: number) => page.evaluate((top) => scrollTo({ top, behavior: 'instant' }), y);
+  expect(await hub()).toBe(5);
+  await scrolle(130);
+  await expect.poll(hub).toBeLessThan(5);
+  expect(await hub()).toBeGreaterThan(0);
+  await scrolle(900);
+  await expect.poll(hub).toBe(0);
+  const kopf = (await page.locator('.kopf').boundingBox())!, linie = (await page.locator('#fluss').boundingBox())!;
+  expect(linie.y + linie.height / 2 - 4.5).toBeCloseTo(kopf.y + kopf.height, 0);
+  await scrolle(0);
+  await expect.poll(hub).toBe(5);
+  await page.goto('/handbuch/index.html#wache-4');
+  await expect.poll(hub).toBe(0);
+});

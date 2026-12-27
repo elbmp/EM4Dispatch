@@ -19,7 +19,7 @@ document.documentElement.dataset.farbe = farbwahl ?? (matchMedia('(prefers-color
   --kopf: #e00000; --blau: #102b44; --rahmen: #102b44;
   --rot: #c80000; --rotgrund: #d90000; --grund: #fff; --text: #14212c; --leise: #51606c; --linie: #d6d9da; --rand: #84919b; --flaeche: #f2f3f3; --rotflaeche: #fdeceb;
   font-family: "DM Sans", "Segoe UI", system-ui, sans-serif; font-size: 16px; line-height: 1.55; color: var(--text);
-  scroll-padding-top: 80px;
+  scroll-padding-top: 89px;
 }
 @media screen {
   :root { --seite: #f3f3f1; }
@@ -56,7 +56,7 @@ button { font: inherit; color: inherit; cursor: pointer; }
 .treffer p { margin: 8px 12px; color: var(--leise); font-size: 15px; }
 
 .rahmen { display: grid; grid-template-columns: 264px minmax(0, 1fr); }
-.inhalt { position: sticky; top: 64px; align-self: start; max-height: calc(100vh - 64px); overflow: auto; scrollbar-width: thin; padding: 20px 8px 24px 24px; font-size: 14px; }
+.inhalt { position: sticky; top: 73px; align-self: start; max-height: calc(100vh - 73px); overflow: auto; scrollbar-width: thin; padding: 20px 8px 24px 24px; font-size: 14px; }
 .inhalt ul { list-style: none; margin: 0; padding: 0; }
 .inhalt p { margin: 14px 0 2px; padding: 0 10px; font-weight: 600; color: var(--leise); } .inhalt summary + p { margin-top: 0; }
 .inhalt a { display: flex; align-items: center; gap: 10px; padding: 3px 10px; line-height: 20px; color: var(--text); text-decoration: none; border-radius: 3px; }
@@ -91,7 +91,7 @@ p { margin: 0 0 14px; max-width: 72ch; }
 .gross-knoepfe button { width: 40px; height: 40px; padding: 8px; background: var(--grund); border: 1px solid var(--rand); border-radius: 4px; } .gross-knoepfe button:hover { background: var(--flaeche); } .gross-knoepfe svg { display: block; }
 [data-gross] { cursor: zoom-in; }
 .karte { display: grid; grid-template-columns: minmax(0, 760px) minmax(300px, 1fr); gap: 32px; margin-top: 20px; }
-.plan { position: sticky; top: 84px; align-self: start; }
+.plan { position: sticky; top: 93px; align-self: start; }
 .plan > img { display: block; width: 100%; height: auto; }
 .plan button { position: absolute; transform: translate(-50%, -50%); min-width: 40px; height: 34px; padding: 0 8px; font-weight: 700; font-size: 18px; line-height: 1; color: #fff; background: var(--nummer); border: 2px solid #fff; border-radius: 3px; }
 .plan button:hover { background: color-mix(in srgb, var(--nummer), #000 20%); }
@@ -161,7 +161,7 @@ code { font-family: Consolas, monospace; font-size: .94em; }
 .zeile > button[aria-pressed=true] { background: var(--rotgrund); color: #fff; }
 .zeile > button:disabled { border-color: var(--linie); color: var(--leise); cursor: not-allowed; }
 .titelkopf img { display: block; width: auto; } .kirche { position: absolute; width: auto; opacity: .34; }
-.fluss { position: absolute; left: 0; width: 100%; } .fluss .ufer { fill: #fff; } .fluss .wasser { fill: var(--blau); } .fluss .grund { fill: var(--seite, var(--grund)); }
+.fluss { display: block; width: 100%; pointer-events: none; } .fluss .ufer { fill: #fff; } .fluss .wasser { fill: var(--blau); }
 .nur-druck, .nur-druck-tabelle { display: none; }
 .druckliste { columns: 2; column-gap: 8mm; margin: 6mm 0 0; padding: 0; list-style: none; }
 .druckliste li { display: grid; grid-template-columns: 11mm 1fr; padding: 1mm 0; break-inside: avoid; }
@@ -170,12 +170,12 @@ code { font-family: Consolas, monospace; font-size: .94em; }
 @media screen {
   body { font-size: 15px; background: var(--seite); }
   [data-weg] { display: none !important; }
-  /* Without the title page the header ends in a straight edge, the river turns into a zigzag at this size. */
-  .titelseite[data-weg] + .rahmen { padding-top: 9px; background: linear-gradient(#fff 3px, var(--blau) 3px 9px, transparent 9px) no-repeat; }
-  .titelseite { position: relative; height: 218px; padding: 22px 24px 0; overflow: hidden; color: #fff; background: var(--kopf); }
+  /* The middle of the river lies on the title's lower edge. It sticks below the header, fluss() has made it a straight line by then. --e is one unit of its viewBox. */
+  .fluss { --e: 1.75px; position: sticky; z-index: 8; top: calc(68.5px - 10 * var(--e)); height: calc(20 * var(--e)); margin-top: calc(-10 * var(--e)); }
+  .titelseite { position: relative; height: 200px; padding: 22px 24px 0; overflow: hidden; color: #fff; background: var(--kopf); }
   .titelkopf { position: relative; z-index: 1; display: flex; align-items: center; gap: 36px; } .titelkopf img { height: 106px; } .titelkopf div { padding-left: 36px; border-left: 1px solid rgba(255, 255, 255, .4); }
   .titelseite .foto { display: none; }
-  .kirche { right: 48px; bottom: 12px; height: 198px; } .fluss { bottom: 0; height: 35px; }
+  .kirche { right: 48px; bottom: -6px; height: 198px; }
   .titelseite h1 { margin: 0; font-size: 40px; line-height: 1.1; color: inherit; } .titelseite p { margin: 4px 0 0; font-size: 17px; } .titelseite .stand { font-size: 15px; }
 
   /* The title is the tab of the city map's frame. It hangs above the panel, so jumps have to leave room for it. */
@@ -194,7 +194,7 @@ code { font-family: Consolas, monospace; font-size: .94em; }
   .werkzeug .springer { margin-top: 12px; } .springer > h2 { margin-top: 0; }
 }
 @media screen and (min-width: 1100px) {
-  .zwei { display: grid; grid-template-columns: minmax(0, 1.7fr) minmax(340px, 1fr); gap: 32px; align-items: start; } .zwei > .springer { position: sticky; top: 80px; }
+  .zwei { display: grid; grid-template-columns: minmax(0, 1.7fr) minmax(340px, 1fr); gap: 32px; align-items: start; } .zwei > .springer { position: sticky; top: 89px; }
 }
 @media screen and (min-width: 1720px) {
   .station:has(.gebaeude) { display: grid; grid-template: auto 1fr / 1fr 1fr; gap: 16px 40px; } .station > .links { grid-area: 1 / 1 / 3 / 2; }
@@ -222,19 +222,19 @@ code { font-family: Consolas, monospace; font-size: .94em; }
 @keyframes kreis { from { clip-path: circle(0 at var(--x) var(--y)); } to { clip-path: circle(var(--r) at var(--x) var(--y)); } }
 @media (max-width: 1000px) {
   .rahmen { display: block; }
-  .inhalt { top: 64px; z-index: 9; padding: 0 16px; font-size: 15px; background: var(--seite); border-bottom: 1px solid var(--linie); } .inhalt a { padding: 7px 10px; } main { padding: 20px 24px 64px; }
+  .inhalt { top: 73px; z-index: 9; padding: 0 16px; font-size: 15px; background: var(--seite); border-bottom: 1px solid var(--linie); } .inhalt a { padding: 7px 10px; } main { padding: 20px 24px 64px; }
   .inhalt summary { display: block; padding: 10px 0; font-weight: 600; cursor: pointer; } .inhalt summary::before { content: "+"; display: inline-block; width: 20px; color: var(--rot); } details[open] > summary::before { content: "\2212"; }
-  .inhalt details[open] { padding-bottom: 16px; } :root { scroll-padding-top: 120px; }
+  .inhalt details[open] { padding-bottom: 16px; } :root { scroll-padding-top: 129px; }
   .gross-bild { height: 46vh; padding: 64px 12px 12px; } .karte { grid-template-columns: minmax(0, 1fr); } .plan { position: relative; top: 0; }
 }
 @media screen and (max-width: 1000px) {
-  .titelkopf { gap: 20px; } .titelkopf div { padding-left: 20px; } .titelkopf img { height: 76px; } .titelseite { height: 178px; } .kirche { right: 24px; height: 140px; }
+  .titelkopf { gap: 20px; } .titelkopf div { padding-left: 20px; } .titelkopf img { height: 76px; } .titelseite { height: 160px; } .kirche { right: 24px; height: 140px; }
 }
 @media screen and (max-width: 760px) {
   .liste { table-layout: auto; } .liste th, .liste td { padding: 8px; } .liste th:nth-child(n), .liste.pool th:nth-child(n) { width: auto; } .pool td:first-child { white-space: nowrap; }
   .kopf { gap: 12px; padding: 0 12px; } .kopf > a img { height: 36px; } .kopf > a b { font-size: 17px; } .kopf > a span { display: none; }
-  .titelseite { height: 204px; padding: 14px 16px 0; } .titelkopf { display: block; } .titelkopf img { height: 66px; } .titelkopf div { margin-top: 10px; padding: 0; border: 0; } .titelseite h1 { font-size: 28px; } .titelseite p { font-size: 15px; } .titelseite .stand { font-size: 13px; }
-  .kirche { right: 12px; bottom: 7px; height: 116px; } .fluss { height: 20px; }
+  .titelseite { height: 194px; padding: 14px 16px 0; } .titelkopf { display: block; } .titelkopf img { height: 66px; } .titelkopf div { margin-top: 10px; padding: 0; border: 0; } .titelseite h1 { font-size: 28px; } .titelseite p { font-size: 15px; } .titelseite .stand { font-size: 13px; }
+  .kirche { right: 12px; bottom: -3px; height: 116px; } .fluss { --e: 1px; }
   main { padding: 16px 8px 64px; } main > section { padding: 12px 12px 4px; } main > section > h1 { padding-left: 12px; font-size: 17px; } .gebaeude { float: none; display: block; width: 100%; height: 200px; margin: 0 0 12px; object-position: center; }
   .plan button { min-width: 28px; height: 26px; padding: 0 5px; font-size: 14px; }
   .fz thead { display: none; } .fz, .fz tbody { display: block; }
@@ -267,9 +267,9 @@ code { font-family: Consolas, monospace; font-size: .94em; }
   .gebaeude { float: right; width: 58mm; height: 44mm; margin: -8mm 0 0 6mm; }
   th { background: var(--rahmen); } tr { break-inside: avoid; } th, td { padding: 3pt 6pt; } td img { height: 13mm; width: 28mm; } th:nth-child(1) { width: 32mm; } th:nth-child(2) { width: 34mm; } th:nth-child(3) { width: 46mm; }
  .springer { border: 0; padding: 0; margin: 0; }
-  .titelseite { page: titel; break-after: page; position: relative; height: 296mm; padding: 24mm 22mm 0; color: #fff; background: linear-gradient(var(--kopf), var(--kopf)) 0 0 / 100% 156mm no-repeat; }
+  .titelseite { page: titel; break-after: page; position: relative; height: 296mm; padding: 24mm 22mm 0; color: #fff; background: linear-gradient(var(--kopf), var(--kopf)) 0 0 / 100% 150mm no-repeat; }
   .titelkopf img { height: 38mm; } .titelseite h1 { font-size: 40pt; margin: 16mm 0 2mm; color: inherit; } .titelseite p { font-size: 15pt; margin: 0; } .titelseite .stand { font-size: 11pt; margin-top: 6mm; }
-  .kirche { right: 16mm; top: 81mm; height: 72mm; } .fluss { top: 144mm; height: 12.2mm; }
+  .kirche { right: 16mm; top: 81mm; height: 72mm; } .fluss { position: absolute; left: 0; top: 144mm; height: 12.2mm; }
   .titelseite .foto { position: absolute; right: 36mm; bottom: 22mm; width: 138mm; }
   main ul.punkte, main ol { max-width: none; } .fz .extra span { display: inline; } .fz .extra span:not(:last-child)::after { content: ", "; }
   h2, h1 { break-after: avoid; } .paar { break-inside: avoid; }
@@ -299,15 +299,13 @@ code { font-family: Consolas, monospace; font-size: .94em; }
     </div>
   </div>
   <img class="kirche" src="bilder/kirche.svg" alt="">
-  <!-- The river from the city's logo, one period is 38 units wide. -->
-  <svg class="fluss" viewBox="0 0 3800 20" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
-    <pattern id="elbe" width="38" height="20" patternUnits="userSpaceOnUse">
-      <path class="ufer" d="M0 0c6.5 0 11.5 5 19 5s12.5-5 19-5v20H0z"/><path class="wasser" d="M0 3c6.5 0 11.5 5 19 5s12.5-5 19-5v17H0z"/><path class="grund" d="M0 13.5c6.5 0 11.5 5 19 5s12.5-5 19-5V20H0z"/>
-    </pattern>
-    <rect width="3800" height="20" fill="url(#elbe)"/>
-  </svg>
   <img class="foto" src="bilder/Wache-4-Neustadt.webp" alt="" loading="lazy">
 </div>
+<!-- The river from the city's logo, one period is 38 units wide. fluss() draws it. -->
+<svg class="fluss" id="fluss" viewBox="0 0 3800 20" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+  <pattern id="elbe" width="38" height="20" patternUnits="userSpaceOnUse"><path class="ufer"/><path class="wasser"/></pattern>
+  <rect width="3800" height="20" fill="url(#elbe)"/>
+</svg>
 
 <div class="rahmen">
   <nav class="inhalt" aria-label="Inhalt"><details id="klappe" open><summary>Inhalt</summary>
@@ -792,6 +790,27 @@ const kreuz = (farbe) => `<svg viewBox="0 0 36 36" aria-hidden="true"><path fill
 $('kreuze').innerHTML = [['#d90000', 'Rot: schwer verletzt. Auch Patienten der Kategorien Blau und Schwarz zählen als rot.'], ['#d9a400', 'Gelb: mittelschwer verletzt'], ['#2e8b34', 'Grün: leicht verletzt'], ['#8b8b86', 'Grau: niemand an Bord']]
   .map(([f, t]) => `<tr><td>${kreuz(f)}</td><td>${t}</td></tr>`).join('');
 
+// The river flattens while it scrolls towards the header: `t` is 0 for the wave of the logo and 1 for a white line of 3 px above a blue one of 6 px.
+let flussform;
+function zeichneFluss(t) {
+  if (t === flussform) return;
+  flussform = t;
+  const px = 20 / ($('fluss').clientHeight || 35), a = 5 * (1 - t), y = (welle, linie) => welle + (10 + linie * px - welle) * t;
+  const band = (oben, unten) => `M0 ${oben}c6.5 0 11.5 ${a} 19 ${a}s12.5 ${-a} 19 ${-a}V${unten}c-6.5 0-11.5 ${a}-19 ${a}s-12.5 ${-a}-19 ${-a}z`;
+  const [ufer, wasser] = $('elbe').children, mitte = y(3, -1.5);
+  // One pixel goes under the header, on phones the page would show through the gap.
+  ufer.setAttribute('d', band(y(0, -5.5), mitte + .5));
+  wasser.setAttribute('d', band(mitte, y(13.5, 4.5)));
+}
+function fluss() {
+  const ende = $('titelseite').offsetHeight - 4.5, t = ende > 0 ? Math.min(1, Math.max(0, scrollY / ende * 1.4 - .4)) : 1;
+  zeichneFluss(matchMedia('(prefers-reduced-motion: reduce)').matches ? Math.floor(t) : t * t * (3 - 2 * t));
+}
+addEventListener('scroll', fluss, { passive: true });
+addEventListener('resize', () => { flussform = undefined; fluss(); });
+addEventListener('beforeprint', () => zeichneFluss(0));
+addEventListener('afterprint', fluss);
+
 // Stations and tools are pages of their own, the other chapters share one. The address of any heading or vehicle opens its page.
 // A history entry that already has a `y` was visited before: Back and reload return to that spot.
 history.scrollRestoration = 'manual';
@@ -811,6 +830,7 @@ function zeigeSeite() {
   if (y !== undefined) scrollTo({ top: y, behavior: 'instant' });
   else if (gewechselt && ziel && ziel !== neu) ziel.scrollIntoView({ behavior: 'instant' });
   else if (gewechselt) scrollTo({ top: 0, behavior: 'instant' });
+  fluss();
   merke();
 }
 addEventListener('hashchange', zeigeSeite);
