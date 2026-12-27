@@ -54,7 +54,7 @@ const SUBMOD_MONITOR_CALLSIGNS = [
   '2_DLK_1', '3_TMF_1', '4_DLK_1', '4_ORGL_1',
   // nach V0.2.3.2 tragen die RD-Fahrzeuge der Wachen 2, 4 und 5 die Nummern 21, 41 und 42
   '41_NEF_1', '41_RTW_1', '41_RTW_2', '41_RTW_9', '21_NEF_1', '42_NEF_1', '42_ITW_1',
-  // Auenburg+ tauscht TLF, VLF und KEF zwischen den Wachen 2, 3 und 4
+  // Münsterach tauscht TLF, VLF und KEF zwischen den Wachen 2, 3 und 4
   '2_TLF_1', '4_VLF_1',
 ];
 

@@ -235,7 +235,7 @@ Ab Adapter 1.5 gibt es dieselben Aufrufe auch als Adapter-API v1 unter
 `capabilities` meldet die API mit `adapter_api` (1 oder 2). Fehlt das Feld, bleibt der
 Adapter bei den `?action=`-Aufrufen oben, die weiter unverändert gelten.
 
-Für Auenburg+ (Mod-ID `AUBPlus`) gibt es zusätzlich v2. Der Hub schickt dann
+Für Münsterach (Mod-ID `MNAMP`, bis 0.5.7 Auenburg+ mit `AUBPlus`) gibt es zusätzlich v2. Der Hub schickt dann
 statt Sync, Befehlsabruf, Quittung und Log nur noch einen Takt an
 `POST /v2/session/tick` (Sitzung anlegen über `POST /v2/sessions`, Absturz-Log
 über `POST /v2/session/crash`). Die Antwort
@@ -410,7 +410,7 @@ und die verbleibenden Schritte stehen in
 
 ### Handbuch
 
-Das Handbuch zu Auenburg+ liegt unter `frontend/public/handbuch/` und läuft
+Das Handbuch zu Münsterach liegt unter `frontend/public/handbuch/` und läuft
 unter `/handbuch/`. Texte stehen in `index.html`, Wachen, Fahrzeuge, Material
 und die Versionsnummer in `daten.js`. Inhaltsverzeichnis, Suche und Links an
 den Überschriften entstehen daraus von selbst.

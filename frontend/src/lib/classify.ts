@@ -13,7 +13,7 @@ const RESCUE_STATIONS = new Set(['72', '74', '6', '7', 'CHRISTOPH']);
 const SUBMOD_NEF_STATIONS: Record<string, string> = { '32': '2', '34': '4', '35': '5', '36': '6', '37': '7' };
 // Nach V0.2.3.2 heißen 2_NEF_1, 4_NEF_1, 4_RTW_1/2/9, 5_NEF_1 und 5_ITW_1 21_..., 41_... und 42_...; sie bleiben bei ihren Wachen.
 const SUBMOD_RD_STATIONS: Record<string, string> = { '21': '2', '41': '4', '42': '5' };
-// Betriebsfeuerwehr der Vereinigten Auenburger Werke (Auenburg+): VA99_PKW_1 und VA99_KLF_1 sind Wache 99,
+// Betriebsfeuerwehr VAW (Münsterach): VA99_PKW_1 und VA99_KLF_1 sind Wache 99,
 // gehören aber zum Spieler der Wache 3.
 const WORKS_FIRE_PREFIX = 'VA99';
 export const WORKS_FIRE_STATION = '99';

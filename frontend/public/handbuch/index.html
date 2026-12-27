@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Handbuch Auenburg+</title>
-<meta name="description" content="Handbuch zur EMERGENCY-4-Submod Auenburg+: Wachen, Fahrzeuge, Springer, OrgL, Hub und Web-Leitstelle.">
+<title>Handbuch Münsterach</title>
+<meta name="description" content="Handbuch zur EMERGENCY-4-Submod Münsterach: Wachen, Fahrzeuge, Springer, OrgL, Hub und Web-Leitstelle.">
 <link rel="icon" href="bilder/logo.png">
 <script>
 // Vor dem ersten Zeichnen, sonst blitzt die helle Seite auf. Ohne eigene Wahl gilt die Einstellung des Geräts.
@@ -241,7 +241,7 @@ code { font-family: Consolas, monospace; font-size: .94em; }
 @page {
   size: A4; margin: 28mm 18mm 20mm;
   @top-left-corner { content: ""; background: linear-gradient(#f00, #f00) 0 50% / 13mm 5mm no-repeat; }
-  @top-left { content: "AUENBURG+ SUBMOD für Emergency 4"; font: 9pt Aptos, "Segoe UI", sans-serif; }
+  @top-left { content: "MÜNSTERACH SUBMOD für Emergency 4"; font: 9pt Aptos, "Segoe UI", sans-serif; }
   @top-right { content: ""; width: 16mm; background: url(bilder/logo.png) 100% 50% / 16mm 16mm no-repeat; }
   @bottom-right-corner { content: counter(page); font: 9pt Aptos, "Segoe UI", sans-serif; color: #fff; text-align: center; background: linear-gradient(#f00, #f00) 100% 40% / 11mm 8mm no-repeat; padding-left: 7mm; padding-bottom: 4mm; }
 }
@@ -269,7 +269,7 @@ code { font-family: Consolas, monospace; font-size: .94em; }
 </head>
 <body>
 <header class="kopf">
-  <a href="#vorwort"><b>AUENBURG+</b> <span>Handbuch für Emergency 4</span></a>
+  <a href="#vorwort"><b>MÜNSTERACH</b> <span>Handbuch für Emergency 4</span></a>
   <div class="suche" role="search">
     <input id="suche" type="search" placeholder="Fahrzeug, Ausrüstung oder Thema suchen" aria-label="Fahrzeug, Ausrüstung oder Thema suchen" autocomplete="off">
     <ul class="treffer" id="treffer" hidden></ul>
@@ -285,13 +285,13 @@ code { font-family: Consolas, monospace; font-size: .94em; }
   <img class="zeichen" src="bilder/logo.png" alt="">
   <div>
     <h1>Handbuch</h1>
-    <p><b>AUENBURG+ SUBMOD</b> für Emergency 4</p>
+    <p><b>MÜNSTERACH SUBMOD</b> für Emergency 4</p>
     <p class="stand" id="stand"></p>
   </div>
   <img class="foto" src="bilder/Wache-4-Neustadt.webp" alt="" loading="lazy">
   <div class="welle nur-web" aria-hidden="true">
     <svg viewBox="0 0 1400 230" preserveAspectRatio="none"><path class="lack" d="M-60 262C240 210 380 62 660 62S1100 130 1410 84V240H-60Z"/><path class="weiss" d="M-60 262C240 210 380 62 660 62S1100 130 1410 84"/><path class="blau" d="M-60 262C240 210 380 62 660 62S1100 130 1410 84"/></svg>
-    <img src="bilder/wappen.webp" width="482" height="600" alt="">
+    <img src="bilder/wappen.webp" width="496" height="600" alt="">
   </div>
 </div>
 
@@ -308,19 +308,19 @@ code { font-family: Consolas, monospace; font-size: .94em; }
   <main>
     <section id="vorwort">
       <h1>Vorwort</h1>
-      <p>Auenburg+ ist eine Submod für die Auenburg-Modifikation (AUBMP V1.1) von OG Experience und läuft nur zusammen mit ihr. Sie bringt eine eigene Web-Leitstelle mit Alarmmonitor mit, dazu neue Wachen und Fahrzeuge, einen organisatorischen Leiter Rettungsdienst und den Hub, der alles installiert und aktuell hält.</p>
+      <p>Münsterach ist eine Submod für die Auenburg-Modifikation (AUBMP V1.1) von OG Experience und läuft nur zusammen mit ihr. Sie bringt eine eigene Web-Leitstelle mit Alarmmonitor mit, dazu neue Wachen und Fahrzeuge, einen organisatorischen Leiter Rettungsdienst und den Hub, der alles installiert und aktuell hält.</p>
       <p>Dieses Handbuch beschreibt nur, was neu oder anders ist. Alles Übrige steht im Handbuch der Auenburg-Modifikation und gilt weiter. Auch die Alarmierung funktioniert wie gewohnt: ohne Leitstelle über die Gruppen 1 bis 6, mit Leitstelle alarmiert der Disponent und jeder Spieler sieht seine Einsätze in Gruppe 6.</p>
       <p id="versionstext"></p>
       <h2>Neue Namen</h2>
       <p>Einige Wachen und Fahrzeuge heißen anders als in der Grundmod:</p>
       <table class="liste">
-        <thead><tr><th>Grundmod</th><th>Auenburg+</th></tr></thead>
+        <thead><tr><th>Grundmod</th><th>Münsterach</th></tr></thead>
         <tbody>
           <tr><td>Rettungsdienst der Wache 2 an der Uniklinik</td><td>Notarztwache 21, zum Beispiel 21-NEF-1</td></tr>
           <tr><td>Rettungsdienst der Wache 4</td><td>Rettungswache 41 des ASB</td></tr>
           <tr><td>Hanseklinik mit Notarztwache 4</td><td>Domenik Hansen Klinik mit Notarztwache 42</td></tr>
           <tr><td>Rettungswachen 72 und 74</td><td>Rettungswachen 6 und 7</td></tr>
-          <tr><td>Christoph 82</td><td>Christoph Auenburg</td></tr>
+          <tr><td>Christoph 82</td><td>Christoph Münsterach</td></tr>
           <tr><td>Christoph 84</td><td>Christoph 112</td></tr>
         </tbody>
       </table>
@@ -328,10 +328,10 @@ code { font-family: Consolas, monospace; font-size: .94em; }
 
     <section id="installation">
       <h1>Installation mit dem Hub</h1>
-      <p>Installiert und aktualisiert wird die Submod über den Auenburg+ Hub. Er stellt auch die Verbindung zwischen Spiel und Leitstelle her. Der Hub ist eine einzelne Datei, <code>AUBPlusHub.exe</code>, und muss selbst nicht installiert werden.</p>
+      <p>Installiert und aktualisiert wird die Submod über den EMLstHub. Er stellt auch die Verbindung zwischen Spiel und Leitstelle her. Der Hub ist eine einzelne Datei, <code>EMLstHub.exe</code>, und muss selbst nicht installiert werden.</p>
       <ol>
         <li>Zuerst die Auenburg-Modifikation V1.1 installieren, wie es in ihrem Handbuch steht. Im Ordner <code>Mods</code> muss danach der Ordner <code>AUBMP</code> liegen.</li>
-        <li><code>AUBPlusHub.exe</code> von <a href="https://github.com/itshypax/AUBLstAdapter/releases/latest">github.com/itshypax/AUBLstAdapter</a> laden und starten. Der Hub sucht den Spielordner selbst. Findet er ihn nicht, lässt er sich von Hand auswählen.</li>
+        <li><code>EMLstHub.exe</code> von <a href="https://github.com/itshypax/AUBLstAdapter/releases/latest">github.com/itshypax/AUBLstAdapter</a> laden und starten. Der Hub sucht den Spielordner selbst. Findet er ihn nicht, lässt er sich von Hand auswählen.</li>
         <li>Im Tab „Submod“ auf „Installieren“ klicken. Kanäle, die nicht öffentlich sind, erscheinen dort erst nach der Anmeldung mit Discord oder über „Mit Code hinzufügen“.</li>
         <li>Das Spiel über „Spiel starten“ öffnen. Der Hub lädt die Mod dabei gleich mit.</li>
       </ol>
@@ -341,7 +341,7 @@ code { font-family: Consolas, monospace; font-size: .94em; }
         <thead><tr><th>Tab</th><th>Was dort geht</th></tr></thead>
         <tbody>
           <tr><td>Leitstelle</td><td>Code für die Web-Leitstelle anfordern, auf Wunsch mit PIN, Link kopieren oder im Browser öffnen</td></tr>
-          <tr><td>Submod</td><td>Auenburg+ installieren, aktualisieren und reparieren</td></tr>
+          <tr><td>Submod</td><td>Münsterach installieren, aktualisieren und reparieren</td></tr>
           <tr><td>Spiel</td><td>Auflösung, Grafik und Ton aus der <code>em4.cfg</code> ändern, solange das Spiel geschlossen ist. Außerdem steht hier, ob Speicher-Patch und GUI eingerichtet sind.</td></tr>
           <tr><td>Neuigkeiten</td><td>Änderungen der letzten Versionen</td></tr>
         </tbody>
@@ -365,10 +365,10 @@ code { font-family: Consolas, monospace; font-size: .94em; }
 
     <section id="standorte" data-kurz="Standorte">
       <h1>Standorte der Wachen und Kliniken</h1>
-      <p>Auf der Karte liegen vier Wachen der Berufsfeuerwehr, die Rettungswache 41 des ASB, die Notarztwachen 21 und 42 an den beiden Kliniken und die Betriebsfeuerwehr der Vereinigten Auenburger Werke im Hafen. <span class="nur-web">Ein Klick auf eine Nummer zeigt die Fahrzeuge der Wache.</span></p>
+      <p>Auf der Karte liegen vier Wachen der Berufsfeuerwehr, die Rettungswache 41 des ASB, die Notarztwachen 21 und 42 an den beiden Kliniken und die Betriebsfeuerwehr VAW im Hafen. <span class="nur-web">Ein Klick auf eine Nummer zeigt die Fahrzeuge der Wache.</span></p>
       <p>Von außerhalb kommen die Freiwilligen Feuerwehren 11 und 31, die Rettungswachen 6 und 7 und Christoph 112. Patienten können auch in die Kliniken Berg und Lichtenau gebracht werden.</p>
       <div class="karte">
-        <div class="plan" id="plan"><img src="bilder/karte.webp" width="1600" height="1636" alt="Stadtplan von Auenburg" title="Groß anzeigen" role="button" tabindex="0" data-gross="standorte"></div>
+        <div class="plan" id="plan"><img src="bilder/karte.webp" width="1600" height="1636" alt="Stadtplan von Münsterach" title="Groß anzeigen" role="button" tabindex="0" data-gross="standorte"></div>
         <div class="wache" id="wache" aria-live="polite"></div>
       </div>
       <ul class="nur-druck druckliste" id="druckliste"></ul>
@@ -376,7 +376,7 @@ code { font-family: Consolas, monospace; font-size: .94em; }
 
     <section id="ausruestung" class="werkzeug">
       <h1>Ausrüstung finden</h1>
-      <p>Wo liegt was? <span class="nur-web">Material anklicken, dann erscheinen die Fahrzeuge, die es dabeihaben. Ein Klick auf ein Fahrzeug führt zu seiner Wache.</span> Aufgeführt ist die Beladung, die Auenburg+ zählt oder an bestimmte Fahrzeuge bindet. Atemschutzgeräte, CSA und Bindemittel werden bei jeder Entnahme weniger und auf der Wache wieder aufgefüllt.</p>
+      <p>Wo liegt was? <span class="nur-web">Material anklicken, dann erscheinen die Fahrzeuge, die es dabeihaben. Ein Klick auf ein Fahrzeug führt zu seiner Wache.</span> Aufgeführt ist die Beladung, die Münsterach zählt oder an bestimmte Fahrzeuge bindet. Atemschutzgeräte, CSA und Bindemittel werden bei jeder Entnahme weniger und auf der Wache wieder aufgefüllt.</p>
       <div class="nur-web"><div class="wahl" id="material"></div><ul class="funde" id="funde" aria-live="polite"></ul></div>
       <table class="liste nur-druck-tabelle" id="materialtabelle"></table>
     </section>
@@ -463,7 +463,7 @@ code { font-family: Consolas, monospace; font-size: .94em; }
       </table>
       </div>
       <h2>Hubschrauber</h2>
-      <p>Christoph Auenburg an der Uniklinik startet 90 bis 149 Sekunden nach dem Alarm und fliegt nur zwischen 8 und 18 Uhr. Christoph 112 kommt von außerhalb. Bei Unwetter bleiben beide am Boden, und die Leitstelle gibt eine laufende Alarmierung wieder frei.</p>
+      <p>Christoph Münsterach an der Uniklinik startet 90 bis 149 Sekunden nach dem Alarm und fliegt nur zwischen 8 und 18 Uhr. Christoph 112 kommt von außerhalb. Bei Unwetter bleiben beide am Boden, und die Leitstelle gibt eine laufende Alarmierung wieder frei.</p>
     </section>
 
     <section id="funktionen">
@@ -523,7 +523,7 @@ code { font-family: Consolas, monospace; font-size: .94em; }
     <section id="technik">
       <h1>Technische Hinweise</h1>
       <h2>Speicher-Patch und GUI</h2>
-      <p>Ohne Patch nutzt Emergency 4 höchstens 2 GB Arbeitsspeicher. Für Auenburg+ sollte der 4-GB-Patch eingerichtet sein, sonst kann das Spiel abstürzen. Ob er fehlt, zeigt der Hub im Tab „Spiel“ und verlinkt das Programm dafür. Dort steht auch, ob die Oberfläche aus dem Ordner <code>2_GUI</code> installiert ist (<code>gui_installer_11.exe</code>).</p>
+      <p>Ohne Patch nutzt Emergency 4 höchstens 2 GB Arbeitsspeicher. Für Münsterach sollte der 4-GB-Patch eingerichtet sein, sonst kann das Spiel abstürzen. Ob er fehlt, zeigt der Hub im Tab „Spiel“ und verlinkt das Programm dafür. Dort steht auch, ob die Oberfläche aus dem Ordner <code>2_GUI</code> installiert ist (<code>gui_installer_11.exe</code>).</p>
       <h2>Mehrspieler</h2>
       <p>Im Router und in der Firewall müssen dieselben Ports offen sein wie bei der Grundmod: 80, 58282 (TCP), 54321 (TCP und UDP) und 12345 (UDP). Ruckelt das Spiel beim Host, merken es alle. Dann zuerst Schatten und Grafikdetails herunterstellen, das geht auch im Hub.</p>
       <h2>Wenn die Leitstelle nichts anzeigt</h2>
@@ -538,7 +538,7 @@ code { font-family: Consolas, monospace; font-size: .94em; }
 
     <section id="mitwirkende">
       <h1>Mitwirkende</h1>
-      <p>Die Autoren der Grundmod stehen im Handbuch der Auenburg-Modifikation. Zu Auenburg+ haben beigetragen:</p>
+      <p>Die Autoren der Grundmod stehen im Handbuch der Auenburg-Modifikation. Zu Münsterach haben beigetragen:</p>
       <table class="liste">
         <thead><tr><th>Bereich</th><th>Von</th></tr></thead>
         <tbody>
@@ -669,7 +669,7 @@ $('plan').onclick = (e) => { const b = e.target.closest('button'); if (b) zeigeW
 zeigeWache('4');
 
 // Large view. Order is the order of the arrows: map, then every station with its vehicles.
-const GALERIE = [{ id: 'standorte', src: 'karte', titel: 'Stadtplan von Auenburg', ort: 'Anklicken zeigt die Karte in voller Größe' },
+const GALERIE = [{ id: 'standorte', src: 'karte', titel: 'Stadtplan von Münsterach', ort: 'Anklicken zeigt die Karte in voller Größe' },
   ...WACHEN.flatMap((w) => [...(w.bild ? [{ id: w.anker, src: w.bild, titel: w.name, ort: w.ort }] : []),
     ...[...w.fz, ...(w.ab ?? [])].map(([ruf, src, crew, extra]) => ({ id: anker(ruf), src, titel: ruf, ort: w.name, crew, extra }))])];
 let offen = 0, ausgang;
@@ -788,7 +788,7 @@ function zeigeSeite() {
     seite = neu;
     for (const s of abschnitte) s.toggleAttribute('data-weg', neu ? s !== neu : eigeneSeite(s));
     $('titelseite').toggleAttribute('data-weg', !!neu);
-    document.title = (neu ? neu.querySelector('h1').textContent + ' | ' : '') + 'Handbuch Auenburg+';
+    document.title = (neu ? neu.querySelector('h1').textContent + ' | ' : '') + 'Handbuch Münsterach';
     if (neu) markiere(neu.id);
   }
   if (y !== undefined) scrollTo({ top: y, behavior: 'instant' });
