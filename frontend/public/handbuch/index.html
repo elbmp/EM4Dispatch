@@ -241,7 +241,7 @@ code { font-family: Consolas, monospace; font-size: .94em; }
 @page {
   size: A4; margin: 28mm 18mm 20mm;
   @top-left-corner { content: ""; background: linear-gradient(#f00, #f00) 0 50% / 13mm 5mm no-repeat; }
-  @top-left { content: "MÜNSTERACH SUBMOD für Emergency 4"; font: 9pt Aptos, "Segoe UI", sans-serif; }
+  @top-left { content: "ELBSTADT SUBMOD für Emergency 4"; font: 9pt Aptos, "Segoe UI", sans-serif; }
   @top-right { content: ""; width: 16mm; background: url(bilder/logo.png) 100% 50% / 16mm 16mm no-repeat; }
   @bottom-right-corner { content: counter(page); font: 9pt Aptos, "Segoe UI", sans-serif; color: #fff; text-align: center; background: linear-gradient(#f00, #f00) 100% 40% / 11mm 8mm no-repeat; padding-left: 7mm; padding-bottom: 4mm; }
 }
@@ -269,7 +269,7 @@ code { font-family: Consolas, monospace; font-size: .94em; }
 </head>
 <body>
 <header class="kopf">
-  <a href="#vorwort"><b>MÜNSTERACH</b> <span>Handbuch für Emergency 4</span></a>
+  <a href="#vorwort"><b>ELBSTADT</b> <span>Handbuch für Emergency 4</span></a>
   <div class="suche" role="search">
     <input id="suche" type="search" placeholder="Fahrzeug, Ausrüstung oder Thema suchen" aria-label="Fahrzeug, Ausrüstung oder Thema suchen" autocomplete="off">
     <ul class="treffer" id="treffer" hidden></ul>
@@ -285,7 +285,7 @@ code { font-family: Consolas, monospace; font-size: .94em; }
   <img class="zeichen" src="bilder/logo.png" alt="">
   <div>
     <h1>Handbuch</h1>
-    <p><b>MÜNSTERACH SUBMOD</b> für Emergency 4</p>
+    <p><b>ELBSTADT SUBMOD</b> für Emergency 4</p>
     <p class="stand" id="stand"></p>
   </div>
   <img class="foto" src="bilder/Wache-4-Neustadt.webp" alt="" loading="lazy">
@@ -478,6 +478,9 @@ code { font-family: Consolas, monospace; font-size: .94em; }
       <p>Der erste B-Schlauch zwischen Hydrant und Fahrzeug kostet nichts. Jeder weitere nimmt 10 % der Wassermenge weg. Überflurhydranten liefern mehr als Unterflurhydranten.</p>
       <h2>Rettungsleitern am Kai</h2>
       <p>Im Hafen gibt es vier feste Leitern an der Kaimauer. Taucher und Strömungsretter steigen darüber ins Wasser und wieder heraus, auch mit einer geretteten Person.</p>
+      <h2>Sprungpolster</h2>
+      <p>1-HLF-1, 2-HLF-1 und 4-HLF-1 haben je ein Sprungpolster dabei. Damit lassen sich unverletzte Personen aus oberen Stockwerken retten, ohne dass eine Drehleiter da ist. Ein Feuerwehrmann holt es am HLF über „Ausrüstung Technische Hilfe“ und wird damit auf das Haus geschickt. Wo das Polster hinkommt, gibt das Haus vor. Solange er es aufstellt, lässt er sich nicht steuern. Bei Häusern, die keinen Platz für ein Sprungpolster vorsehen, erscheint der Befehl nicht.</p>
+      <p>Danach lässt es sich wieder aufnehmen und am nächsten Haus aufstellen oder ins HLF zurücklegen. Bleibt es an der Einsatzstelle liegen, hat das HLF auf der Wache trotzdem wieder eins.</p>
       <h2>Höhenrettung im Hafen</h2>
       <p>Der Einsatz Höhenrettung kann auch im Hafen vorkommen. Die verletzte Person liegt dann auf einer der beiden Containerbrücken oder oben auf einem Containerstapel, knapp acht Meter über dem Kai.</p>
       <h2>Holzkisten verladen</h2>
@@ -759,11 +762,11 @@ addEventListener('keydown', (e) => { if (e.key === 'Escape') $('treffer').hidden
 addEventListener('click', (e) => { if (!e.target.closest('.suche')) $('treffer').hidden = true; });
 
 const MATERIALIEN = MATERIAL.map((m) => {
-  const funde = alle.flatMap(({ f }) => f[3].split(', ').filter((e) => e === m || e.endsWith(' ' + m)).map((e) => ({ f, e, n: parseInt(e) || 0 })));
+  const funde = alle.flatMap(({ f }) => f[3].split(', ').filter((e) => e === m || e.endsWith(' ' + m) || e === '1 ' + m.replace(/boards$/, 'board')).map((e) => ({ f, e, n: parseInt(e) || 0 })));
   return { roh: m, m: m.replace(/^l /, '').replace('Sack ', ''), funde: funde.sort((a, b) => b.n - a.n) };
 });
 $('materialtabelle').innerHTML = `<thead><tr><th>Material</th><th>Fahrzeuge</th></tr></thead><tbody>${MATERIALIEN.map(({ m, funde }) =>
-  `<tr><td>${m}</td><td>${funde.map(({ f, e, n }) => f[0].replace(/-/g, '\u2011') + (n ? `\u00a0(${fest(e.replace(/ (Atem|CSA|Sack|Sätze|Spine|Wasser|Schaum).*/, ''))})` : '')).join(', ')}</td></tr>`).join('')}</tbody>`;
+  `<tr><td>${m}</td><td>${funde.map(({ f, e, n }) => f[0].replace(/-/g, '\u2011') + (n ? `\u00a0(${fest(e.replace(/ (Atem|CSA|Sack|Satz|Sätze|Spine|Wasser|Schaum).*/, ''))})` : '')).join(', ')}</td></tr>`).join('')}</tbody>`;
 function zeigeMaterial(i) {
   $('material').innerHTML = knoepfe(MATERIALIEN.map((x) => x.m), i);
   $('funde').innerHTML = MATERIALIEN[i].funde.map(({ f, e }) => `<li><a href="#${anker(f[0])}">${bild(f[1])}<b>${f[0]}</b><span>${e}</span></a></li>`).join('');
@@ -827,7 +830,7 @@ function einsatz() {
   if (reserve.length) hinweise.push(`Nur bei erhöhter Alarmstufe besetzt: ${reserve.join(', ')}.`);
   if (fz.some((f) => f[0].startsWith('AB-')) && !fz.some((f) => f[0].includes('-WLF'))) hinweise.push('Für Abrollbehälter fehlt noch ein Wechsellader.');
   const material = MATERIALIEN.map(({ roh, funde }) => ({ roh, da: funde.filter((x) => dabei.has(x.f[0])) })).filter((x) => x.da.length)
-    .map(({ roh, da }) => { const n = da.reduce((s, x) => s + x.n, 0); return `<li>${n ? `<b>${n}</b> ` : ''}${roh}</li>`; }).join('');
+    .map(({ roh, da }) => { const n = da.reduce((s, x) => s + x.n, 0); return `<li>${n ? `<b>${n}</b> ` : ''}${n === 1 ? roh.replace(/boards$/, 'board') : roh}</li>`; }).join('');
   $('einsatz').innerHTML = !fz.length ? '<p style="margin:0">Noch kein Fahrzeug ausgewählt.</p>'
     : `<h3>${fz.length} ${fz.length === 1 ? 'Einheit' : 'Einheiten'}, ${min === max ? min : `${min} bis ${max}`} ${max === 1 ? 'Einsatzkraft' : 'Einsatzkräfte'}</h3><div class="wahl">${fz.map((f) => `<button data-r="${f[0]}" title="Entfernen" aria-label="${f[0]} entfernen">${f[0]} &times;</button>`).join('')}<button data-leer>Alle entfernen</button></div>
       <ul class="bilanz">${material}</ul>${hinweise.map((h) => `<p class="hinweis">${h}</p>`).join('')}`;
