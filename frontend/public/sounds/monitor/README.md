@@ -37,9 +37,19 @@ erzeugt alle neu. Zur Laufzeit gibt es keine Verbindung zu einem Sprachdienst.
 
 `tts-marvin/` ist eine eigene Aufnahme mit denselben Rufnamen und demselben
 Intro, als m4a statt mp3. Welche Stimme läuft, wählt der Monitor in den
-Alarmton-Einstellungen unter „Stimme“; Konrad ist die Standardauswahl.
-Beide Ordner müssen denselben Satz Rufnamen enthalten, sonst bleibt bei der
-fehlenden Stimme nur das betroffene Fahrzeug stumm.
+Alarmton-Einstellungen unter „Stimme“. Ohne eigene Wahl spricht Thorsten in
+Elbstadt und Konrad in jeder anderen Mod.
+Fehlt einer Stimme ein Rufname, bleibt nur das betroffene Fahrzeug stumm.
+
+`tts-thorsten/` spricht die freie Stimme Thorsten-Voice (CC0,
+https://github.com/thorstenMueller/Thorsten-Voice) über Piper, ohne Dienst und
+ohne Schlüssel. Sie nennt den Rettungsdienst von Elbstadt nach OPTA, also
+„einundvierzig, zweiundachtzig, eins“ für 41/82-01. Neu erzeugen:
+
+    pip install piper-tts
+    python scripts/generate-monitor-tts.py --voice thorsten --model de_DE-thorsten-high.onnx
+
+Das Modell liegt unter https://huggingface.co/rhasspy/piper-voices.
 
 ## Frühere Vorschläge
 
