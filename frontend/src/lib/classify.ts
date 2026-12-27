@@ -101,6 +101,8 @@ export function vehicleDisplayNameForIdentifier(
 }
 
 export function vehicleTypeLabel(v: Vehicle): string {
+  // OPTA-Rufnamen der Elbstadt-Submod ("41/82-01") nennen den Fahrzeugtyp nicht mehr selbst.
+  if (/^\d+\/\d+-\d+$/.test(v.name?.trim() ?? '')) return typeToken(v);
   const type = v.type?.trim() ?? '';
   if (['none', 'null', 'undefined', 'n/a'].includes(type.toLocaleLowerCase('de'))) return '';
   return /[A-ZÄÖÜ]/i.test(type) ? type : '';

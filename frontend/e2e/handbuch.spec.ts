@@ -8,6 +8,8 @@ for (const [eingabe, treffer] of [
   ['4-VLF-1', '4-VLF-1'],
   ['4vlf1', '4-VLF-1'],
   ['hfl', '1-HLF-1'],
+  ['41/82-01', '41/82-01'],
+  ['41-NEF-1', '41/82-01'],
   ['Atmeschutz', '1-HLF-1'],
   ['Höhenretung', 'Höhenrettung im Hafen'],
   ['hoehenrettung', 'Höhenrettung im Hafen'],
@@ -28,7 +30,7 @@ test('Handbuch-Suche verwechselt kurze Rufnamen nicht', async ({ page }) => {
 
 test('Handbuch-Suche zeigt Treffer im Titel zuerst', async ({ page }) => {
   await page.locator('#suche').fill('rwt');
-  await expect(page.locator('#treffer b').first()).toHaveText('1-RTW-1');
+  await expect(page.locator('#treffer b').first()).toHaveText('01/83-01');
   await page.locator('#suche').fill('wache 4');
   await page.locator('#treffer button').first().click();
   await expect(page).toHaveURL(/#wache-4$/);
@@ -84,8 +86,8 @@ test('Handbuch findet Unterbaumaterial, Behandlungsplatz, Sprungpolster und Spin
   expect(await fahrzeuge('Behandlungsplatz (BHP)')).toEqual(['1-GW-SAN-1', 'AB-MANV']);
   expect(await fahrzeuge('Sprungpolster')).toEqual(['1-HLF-1', '2-HLF-1', '4-HLF-1']);
   expect(await fahrzeuge('Spineboards')).toEqual([
-    '1-GW-SAN-1', '1-HLF-1', '1-HLF-2', '1-RTW-1', '11-HLF-1', '2-HLF-1', '2-ITW-9', '2-RTW-1', '2-RTW-5', '2-RW-1', '3-HLF-1', '3-RTW-1', '3-RTW-2', '31-HLF-1',
-    '4-HLF-1', '4-VLF-1', '41-RTW-1', '41-RTW-2', '41-RTW-9', '42-ITW-1', '6-RTW-1', '6-RTW-2', '7-RTW-1', '7-RTW-2', 'AB-MANV', 'AB-Rüst', 'Christoph 112', 'Christoph Elbstadt',
+    '01/83-01', '02/83-01', '02/83-05', '02/86-09', '03/83-01', '03/83-02', '06/83-01', '06/83-02', '07/83-01', '07/83-02', '1-GW-SAN-1', '1-HLF-1', '1-HLF-2', '11-HLF-1', '2-HLF-1',
+    '2-RW-1', '3-HLF-1', '31-HLF-1', '4-HLF-1', '4-VLF-1', '41/83-01', '41/83-02', '41/83-09', '42/86-01', 'AB-MANV', 'AB-Rüst', 'Christoph 112', 'Christoph Elbstadt',
   ]);
   expect(await fahrzeuge('Wasser')).not.toContain('AB-Mulde');
 });
