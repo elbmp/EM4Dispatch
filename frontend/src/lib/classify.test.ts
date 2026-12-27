@@ -34,6 +34,14 @@ describe('Fahrzeuggruppierung', () => {
     expect(vehicleTypeLabel({ ...vehicle(2, 'RTW'), type: 'RTW' })).toBe('RTW');
   });
 
+  it('nennt den Typ bei OPTA-Rufnamen, die ihn nicht mehr enthalten', () => {
+    const nef = { ...vehicle(1, 'NEF'), game_vehicle_id: '41_NEF_1', name: '41/82-01', type: '21' };
+    expect(vehicleTypeLabel(nef)).toBe('NEF');
+    expect(vehicleTypeLabel({ ...nef, name: '41-NEF-1' })).toBe('');
+    expect(mainTab(nef)).toBe('rescue');
+    expect(station(nef)).toBe('4');
+  });
+
   it('erkennt RTW und ITW als Kliniktransporter', () => {
     expect(isHospitalTransportUnit(vehicle(1, 'RTW'))).toBe(true);
     expect(isHospitalTransportUnit(vehicle(2, 'ITW'))).toBe(true);

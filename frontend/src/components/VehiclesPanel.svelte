@@ -258,7 +258,7 @@
                     >
                       <StatusBadge value={v.status} alarmFrom={v.alarm_from_status} called={calledIds.has(v.id)} title={statusTitle(v)} />
                       <span class="vehicle-label" data-tooltip={rowTitle(v, reservation)}>
-                        <span class="name">{displayName(v)}</span>
+                        <span class="name">{displayName(v)}{#if vehicleTypeLabel(v)}<small>{vehicleTypeLabel(v)}</small>{/if}</span>
                         {#if reservation}
                           <span class="destination" class:intensive={reservation.bed_type === 'icu'}>→ {reservation.hospital_name || 'Klinik'}{reservation.bed_type === 'icu' ? ' · Intensiv' : ''}</span>
                         {/if}
@@ -438,6 +438,7 @@
   .vehicle-main:hover:not(:disabled) { background: transparent; border-color: transparent; }
   .vehicle-main :global(.status-badge) { justify-self: start; }
   .vehicle-main .name { min-width: 0; }
+  .vehicle-main .name small { margin-left: 4px; color: var(--text-dim); font-size: 10px; font-weight: 400; }
   .vehicle-label { min-width: 0; display: flex; flex-direction: column; line-height: 1.15; }
   .destination { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--accent); font-size: 10px; }
   .destination.intensive { color: var(--danger-text); }

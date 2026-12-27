@@ -8,6 +8,8 @@ for (const [eingabe, treffer] of [
   ['4-VLF-1', '4-VLF-1'],
   ['4vlf1', '4-VLF-1'],
   ['hfl', '1-HLF-1'],
+  ['41/82-01', '41/82-01'],
+  ['41-NEF-1', '41/82-01'],
   ['Atmeschutz', '1-HLF-1'],
   ['Höhenretung', 'Höhenrettung im Hafen'],
   ['hoehenrettung', 'Höhenrettung im Hafen'],
@@ -28,7 +30,7 @@ test('Handbuch-Suche verwechselt kurze Rufnamen nicht', async ({ page }) => {
 
 test('Handbuch-Suche zeigt Treffer im Titel zuerst', async ({ page }) => {
   await page.locator('#suche').fill('rwt');
-  await expect(page.locator('#treffer b').first()).toHaveText('1-RTW-1');
+  await expect(page.locator('#treffer b').first()).toHaveText('01/83-01');
   await page.locator('#suche').fill('wache 4');
   await page.locator('#treffer button').first().click();
   await expect(page).toHaveURL(/#wache-4$/);
