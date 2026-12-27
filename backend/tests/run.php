@@ -412,9 +412,11 @@ test_case('Die Hypax-Submod hat eine eigene Karte und teilt das Straßennetz mit
     expect_same(null, local_map_definition('Unbekannt'));
 });
 
-test_case('Münsterach (MNAMP) zeigt dieselbe Karte wie unter seinen früheren Kennungen', static function (): void {
+test_case('Münsterach (MNAMP) hat eigene Kartenbilder, Ausschnitt und Straßennetz bleiben gleich', static function (): void {
+    expect_same(local_map_definition('AUBMP_Hypax_Submod'), local_map_definition('AUBPlus'));
+    expect_same('MNAMP.webp', basename((string)local_map_definition('MNAMP')['file']));
     foreach (['AUBPlus', 'MNAMP'] as $mod_id) {
-        expect_same(local_map_definition('AUBMP_Hypax_Submod'), local_map_definition($mod_id));
+        expect_same(local_map_definition('AUBMP_Hypax_Submod')['content_rect'], local_map_definition($mod_id)['content_rect']);
         expect_same(routing_file_for_mod('AUBMP'), routing_file_for_mod($mod_id));
     }
 });
