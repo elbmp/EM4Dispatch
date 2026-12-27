@@ -9,6 +9,10 @@ export interface ModBrand {
 const AUENBURG: ModBrand = { logo: './aublst.png', title: 'Hier Leitstelle Auenburg' };
 const ELBSTADT: ModBrand = { logo: './handbuch/bilder/logo.png', title: 'Hier Leitstelle Elbstadt' };
 
+export function isElbstadt(modId: string | null): boolean {
+  return modId !== null && ELBSTADT_MODS.includes(modId);
+}
+
 export function modBrand(modId: string | null): ModBrand {
-  return modId !== null && ELBSTADT_MODS.includes(modId) ? ELBSTADT : AUENBURG;
+  return isElbstadt(modId) ? ELBSTADT : AUENBURG;
 }

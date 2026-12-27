@@ -24,6 +24,20 @@ beforeEach(() => {
 
 afterEach(() => cleanup());
 
+describe('Fahrzeugtyp hinter dem Rufnamen', () => {
+  it.each([['ELBMP', '41/82-01', 'NEF'], ['AUBMP', '4-NEF-A', undefined]])('%s zeigt bei %s: %s', async (modId, name, type) => {
+    app.modId = modId;
+    // Auch ein Typ in Buchstaben bleibt in der AUBMP unsichtbar.
+    app.vehicles = [{ ...transport(1, 'A'), game_vehicle_id: '41_NEF_1', name, type: 'NEF' }];
+    const user = userEvent.setup();
+    const { container } = render(VehiclesPanel);
+    await user.click(screen.getByRole('tab', { name: /Rettungsdienst/ }));
+
+    expect(screen.getByText(name)).toBeTruthy();
+    expect(container.querySelector('.name small')?.textContent).toBe(type);
+  });
+});
+
 describe('Klinikziele in der Fahrzeugübersicht', () => {
   it('kennzeichnet Rettungswachen mit einer orangenen Linie', async () => {
     const user = userEvent.setup();
