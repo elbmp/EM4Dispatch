@@ -1,3 +1,5 @@
+import { modBrand } from './mod-brand';
+
 export type SoundCue =
   | 'new-incident'
   | 'radio-message'
@@ -82,7 +84,7 @@ const cueIds = new Set<SoundCue>(SOUND_CUES.map((cue) => cue.id));
 const SAFE_PROFILE_ID = /^[A-Za-z0-9_.-]{1,64}$/;
 const SAFE_ASSET_SEGMENT = /^[A-Za-z0-9_. -]+$/;
 const SUPPORTED_AUDIO = /\.(?:aac|m4a|mp3|oga|ogg|wav)$/i;
-const DEFAULT_BROWSER_TITLE = 'Hier Leitstelle Auenburg';
+let defaultBrowserTitle = modBrand(null).title;
 
 const FALLBACK_STANDARD: CompiledSoundProfile = {
   id: 'standard',
@@ -322,7 +324,13 @@ function applyBrowserTitle(profileId: string): void {
       return;
     }
   }
-  document.title = DEFAULT_BROWSER_TITLE;
+  document.title = defaultBrowserTitle;
+}
+
+/** Zufallstitel eines Tonprofils und der Titel des Alarmmonitors bleiben stehen. */
+export function setDefaultBrowserTitle(title: string): void {
+  if (document.title === defaultBrowserTitle) document.title = title;
+  defaultBrowserTitle = title;
 }
 
 function audioFor(cue: SoundCue): HTMLAudioElement | null {

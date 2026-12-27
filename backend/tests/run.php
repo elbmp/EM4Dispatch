@@ -412,21 +412,21 @@ test_case('Die Hypax-Submod hat eine eigene Karte und teilt das Straßennetz mit
     expect_same(null, local_map_definition('Unbekannt'));
 });
 
-test_case('Münsterach (MNAMP) hat eigene Kartenbilder, Ausschnitt und Straßennetz bleiben gleich', static function (): void {
+test_case('Elbstadt (ELBMP) hat eigene Kartenbilder, Ausschnitt und Straßennetz bleiben gleich', static function (): void {
     expect_same(local_map_definition('AUBMP_Hypax_Submod'), local_map_definition('AUBPlus'));
-    expect_same('MNAMP.webp', basename((string)local_map_definition('MNAMP')['file']));
-    foreach (['AUBPlus', 'MNAMP'] as $mod_id) {
+    expect_same('ELBMP.webp', basename((string)local_map_definition('ELBMP')['file']));
+    foreach (['AUBPlus', 'ELBMP'] as $mod_id) {
         expect_same(local_map_definition('AUBMP_Hypax_Submod')['content_rect'], local_map_definition($mod_id)['content_rect']);
         expect_same(routing_file_for_mod('AUBMP'), routing_file_for_mod($mod_id));
     }
 });
 
-test_case('Münsterach bietet Stadtplan und Einsatzplan hell und dunkel, AUBMP keine Stile', static function (): void {
-    expect_same(['stadtplan-light', 'stadtplan-dark', 'einsatzplan-light', 'einsatzplan-dark'], map_styles_for_mod('MNAMP'));
+test_case('Elbstadt bietet Stadtplan und Einsatzplan hell und dunkel, AUBMP keine Stile', static function (): void {
+    expect_same(['stadtplan-light', 'stadtplan-dark', 'einsatzplan-light', 'einsatzplan-dark'], map_styles_for_mod('ELBMP'));
     expect_same([], map_styles_for_mod('AUBMP'));
     expect_same([], map_styles_for_mod(null));
-    foreach (local_map_definition('MNAMP')['styles'] as $file) {
-        expect_same(getimagesize((string)local_map_definition('MNAMP')['file'])[0], getimagesize($file)[0]);
+    foreach (local_map_definition('ELBMP')['styles'] as $file) {
+        expect_same(getimagesize((string)local_map_definition('ELBMP')['file'])[0], getimagesize($file)[0]);
     }
 });
 
@@ -888,7 +888,7 @@ test_case('Adapter-API v2: Takt-Route und Fehlerobjekt', static function (): voi
 });
 
 test_case('Adapter-API v2: Takt wird vor dem Speichern geprüft', static function (): void {
-    $ok = ['schema' => 2, 'mod_id' => 'MNAMP'];
+    $ok = ['schema' => 2, 'mod_id' => 'ELBMP'];
     expect_same(null, adapter_tick_problem($ok));
     expect_same(null, adapter_tick_problem(['mod_id' => 'AUBPlus'] + $ok), 'Die Kennung bis 0.5.7 bleibt gültig');
     expect_same(null, adapter_tick_problem($ok + [
@@ -1794,7 +1794,7 @@ test_case('Statistik übernimmt Sitzungen, Einsätze und Alarme vor dem Aufräum
         'CREATE TABLE stat_sessions (session_id INTEGER PRIMARY KEY, mod_id TEXT, started_at TEXT, last_activity_at TEXT, players INT NOT NULL DEFAULT 0)',
         'CREATE TABLE stat_events (event_id INTEGER PRIMARY KEY, session_id INT, name TEXT, created_at TEXT, duration_s INT)',
         'CREATE TABLE stat_alarms (alarm_id INTEGER PRIMARY KEY, session_id INT, event_id INT, game_vehicle_id TEXT, created_at TEXT)',
-        "INSERT INTO mods VALUES ('AUBMP', 'Auenburg'), ('MNAMP', 'Münsterach'), ('AUBPlus', 'Auenburg+'), ('AUBMP_Hypax_Submod', 'Alter Submod')",
+        "INSERT INTO mods VALUES ('AUBMP', 'Auenburg'), ('ELBMP', 'Elbstadt'), ('AUBPlus', 'Auenburg+'), ('AUBMP_Hypax_Submod', 'Alter Submod')",
         "INSERT INTO sessions VALUES (1, 'AUBMP', '2026-12-07 10:00:00', '2026-12-07 11:30:00'),
             (2, 'AUBMP_Hypax_Submod', '2026-12-06 20:00:00', '2026-12-06 21:00:00'),
             (3, 'AUBMP', '2026-11-28 18:00:00', '2026-11-28 19:00:00')",
@@ -1821,12 +1821,12 @@ test_case('Statistik übernimmt Sitzungen, Einsätze und Alarme vor dem Aufräum
 
     $summary = statistics_summary($pdo, 7, $now);
     expect_same(['2026-12-01', '2026-12-07'], [$summary['start'], $summary['end']]);
-    expect_same([['id' => 'AUBMP', 'name' => 'Auenburg'], ['id' => 'MNAMP', 'name' => 'Münsterach']], $summary['mods']);
+    expect_same([['id' => 'AUBMP', 'name' => 'Auenburg'], ['id' => 'ELBMP', 'name' => 'Elbstadt']], $summary['mods']);
     expect_same([
-        ['mod' => 'MNAMP', 'started_at' => '2026-12-06 20:00:00', 'minutes' => 60, 'players' => 0, 'events' => 1],
+        ['mod' => 'ELBMP', 'started_at' => '2026-12-06 20:00:00', 'minutes' => 60, 'players' => 0, 'events' => 1],
         ['mod' => 'AUBMP', 'started_at' => '2026-12-07 10:00:00', 'minutes' => 90, 'players' => 2, 'events' => 2],
     ], $summary['sessions'], 'Alte Kennung zählt beim Submod, Spieler mit Höchststand');
-    expect_same([['mod' => 'AUBMP', 'day' => '2026-12-07', 'hour' => 10, 'count' => 2], ['mod' => 'MNAMP', 'day' => '2026-12-06', 'hour' => 20, 'count' => 1]], $summary['events']);
+    expect_same([['mod' => 'AUBMP', 'day' => '2026-12-07', 'hour' => 10, 'count' => 2], ['mod' => 'ELBMP', 'day' => '2026-12-06', 'hour' => 20, 'count' => 1]], $summary['events']);
     expect_same([['mod' => 'AUBMP', 'day' => '2026-12-07', 'count' => 2]], $summary['alarms']);
     $fire = array_values(array_filter($summary['keywords'], static fn(array $row): bool => $row['name'] === 'Wohnungsbrand'))[0];
     expect_same(['mod' => 'AUBMP', 'name' => 'Wohnungsbrand', 'count' => 1, 'duration_sum' => 1800, 'duration_count' => 1, 'alarms' => 2], $fire);

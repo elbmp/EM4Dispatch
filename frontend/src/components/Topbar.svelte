@@ -7,6 +7,7 @@
   import { buildSpeechRequestEntries, speechRequestName } from '../lib/speech-requests';
   import { dismissible } from '../lib/dismissible-details';
   import { configureSounds, getDefaultSoundProfile, getSoundProfileOptions, loadSoundManifest, testSound } from '../lib/sounds';
+  import { modBrand } from '../lib/mod-brand';
   import { MAP_STYLE_KINDS, type MapStyleKind } from '../lib/map-style';
   import { app, focusVehicle, openAssign, persistSoundSettings, setColorMode, setMapStyle, showNotice } from '../lib/state.svelte';
   import { decodeEntities } from '../lib/text';
@@ -184,7 +185,7 @@
 
 <header class="topbar">
   <div class="brand">
-    <img class="brand-logo" src="./aublst.png" alt="" />
+    <img class="brand-logo" src={modBrand(app.modId).logo} alt="" />
     <div class="brand-copy">
       <span class="brand-name">AUB<span class="brand-lst">LST</span></span>
       <span class="build-version" data-tooltip={versionTooltip}>{appCommit}</span>

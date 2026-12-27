@@ -145,7 +145,13 @@ describe('Soundprofile', () => {
     expect(document.title).toBe('Hier Leitstelle Goslar');
     expect(random).toHaveBeenCalledTimes(1);
 
+    sounds.setDefaultBrowserTitle('Hier Leitstelle Elbstadt');
+    expect(document.title).toBe('Hier Leitstelle Goslar');
+
     sounds.configureSounds(true, 0.7, 'standard');
+    expect(document.title).toBe('Hier Leitstelle Elbstadt');
+
+    sounds.setDefaultBrowserTitle('Hier Leitstelle Auenburg');
     expect(document.title).toBe('Hier Leitstelle Auenburg');
   });
 });

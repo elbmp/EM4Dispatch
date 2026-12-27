@@ -1,7 +1,7 @@
 <?php
 declare(strict_types=1);
 
-// KRAN ist der Kran der Stadtwerke aus Münsterach, gezielt alarmierbar neben TD
+// KRAN ist der Kran der Stadtwerke aus Elbstadt, gezielt alarmierbar neben TD
 const UNTRACKED_ALARM_UNITS = ['ASF', 'BSW', 'JA', 'FUSTW', 'TD', 'KRAN'];
 
 function valid_vehicle_status($status): bool {

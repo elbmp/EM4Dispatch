@@ -32,7 +32,7 @@ const ADAPTER_ROUTES = [
 ];
 
 // Nur diese Mods sprechen v2, alle anderen bleiben bei v1.
-const ADAPTER_V2_MODS = ['MNAMP', 'AUBPlus'];
+const ADAPTER_V2_MODS = ['ELBMP', 'AUBPlus'];
 const ADAPTER_TICK_MAX_ACK = 500;
 
 // Prüft den Aufbau eines Takts, bevor etwas gespeichert wird. Liefert [Feld, Grund]

@@ -8,7 +8,7 @@ info:
     Ob ein Server diese API kennt, sagt `api.php?action=capabilities` mit
     `adapter_api` (1 oder 2). Der Sitzungscode steht im Header, nie in URL oder Body.
 
-    v2 gibt es nur für die Mod-ID `MNAMP` (bis 0.5.7 `AUBPlus`). Statt sync, Befehle, Ack und Log
+    v2 gibt es nur für die Mod-ID `ELBMP` (bis 0.5.7 `AUBPlus`). Statt sync, Befehle, Ack und Log
     einzeln schickt der Hub einen Takt (`POST /v2/session/tick`). Fehler unter
     `/v2/` kommen als `ErrorV2` mit Code und `retry`. Hubs, die nur v1 kennen,
     prüfen `adapter_api >= 1` und bleiben bei v1.
@@ -530,7 +530,7 @@ paths:
             schema:
               type: object
               properties:
-                mod_id: { type: string, example: MNAMP }
+                mod_id: { type: string, example: ELBMP }
                 pin: { type: string }
       responses:
         "200": { description: Neue Sitzung, Felder wie bei /v1/sessions }
@@ -573,7 +573,7 @@ paths:
               required: [schema, mod_id]
               properties:
                 schema: { type: integer, enum: [2] }
-                mod_id: { type: string, enum: [MNAMP, AUBPlus] }
+                mod_id: { type: string, enum: [ELBMP, AUBPlus] }
                 sync:
                   type: object
                   description: Felder wie bei /v1/session/sync, leer oder weggelassen ohne neue Spieldaten.
