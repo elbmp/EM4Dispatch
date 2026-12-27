@@ -616,7 +616,7 @@ export async function pollLogs(): Promise<void> {
     if (logsInitialized && incomingIds.length) {
       app.lastLogBatch = incomingIds;
       void playSoundCues(soundCuesForLogs(incomingRows));
-      notifySpeechRequests(incomingRows);
+      notifySpeechRequests(incomingRows, { call: acknowledgeLog, done: dismissLog });
     } else {
       app.lastLogBatch = [];
     }

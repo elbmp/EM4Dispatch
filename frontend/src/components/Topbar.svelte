@@ -15,7 +15,7 @@
   import { adapterIndicator } from '../lib/adapter-status';
   import { hubStatusMessage, inHub, tellHub } from '../lib/hub';
   import type { LogRow } from '../lib/types';
-  import { desktopNotificationsAvailable, setDesktopNotifications } from '../lib/notifications';
+  import { closeAnsweredSpeechRequests, desktopNotificationsAvailable, setDesktopNotifications } from '../lib/notifications';
   import { api } from '../lib/api';
 
   let { onResetLayout, onOpenWorkspaceEditor, onEditLayout = () => undefined, workspaceName }: { onResetLayout: () => void; onOpenWorkspaceEditor: () => void; onEditLayout?: () => void; workspaceName: string } = $props();
@@ -182,6 +182,7 @@
   const game = $derived(app.sessionToken ? adapterIndicator(app.adapter, nowMs) : null);
   const hubStatus = $derived(hubStatusMessage([game, connection]));
   $effect(() => tellHub(hubStatus));
+  $effect(() => closeAnsweredSpeechRequests(app.logs));
   // Mod-IDs schreiben Leerzeichen als Unterstrich, angezeigt wird der Ordnername.
   const modName = $derived(app.sessionToken && app.modId ? app.modId.replaceAll('_', ' ') : null);
 </script>
