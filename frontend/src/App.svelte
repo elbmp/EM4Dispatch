@@ -14,9 +14,10 @@
   import NewBuildBanner from './components/NewBuildBanner.svelte';
   import NoticeToast from './components/NoticeToast.svelte';
   import { loadGroupOverrides } from './lib/classify';
+  import { modBrand } from './lib/mod-brand';
   import { watchForNewBuild } from './lib/new-build';
   import { startPolling } from './lib/polling';
-  import { configureSounds, loadSoundManifest } from './lib/sounds';
+  import { configureSounds, loadSoundManifest, setDefaultBrowserTitle } from './lib/sounds';
   import {
     canWrite,    app,
     closeEventFromSync,
@@ -112,6 +113,12 @@
         (module) => (WorkspaceEditorComponent = module.default),
       );
     }
+  });
+
+  $effect(() => {
+    const brand = modBrand(app.modId);
+    setDefaultBrowserTitle(brand.title);
+    document.querySelector('link[rel="icon"]')?.setAttribute('href', brand.logo);
   });
 
   const stopUiSync = monitorRequested

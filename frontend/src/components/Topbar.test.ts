@@ -55,6 +55,16 @@ beforeEach(() => {
 afterEach(() => cleanup());
 
 describe('Kopfzeile', () => {
+  it.each([
+    ['ELBMP', './handbuch/bilder/logo.png'],
+    ['AUBMP', './aublst.png'],
+    [null, './aublst.png'],
+  ])('zeigt bei Mod %s das passende Zeichen', (modId, logo) => {
+    app.modId = modId;
+    const { container } = render(Topbar, { onResetLayout: vi.fn(), onOpenWorkspaceEditor: vi.fn(), workspaceName: 'Standard' });
+    expect(container.querySelector('.brand-logo')?.getAttribute('src')).toBe(logo);
+  });
+
   it('zeigt, zu welchem Mod die Sitzung gehört', () => {
     app.sessionToken = 'abcd';
     app.modId = 'AUBMP_Hypax_Submod';

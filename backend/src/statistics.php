@@ -9,7 +9,7 @@ declare(strict_types=1);
 const STATISTICS_KEEP_DAYS = 396;
 const STATISTICS_RANGES = [7, 30, 90, 365];
 // Ältere Submod-Stände melden sich noch mit einer alten Kennung.
-const STATISTICS_MOD_ALIASES = ['AUBMP_Hypax_Submod' => 'MNAMP', 'AUBPlus' => 'MNAMP'];
+const STATISTICS_MOD_ALIASES = ['AUBMP_Hypax_Submod' => 'ELBMP', 'AUBPlus' => 'ELBMP'];
 
 // Steht auch so in schema.sql.
 function statistics_tables(): array {

@@ -142,7 +142,7 @@
   {#if ready && !signedIn}
     <section class="login">
       <h2>Zentrale</h2>
-      <p>Verwaltung von AUBLst und Münsterach. Nur für Betreiber.</p>
+      <p>Verwaltung von AUBLst und Elbstadt. Nur für Betreiber.</p>
       {#if discord}
         <a class="discord" href={discordLoginUrl()}>Mit Discord anmelden</a>
         {#if !showKey}

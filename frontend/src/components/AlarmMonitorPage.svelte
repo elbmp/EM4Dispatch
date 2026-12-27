@@ -49,6 +49,7 @@
   } from '../lib/alarm-monitor-sound';
   import { eventCategory, type EventCategory, isHospitalTransportUnit, vehicleDisplayName, vehicleTypeLabel } from '../lib/classify';
   import type { HospitalReservation, Vehicle } from '../lib/types';
+  import { modBrand } from '../lib/mod-brand';
   import { reloadUnattended } from '../lib/new-build';
   import { switchSession } from '../lib/polling';
   import { roadLocationLabel } from '../lib/routing';
@@ -434,7 +435,7 @@
   <main class="monitor-screen">
     <header class="monitor-header">
       <div class="monitor-brand">
-        <img src="./aublst.png" alt="" />
+        <img src={modBrand(app.modId).logo} alt="" />
         <div><strong>Alarmmonitor</strong><span>AUBLst | {appCommit}</span></div>
       </div>
 

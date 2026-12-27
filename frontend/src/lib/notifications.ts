@@ -1,3 +1,4 @@
+import { modBrand } from './mod-brand';
 import { app } from './state.svelte';
 import type { EventItem, LogRow } from './types';
 
@@ -27,7 +28,7 @@ function show(title: string, body: string, tag: string): void {
     Notification.permission !== 'granted'
   )
     return;
-  const notification = new Notification(title, { body, tag, icon: './aublst.png' });
+  const notification = new Notification(title, { body, tag, icon: modBrand(app.modId).logo });
   notification.onclick = () => {
     window.focus();
     notification.close();

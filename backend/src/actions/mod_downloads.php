@@ -4,11 +4,11 @@ declare(strict_types=1);
 require_once __DIR__ . '/../mod_link.php';
 require_once __DIR__ . '/hub_login.php';
 
-// Mod-Download für den AUBLst Hub. Eine Version besteht aus dem Zielmanifest
+// Mod-Download für den EM4 Dispatch Hub. Eine Version besteht aus dem Zielmanifest
 // (alle Dateien des Mod-Ordners mit Herkunft "base" oder "mod"), der Hashliste
 // des AUBMP, gegen das gebaut wurde, und den Versionshinweisen. Auf dem Server
 // liegen nur die Dateien mit Herkunft "mod", inhaltsadressiert unter ihrem
-// SHA-256. Hochgeladen wird mit EMLstHub.exe --publish und Betreiberschlüssel.
+// SHA-256. Hochgeladen wird mit EM4DispatchHub.exe --publish und Betreiberschlüssel.
 
 const MOD_CHUNK_BYTES = 50 * 1024 * 1024;
 const MOD_LINK_SECONDS = 2 * 3600;
