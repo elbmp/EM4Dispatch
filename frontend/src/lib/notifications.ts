@@ -1,3 +1,4 @@
+import { focusWindow } from './hub';
 import { modBrand } from './mod-brand';
 import { app } from './state.svelte';
 import type { EventItem, LogRow } from './types';
@@ -23,14 +24,14 @@ export async function setDesktopNotifications(enabled: boolean): Promise<string>
 function show(title: string, body: string, tag: string): void {
   if (
     !app.desktopNotifications ||
-    !document.hidden ||
+    document.hasFocus() ||
     !desktopNotificationsAvailable() ||
     Notification.permission !== 'granted'
   )
     return;
   const notification = new Notification(title, { body, tag, icon: modBrand(app.modId).logo });
   notification.onclick = () => {
-    window.focus();
+    focusWindow();
     notification.close();
   };
 }
