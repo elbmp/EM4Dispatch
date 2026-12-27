@@ -1,0 +1,16 @@
+{
+  "base": "AUBMP",
+  "image": "MNAMP.webp",
+  "content_rect": {
+    "x": 104,
+    "y": 200,
+    "width": 4096,
+    "height": 4096
+  },
+  "styles": {
+    "stadtplan-light": "MNAMP.stadtplan-light.webp",
+    "stadtplan-dark": "MNAMP.stadtplan-dark.webp",
+    "einsatzplan-light": "MNAMP.einsatzplan-light.webp",
+    "einsatzplan-dark": "MNAMP.einsatzplan-dark.webp"
+  }
+}

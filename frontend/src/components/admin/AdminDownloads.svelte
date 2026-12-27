@@ -213,7 +213,7 @@
   {/if}
   <p class="hint">
     Im Speicher liegen {data.store.files} Dateien mit {formatBytes(data.store.bytes)}{#if data.uploads}, {data.uploads} Uploads
-      sind noch offen{/if}. Neue Versionen kommen mit AUBPlusHub.exe --publish.
+      sind noch offen{/if}. Neue Versionen kommen mit EMLstHub.exe --publish.
   </p>
 
   {#each mods as mod (mod.modId)}
@@ -404,7 +404,7 @@
     {/each}
   {/each}
   {#if !data.channels.length}
-    <p class="hint">Noch kein Kanal. Den ersten legt AUBPlusHub.exe --publish mit der ersten Version an.</p>
+    <p class="hint">Noch kein Kanal. Den ersten legt EMLstHub.exe --publish mit der ersten Version an.</p>
   {/if}
 {:else if !error}
   <p class="hint">Downloads werden geladen.</p>

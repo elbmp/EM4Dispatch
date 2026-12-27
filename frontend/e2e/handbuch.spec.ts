@@ -108,7 +108,7 @@ test('Handbuch zeigt Wachen und Werkzeuge als eigene Seiten', async ({ page }) =
   await wache.click();
   await expect(page.locator('main > section:visible')).toHaveCount(1);
   await expect(page.locator('#wache-4 h1')).toBeInViewport();
-  await expect(page).toHaveTitle('Feuerwache 4 Neustadt | Handbuch Auenburg+');
+  await expect(page).toHaveTitle('Feuerwache 4 Neustadt | Handbuch Münsterach');
   await page.goBack();
   await expect(page.locator('#vorwort')).toBeVisible();
   await expect(page.locator('#wache-4')).toBeHidden();

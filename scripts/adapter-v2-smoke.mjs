@@ -23,7 +23,7 @@ async function request(url, { method = "POST", token, body } = {}) {
 const tick = (token, body) =>
   request(`${adapterBase}/v2/session/tick`, {
     token,
-    body: { schema: 2, mod_id: "AUBPlus", ...body },
+    body: { schema: 2, mod_id: "MNAMP", ...body },
   });
 
 const capabilities = await request(`${apiBase}?action=capabilities`, {
@@ -32,7 +32,7 @@ const capabilities = await request(`${apiBase}?action=capabilities`, {
 check(capabilities.data.adapter_api === 2, "capabilities meldet nicht adapter_api 2");
 
 const created = await request(`${adapterBase}/v2/sessions`, {
-  body: { mod_id: "AUBPlus" },
+  body: { mod_id: "MNAMP" },
 });
 check(created.status === 200, `v2/sessions: ${created.status}`);
 const token = created.data.session_token;
@@ -93,7 +93,7 @@ const v1Error = await request(`${adapterBase}/v1/session/sync`, { body: {} });
 check(v1Error.status === 401 && typeof v1Error.data.error === "string", "v1-Fehler ist kein Text mehr");
 const v1Sync = await request(`${adapterBase}/v1/session/sync`, {
   token,
-  body: { mod_id: "AUBPlus", vehicles: [{ game_vehicle_id: "V2_1", status: 3 }] },
+  body: { mod_id: "MNAMP", vehicles: [{ game_vehicle_id: "V2_1", status: 3 }] },
 });
 check(v1Sync.status === 200 && v1Sync.data.ok === true, "v1-Sync schlägt fehl");
 

@@ -1,6 +1,6 @@
 // Kartenstil der Leitstelle und des Alarmmonitors. "normal" ist das Kartenbild der Mod,
 // dunkel nur abgedunkelt; die anderen Stile sind eigene Bilder, die das Backend als
-// map_styles meldet (nur Auenburg+).
+// map_styles meldet (nur Münsterach).
 export type MapStyleKind = 'normal' | 'stadtplan' | 'einsatzplan';
 export type MapStyleMode = 'light' | 'dark';
 export interface MapStyle {
