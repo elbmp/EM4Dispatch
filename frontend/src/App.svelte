@@ -33,13 +33,15 @@
   import { startUiSync, uiSyncScope, updateUiSyncPresence } from './lib/ui-sync';
   import {
     addPanel,
-    cloneWorkspace,
     loadWorkspaces,
+    LOCAL_MIRROR_KEY,
     panelTypes,
+    putWorkspace,
     resetWorkspaceLayout,
-    saveWorkspaces,
     setWorkspaceInUrl,
     sharedLayoutCodeFromUrl,
+    sharedWorkspaces,
+    updateWorkspaces,
     workspaceIdFromUrl,
     nextWorkspaceId,
     workspaceUrl,
@@ -153,13 +155,13 @@
     reconcileSyncedEvent();
   });
 
+  // Kommt nur an, wenn ein anderes Fenster gespeichert hat.
+  function onStorage(event: StorageEvent): void {
+    if (event.key === LOCAL_MIRROR_KEY) workspaces = sharedWorkspaces(workspaces, activeWorkspace.id);
+  }
+
   function saveWorkspace(workspace: WorkspaceLayout): void {
-    const index = workspaces.findIndex((item) => item.id === workspace.id);
-    workspaces =
-      index === -1
-        ? [...workspaces, cloneWorkspace(workspace)]
-        : workspaces.map((item) => (item.id === workspace.id ? cloneWorkspace(workspace) : item));
-    saveWorkspaces(workspaces);
+    workspaces = updateWorkspaces(workspaces, activeWorkspace.id, putWorkspace(workspace));
   }
 
   function selectWorkspace(id: string): void {
@@ -170,8 +172,7 @@
 
   function deleteWorkspace(id: string): void {
     if (id === 'standard') return;
-    workspaces = workspaces.filter((workspace) => workspace.id !== id);
-    saveWorkspaces(workspaces);
+    workspaces = updateWorkspaces(workspaces, activeWorkspace.id, (list) => list.filter((workspace) => workspace.id !== id));
     if (activeWorkspaceId === id) selectWorkspace(workspaces[0].id);
   }
 
@@ -219,6 +220,8 @@
       .catch((error) => showNotice((error as Error).message, 'error'));
   });
 </script>
+
+<svelte:window onstorage={onStorage} />
 
 {#if routingEditorRequested}
   {#if RoutingEditorComponent}<RoutingEditorComponent modId={routingEditorModId} />{/if}

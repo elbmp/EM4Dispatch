@@ -90,11 +90,9 @@ export interface LegacyWorkspaceLayout {
 
 export const WORKSPACE_STORAGE_KEY = 'leitstelleWorkspaces:v2';
 export const LEGACY_STORAGE_KEY = 'leitstelleWorkspaces:v1';
-// Spiegel im localStorage: ein neues Fenster startet mit dem zuletzt
-// gespeicherten Satz statt mit den Vorlagen.
+// Gemeinsame Liste aller Fenster. Den Namen liest auch der Hub.
 export const LOCAL_MIRROR_KEY = 'leitstelleWorkspaces:v2:last';
 const WORKSPACE_TRANSFER_PARAM = 'workspace_layout';
-const MAX_WORKSPACES = 20;
 
 function panel(key: PanelId, x: number, y: number, w: number, h: number): WorkspacePanel {
   return { key, type: key, x, y, w, h };
@@ -436,7 +434,7 @@ function parseStoredList(raw: string | null): WorkspaceLayout[] | null {
   try {
     const parsed = JSON.parse(raw ?? 'null');
     if (!Array.isArray(parsed) || !parsed.length) return null;
-    return parsed.slice(0, MAX_WORKSPACES).map((item, index) => {
+    return parsed.map((item, index) => {
       const fallbackId = DEFAULT_WORKSPACES[index]?.id ?? `ansicht-${index + 1}`;
       return isLegacy(item) ? migrateLegacyWorkspace(item) : normalizeWorkspace(item ?? {}, fallbackId);
     });
@@ -445,33 +443,69 @@ function parseStoredList(raw: string | null): WorkspaceLayout[] | null {
   }
 }
 
-export function loadWorkspaces(): WorkspaceLayout[] {
-  let initial =
-    parseStoredList(sessionStorage.getItem(WORKSPACE_STORAGE_KEY))
-    ?? parseStoredList(sessionStorage.getItem(LEGACY_STORAGE_KEY))
-    ?? parseStoredList(localStorage.getItem(LOCAL_MIRROR_KEY))
-    ?? parseStoredList(localStorage.getItem(LEGACY_STORAGE_KEY))
-    ?? DEFAULT_WORKSPACES.map(cloneWorkspace);
+type WorkspaceChange = (list: WorkspaceLayout[]) => WorkspaceLayout[];
 
-  const transferred = workspaceFromUrl();
-  if (transferred) {
-    const workspace = isLegacy(transferred) ? migrateLegacyWorkspace(transferred) : normalizeWorkspace(transferred, 'standard');
-    const index = initial.findIndex((item) => item.id === workspace.id);
-    initial = index === -1 ? [...initial, workspace] : initial.map((item) => (item.id === workspace.id ? workspace : item));
-  }
-
-  saveWorkspaces(initial);
-  return initial;
+// Sicht dieses Fensters auf die gemeinsame Liste: Die offene Ansicht behält
+// ihre eigenen Filter und bleibt stehen, auch wenn sie woanders gelöscht wurde.
+function withOwnView(shared: WorkspaceLayout[], own: WorkspaceLayout[], activeId: string): WorkspaceLayout[] {
+  const open = own.find((item) => item.id === activeId);
+  if (!open) return shared;
+  if (!shared.some((item) => item.id === activeId)) return [...shared, open];
+  return shared.map((item) => {
+    if (item.id !== activeId) return item;
+    const panels = item.panels.map((shown) => {
+      const mine = open.panels.find((candidate) => candidate.key === shown.key && candidate.type === shown.type);
+      return mine ? { ...shown, settings: mine.settings } : shown;
+    });
+    return { ...item, panels };
+  });
 }
 
-export function saveWorkspaces(workspaces: WorkspaceLayout[]): void {
-  const serialized = JSON.stringify(workspaces);
-  sessionStorage.setItem(WORKSPACE_STORAGE_KEY, serialized);
+function readShared(): WorkspaceLayout[] | null {
   try {
-    localStorage.setItem(LOCAL_MIRROR_KEY, serialized);
+    return parseStoredList(localStorage.getItem(LOCAL_MIRROR_KEY));
   } catch {
-    // Der Spiegel ist Komfort; ohne localStorage bleibt das Fenster trotzdem bedienbar.
+    return null;
   }
+}
+
+export function sharedWorkspaces(own: WorkspaceLayout[], activeId: string): WorkspaceLayout[] {
+  return withOwnView(readShared() ?? own, own, activeId);
+}
+
+// Jedes Fenster ändert die gemeinsame Liste frisch gelesen. Die eigene Kopie
+// zurückzuschreiben würde löschen, was andere Fenster inzwischen gespeichert haben.
+export function updateWorkspaces(own: WorkspaceLayout[], activeId: string, change: WorkspaceChange): WorkspaceLayout[] {
+  const next = change(sharedWorkspaces(own, activeId));
+  try {
+    localStorage.setItem(LOCAL_MIRROR_KEY, JSON.stringify(change(readShared() ?? own)));
+  } catch {
+    // Ohne localStorage bleibt das Fenster mit seiner eigenen Liste bedienbar.
+  }
+  sessionStorage.setItem(WORKSPACE_STORAGE_KEY, JSON.stringify(next));
+  return next;
+}
+
+export function putWorkspace(workspace: WorkspaceLayout): WorkspaceChange {
+  return (list) =>
+    list.some((item) => item.id === workspace.id)
+      ? list.map((item) => (item.id === workspace.id ? cloneWorkspace(workspace) : item))
+      : [...list, cloneWorkspace(workspace)];
+}
+
+export function loadWorkspaces(): WorkspaceLayout[] {
+  const own =
+    parseStoredList(sessionStorage.getItem(WORKSPACE_STORAGE_KEY))
+    ?? parseStoredList(sessionStorage.getItem(LEGACY_STORAGE_KEY))
+    ?? readShared()
+    ?? parseStoredList(localStorage.getItem(LEGACY_STORAGE_KEY))
+    ?? DEFAULT_WORKSPACES.map(cloneWorkspace);
+  const activeId = workspaceIdFromUrl(own);
+
+  const transferred = workspaceFromUrl();
+  if (!transferred) return updateWorkspaces(own, activeId, (list) => list);
+  const workspace = isLegacy(transferred) ? migrateLegacyWorkspace(transferred) : normalizeWorkspace(transferred, 'standard');
+  return updateWorkspaces(own, activeId, putWorkspace(workspace));
 }
 
 export function workspaceIdFromUrl(workspaces: WorkspaceLayout[]): string {

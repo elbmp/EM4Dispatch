@@ -15,8 +15,9 @@ import {
   resetWorkspaceLayout,
   resizePanel,
   resizePanelRect,
-  saveWorkspaces,
+  sharedWorkspaces,
   stackedPanels,
+  updateWorkspaces,
   WORKSPACE_STORAGE_KEY,
   workspaceUrl,
   type WorkspaceLayout,
@@ -89,7 +90,7 @@ describe('Arbeitsansichten im Raster', () => {
 
   it('startet ein neues Fenster mit dem zuletzt gespiegelten Satz', () => {
     const custom = { ...DEFAULT_WORKSPACES[0], name: 'Letzter Stand' };
-    saveWorkspaces([custom]);
+    updateWorkspaces([custom], 'standard', (list) => list);
     sessionStorage.clear();
 
     expect(loadWorkspaces()[0].name).toBe('Letzter Stand');
@@ -206,7 +207,7 @@ describe('Arbeitsansichten im Raster', () => {
 
   it('übergibt eine Arbeitsansicht einmalig an einen neu geöffneten Tab', () => {
     const custom: WorkspaceLayout = { id: 'lagekarte', name: 'Lagekarte', panels: [{ key: 'map', type: 'map', x: 0, y: 0, w: 24, h: 16 }] };
-    saveWorkspaces(DEFAULT_WORKSPACES);
+    loadWorkspaces();
     history.replaceState(null, '', workspaceUrl(custom));
 
     const loaded = loadWorkspaces();
@@ -279,5 +280,83 @@ describe('Einstellungen je Fenster', () => {
 
     expect(workspace.panels[0].settings).toEqual({ mapFilters: { showVehicles: false, hiddenStatuses: [3], hiddenCategories: ['fire'], hiddenStations: ['2'] } });
     expect(workspace.panels[1].settings).toEqual({ eventsFilters: ['new'] });
+  });
+});
+
+describe('Ansichten in mehreren Fenstern', () => {
+  const add = (id: string) => (list: WorkspaceLayout[]) => [...list, { ...DEFAULT_WORKSPACES[1], id, name: id }];
+  const shared = (): WorkspaceLayout[] => JSON.parse(localStorage.getItem(LOCAL_MIRROR_KEY)!);
+  const map = (layout: WorkspaceLayout) => layout.panels.find((panel) => panel.type === 'map')!;
+  const edit = (id: string, change: (layout: WorkspaceLayout) => WorkspaceLayout) => (list: WorkspaceLayout[]) =>
+    list.map((layout) => (layout.id === id ? change(layout) : layout));
+
+  // Ein zweites Fenster teilt den localStorage, hat aber einen eigenen sessionStorage.
+  function openWindow(): WorkspaceLayout[] {
+    sessionStorage.clear();
+    return loadWorkspaces();
+  }
+
+  it('behält eine Ansicht, die ein anderes Fenster inzwischen angelegt hat', () => {
+    const first = openWindow();
+    const second = openWindow();
+    updateWorkspaces(first, 'standard', add('aus-a'));
+
+    const ids = updateWorkspaces(second, 'standard', add('aus-b')).map((layout) => layout.id);
+
+    expect(ids.slice(-2)).toEqual(['aus-a', 'aus-b']);
+    expect(shared().map((layout) => layout.id)).toEqual(ids);
+  });
+
+  it('holt eine im anderen Fenster gelöschte Ansicht nicht zurück', () => {
+    const first = openWindow();
+    const second = openWindow();
+    updateWorkspaces(first, 'standard', (list) => list.filter((layout) => layout.id !== 'funkmonitor'));
+
+    updateWorkspaces(second, 'standard', add('neu'));
+
+    expect(shared().some((layout) => layout.id === 'funkmonitor')).toBe(false);
+  });
+
+  it('lässt eine woanders gelöschte Ansicht in dem Fenster stehen, das sie zeigt', () => {
+    const first = openWindow();
+    const second = openWindow();
+    updateWorkspaces(first, 'standard', (list) => list.filter((layout) => layout.id !== 'funkmonitor'));
+
+    const kept = updateWorkspaces(second, 'funkmonitor', add('neu'));
+
+    expect(kept.some((layout) => layout.id === 'funkmonitor')).toBe(true);
+    expect(shared().some((layout) => layout.id === 'funkmonitor')).toBe(false);
+  });
+
+  it('übernimmt die Anordnung der offenen Ansicht, aber nicht deren Filter', () => {
+    const hide = { mapFilters: { showVehicles: false } };
+    const withFilter = edit('einsatzmonitor', (layout) => ({ ...layout, panels: layout.panels.map((panel) => (panel.type === 'map' ? { ...panel, settings: hide } : panel)) }));
+    const first = openWindow();
+    const second = updateWorkspaces(openWindow(), 'einsatzmonitor', withFilter);
+    updateWorkspaces(first, 'einsatzmonitor', edit('einsatzmonitor', (layout) => removePanel(layout, 'events')));
+
+    const seen = sharedWorkspaces(second, 'einsatzmonitor').find((layout) => layout.id === 'einsatzmonitor')!;
+
+    expect(panelTypes(seen)).toEqual(['map']);
+    expect(map(seen).settings).toEqual(hide);
+    const other = sharedWorkspaces(first, 'einsatzmonitor').find((layout) => layout.id === 'einsatzmonitor')!;
+    expect(map(other).settings).toBeUndefined();
+  });
+
+  it('behält beim Neuladen die eigenen Filter der offenen Ansicht', () => {
+    const second = openWindow();
+    const own = second.map((layout) => (layout.id === 'einsatzmonitor' ? { ...layout, panels: [{ ...layout.panels[0], settings: { mapFilters: { showEvents: false } } }, layout.panels[1]] } : layout));
+    sessionStorage.setItem(WORKSPACE_STORAGE_KEY, JSON.stringify(own));
+    history.replaceState(null, '', '/?workspace=einsatzmonitor');
+
+    expect(map(loadWorkspaces()[1]).settings).toEqual({ mapFilters: { showEvents: false } });
+    expect(map(shared()[1]).settings).toBeUndefined();
+  });
+
+  it('verliert auch jenseits von zwanzig Ansichten keine', () => {
+    let list = openWindow();
+    for (let i = 0; i < 25; i += 1) list = updateWorkspaces(list, 'standard', add(`a${i}`));
+
+    expect(openWindow()).toHaveLength(29);
   });
 });
