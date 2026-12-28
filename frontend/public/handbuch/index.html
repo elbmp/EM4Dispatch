@@ -80,7 +80,7 @@ h2 { margin: 36px 0 12px; font-size: 21px; line-height: 1.3; }
 .haken { stroke-width: 3; stroke-dasharray: 1 2; }
 :is(h1, h2, h3):hover > .marke, .marke:focus-visible { opacity: 1; } .marke:hover { color: var(--rot); }
 @media (hover: none) { .marke { opacity: .6; } }
-.ruf { color: inherit; text-decoration: none; } .ruf:hover { color: var(--rot); text-decoration: underline; text-underline-offset: 3px; }
+.ruf { color: inherit; text-decoration: none; } .ruf small { white-space: nowrap; } .ruf:hover { color: var(--rot); text-decoration: underline; text-underline-offset: 3px; }
 .meldung { position: fixed; left: 50%; bottom: 24px; transform: translateX(-50%); z-index: 20; display: flex; align-items: center; gap: 10px; padding: 10px 16px 10px 12px; color: var(--grund); background: var(--text); border-radius: var(--ecke); } .meldung svg { width: 20px; height: 20px; }
 p { margin: 0 0 14px; max-width: 72ch; }
 
@@ -285,6 +285,7 @@ input[type=checkbox]:checked { background: var(--rotgrund); border-color: var(--
   main ul.punkte, main ol { max-width: none; } .fz .extra span { display: inline; } .fz .extra span:not(:last-child)::after { content: ", "; }
   h2, h1 { break-after: avoid; } .paar { break-inside: avoid; }
 }
+  b[data-typ]::after { content: ' ' attr(data-typ); font-size: .8em; font-weight: 400; }
 </style>
 </head>
 <body>
@@ -502,20 +503,20 @@ input[type=checkbox]:checked { background: var(--rotgrund); border-color: var(--
       <h2>Rettungsleitern am Kai</h2>
       <p>Im Hafen gibt es vier feste Leitern an der Kaimauer. Taucher und Strömungsretter steigen darüber ins Wasser und wieder heraus, auch mit einer geretteten Person.</p>
       <h2>Sprungpolster</h2>
-      <p>1-HLF-1, 2-HLF-1 und 4-HLF-1 haben je ein Sprungpolster dabei. Damit lassen sich unverletzte Personen aus oberen Stockwerken retten, ohne dass eine Drehleiter da ist. Ein Feuerwehrmann holt es am HLF über „Ausrüstung Technische Hilfe“ und wird damit auf das Haus geschickt. Wo das Polster hinkommt, gibt das Haus vor. Solange er es aufstellt, lässt er sich nicht steuern. Bei Häusern, die keinen Platz für ein Sprungpolster vorsehen, erscheint der Befehl nicht.</p>
+      <p>Die HLF 01/46-01, 02/46-01 und 04/46-01 haben je ein Sprungpolster dabei. Damit lassen sich unverletzte Personen aus oberen Stockwerken retten, ohne dass eine Drehleiter da ist. Ein Feuerwehrmann holt es am HLF über „Ausrüstung Technische Hilfe“ und wird damit auf das Haus geschickt. Wo das Polster hinkommt, gibt das Haus vor. Solange er es aufstellt, lässt er sich nicht steuern. Bei Häusern, die keinen Platz für ein Sprungpolster vorsehen, erscheint der Befehl nicht.</p>
       <p>Danach lässt es sich wieder aufnehmen und am nächsten Haus aufstellen oder ins HLF zurücklegen. Bleibt es an der Einsatzstelle liegen, hat das HLF auf der Wache trotzdem wieder eins.</p>
       <h2>Höhenrettung im Hafen</h2>
       <p>Der Einsatz Höhenrettung kann auch im Hafen vorkommen. Die verletzte Person liegt dann auf einer der beiden Containerbrücken oder oben auf einem Containerstapel, knapp acht Meter über dem Kai.</p>
       <h2>Durchfahrtshöhe des WLF-K</h2>
-      <p>2-WLF-K-1 passt mit seinem Kran nicht durch die Unterführung unter der Bahn. Liegt das Ziel auf der anderen Seite, fährt er von selbst außen herum. Die Anfahrt dauert dann länger, im Einzelspieler weist eine Meldung darauf hin.</p>
+      <p>Der WLF-K 02/65-01 passt mit seinem Kran nicht durch die Unterführung unter der Bahn. Liegt das Ziel auf der anderen Seite, fährt er von selbst außen herum. Die Anfahrt dauert dann länger, im Einzelspieler weist eine Meldung darauf hin.</p>
       <h2>Zurück zum eigenen Abrollbehälter</h2>
-      <p>Hat ein Wechsellader einen fremden oder keinen Abrollbehälter aufgesattelt, bringt ihn ein Befehl zurück in den Grundzustand. Der Maschinist geht in Status 1, stellt den fremden Behälter an dessen Platz ab, holt den eigenen und fährt damit zur Wache. Eigene Behälter sind AB-Rüst (2-WLF-K-1), AB-Gefahrgut (3-WLF-1) und AB-Wasser (4-WLF-1). Ist der eigene gerade im Einsatz oder auf einem anderen Wechsellader, bleibt das Fahrzeug stehen, im Einzelspieler mit einer Meldung.</p>
+      <p>Hat ein Wechsellader einen fremden oder keinen Abrollbehälter aufgesattelt, bringt ihn ein Befehl zurück in den Grundzustand. Der Maschinist geht in Status 1, stellt den fremden Behälter an dessen Platz ab, holt den eigenen und fährt damit zur Wache. Eigene Behälter sind AB-Rüst (02/65-01), AB-Gefahrgut (03/65-01) und AB-Wasser (04/65-01). Ist der eigene gerade im Einsatz oder auf einem anderen Wechsellader, bleibt das Fahrzeug stehen, im Einzelspieler mit einer Meldung.</p>
       <h2>Holzkisten verladen</h2>
       <p>WLF-K und Bauhof-Kran können verschlossene Holzkisten anheben und auf der Pritsche des Bauhof-Krans (10 Plätze) oder im AB-Mulde (42 Plätze) absetzen. Gehört eine Kiste zu einem laufenden Einsatz, lässt sie sich nicht verladen.</p>
       <h2>Verkehr sperren</h2>
       <p>Bahn, Autobahn und Schiffsverkehr kann die Leitstelle sperren und wieder freigeben. Ohne Leitstelle sperrt ein aufgebauter ELW den Bahn-, Tram- und Schiffsverkehr.</p>
-      <h2>Debug: Feuer und Ölspuren</h2>
-      <p>Bleibt ein Einsatz hängen, helfen zwei Schalter in Gruppe 6. Sie funktionieren nur mit gedrückter Strg-Taste. „Alle Feuer löschen“ gab es schon, neu ist daneben ein Schalter, der alle sichtbaren Ölspuren entfernt. Danach schließt sich der Einsatz.</p>
+      <h2>Debug: Feuer, Ölspuren und Sounds</h2>
+      <p>Das Axtmenü der Einsatzzentrale (Gruppe 6) hat zwei Seiten, der Pfeil wechselt zwischen ihnen. Beim Wechseln schließt sich das Menü und muss neu geöffnet werden. Auf der ersten Seite lassen sich Einsätze für Feuerwehr und Rettungsdienst an- und ausschalten, das Wetter auf Sonne stellen und Einheiten übernehmen. Auf der zweiten liegen die Debug-Schalter, sie funktionieren nur mit gedrückter Strg-Taste. Bleibt ein Einsatz hängen, helfen dort „Alle Feuer löschen“ und „Alle Oelspuren entfernen“, danach schließt er sich. Läuft ein Ton endlos weiter, beendet ihn „Alle Sounds ausschalten“.</p>
     </section>
 
     <section id="leitstelle">
@@ -609,9 +610,13 @@ const bild = (n, alt = '') => `<img src="bilder/${n}.webp" alt="${alt}" loading=
 const grossbild = (n, titel, ziel, klasse = '') => `<img src="bilder/${n}.webp" alt="${titel}" title="Groß anzeigen" role="button" tabindex="0" class="${klasse}" data-gross="${ziel}" loading="lazy">`;
 const fest = (s) => s.replace(/CSA Form /g, 'CSA\u00a0Form\u00a0').replace(/(\d) (l )?/g, (_, z, l) => z + '\u00a0' + (l ? 'l\u00a0' : ''));
 const komma = (s) => s.split(', ').map((x) => `<span>${fest(x)}</span>`).join('');
-// The OPTA code of a rescue vehicle hides its type, so the table names it.
-const OPTA = { 10: 'OrgL', 82: 'NEF', 83: 'RTW', 86: 'ITW' };
-const name = (ruf) => (ruf.includes(' ') ? ruf : `<b>${ruf}</b>${ruf.includes('/') ? ` <small>${OPTA[ruf.slice(3, 5)]}</small>` : ''}`);
+// The OPTA code hides the type of a vehicle, so its name comes with the type.
+const OPTA = { '04/10': 'OrgL', '02/24': 'TLF4000', 10: 'KdoW', 11: 'ELW', 24: 'TLF', 33: 'DLK', 36: 'TMB', 46: 'HLF', 48: 'KLF', 49: 'VLF', 52: 'RW', 56: 'GW-AS', 58: 'GW-W', 59: 'KMB', 65: 'WLF',
+  74: 'GW-L', 77: 'GW-RH', 82: 'NEF', 83: 'RTW', 86: 'ITW', 89: 'GW-SAN' };
+const typ = (ruf) => (ruf.includes('/') ? OPTA[ruf.slice(0, 5)] ?? OPTA[ruf.split('/')[1].slice(0, 2)] : '');
+const mitTyp = (ruf) => (typ(ruf) ? `${ruf}\u00a0${typ(ruf)}` : ruf);
+const fett = (ruf) => `<b${typ(ruf) ? ` data-typ="${typ(ruf)}"` : ''}>${ruf}</b>`;
+const name = (ruf) => (ruf.includes(' ') ? ruf : `<b>${ruf}</b>${typ(ruf) ? ` <small>${typ(ruf)}</small>` : ''}`);
 const HAKEN = '<path class="haken" pathLength="1" d="M5 12.5l4.5 4.5L19 7.5"/>';
 const knoepfe = (namen, an) => namen.map((n, i) => `<button data-i="${i}" aria-pressed="${i === an}">${n}</button>`).join('');
 
@@ -699,7 +704,7 @@ $('druckliste').innerHTML = aufKarte.map((w) => `<li><b>${w.id}</b><span>${w.nam
 function zeigeWache(id) {
   const w = aufKarte.find((x) => x.id === id);
   $('wache').innerHTML = `${grossbild(w.bild, w.name, w.anker)}<h2>${w.name}</h2><p>${w.ort}</p><ul>${w.fz.map(([r, b, c]) =>
-    `<li>${grossbild(b, r, anker(r))}<div><b>${r}</b><span>${c}</span></div></li>`).join('')}</ul><a href="#${w.anker}">Zur Seite der Wache</a>`;
+    `<li>${grossbild(b, r, anker(r))}<div>${fett(r)}<span>${c}</span></div></li>`).join('')}</ul><a href="#${w.anker}">Zur Seite der Wache</a>`;
   for (const b of $('plan').querySelectorAll('button')) b.setAttribute('aria-pressed', b.dataset.nr === id);
 }
 $('plan').insertAdjacentHTML('beforeend', aufKarte.map((w) =>
@@ -717,7 +722,7 @@ function fuelle(n) {
   const g = GALERIE[offen], img = $('gross-img');
   img.src = `bilder/${g.src}.webp`; img.alt = g.titel;
   img.parentElement.className = 'gross-bild' + (g.src === 'karte' ? ' karte-gross' : '');
-  $('gross-titel').textContent = g.titel; $('gross-ort').textContent = g.ort;
+  $('gross-titel').textContent = mitTyp(g.titel); $('gross-ort').textContent = g.ort;
   $('gross-daten').innerHTML = g.crew || g.extra ? `<dl>${[['Personal', g.crew], ['Besonderheit', g.extra]].filter((x) => x[1]).map(([k, v]) => `<dt>${k}</dt><dd>${fest(v)}</dd>`).join('')}</dl>` : '';
   $('gross-ziel').href = '#' + g.id;
   return img.decode().catch(() => {});
@@ -749,7 +754,7 @@ function springe(id) {
   if (location.hash === '#' + id) $(id).scrollIntoView(); else location.hash = id;
 }
 const norm = (s) => ascii(s.toLowerCase()).split(/\s+/).map((w) => w.replace(/[^a-z0-9]/g, '')).filter(Boolean);
-const alle = WACHEN.flatMap((w) => [...w.fz, ...(w.ab ?? [])].map((f) => ({ w, f, titel: norm(`${f[0]} ${f[1]}`), worte: norm([...f, w.name, w.ort].join(' ')) })));
+const alle = WACHEN.flatMap((w) => [...w.fz, ...(w.ab ?? [])].map((f) => ({ w, f, titel: norm(`${f[0]} ${f[1]} ${typ(f[0])}`), worte: norm([...f, typ(f[0]), w.name, w.ort].join(' ')) })));
 const themen = markiert.filter((h) => h.tagName === 'H1' || (h.tagName === 'H2' && !h.closest('.station')))
   .map((h) => { let t = h.textContent; for (let n = h.nextElementSibling; n && n.tagName !== 'H2' && !n.querySelector('h2') && !h.closest('.station'); n = n.nextElementSibling) t += ' ' + n.textContent; return { h, titel: norm(h.textContent), worte: norm(t) }; });
 
@@ -788,7 +793,7 @@ $('suche').oninput = () => {
   const { n, treffer } = beste(gesucht);
   $('treffer').innerHTML = (!treffer.length ? '<li><p>Nichts gefunden.</p></li>' : n ? '<li><p>Kein genauer Treffer. Ähnlich geschrieben:</p></li>' : '')
     + treffer.map(({ h, w, f }) => (h ? `<li><button data-ziel="${h.id || h.closest('section').id}"><i></i><div><b>${h.textContent}</b><span>${h.tagName === 'H1' ? 'Kapitel' : h.closest('section').querySelector('h1').textContent}</span></div></button></li>`
-      : `<li><button data-ziel="${anker(f[0])}">${bild(f[1])}<div><b>${f[0]}</b><span>${[w.name, f[3]].filter(Boolean).join('. ')}</span></div></button></li>`)).join('');
+      : `<li><button data-ziel="${anker(f[0])}">${bild(f[1])}<div>${fett(f[0])}<span>${[w.name, f[3]].filter(Boolean).join('. ')}</span></div></button></li>`)).join('');
 };
 $('treffer').onclick = (e) => {
   const b = e.target.closest('button'); if (!b) return;
@@ -802,10 +807,10 @@ const MATERIALIEN = MATERIAL.map((m) => {
   return { roh: m, m: m.replace(/^l /, '').replace('Sack ', ''), funde: funde.sort((a, b) => b.n - a.n) };
 });
 $('materialtabelle').innerHTML = `<thead><tr><th>Material</th><th>Fahrzeuge</th></tr></thead><tbody>${MATERIALIEN.map(({ m, funde }) =>
-  `<tr><td>${m}</td><td>${funde.map(({ f, e, n }) => f[0].replace(/-/g, '\u2011') + (n ? `\u00a0(${fest(e.replace(/ (Atem|CSA|Sack|Satz|Sätze|Spine|Wasser|Schaum).*/, ''))})` : '')).join(', ')}</td></tr>`).join('')}</tbody>`;
+  `<tr><td>${m}</td><td>${funde.map(({ f, e, n }) => mitTyp(f[0]).replace(/-/g, '\u2011') + (n ? `\u00a0(${fest(e.replace(/ (Atem|CSA|Sack|Satz|Sätze|Spine|Wasser|Schaum).*/, ''))})` : '')).join(', ')}</td></tr>`).join('')}</tbody>`;
 function zeigeMaterial(i) {
   $('material').innerHTML = knoepfe(MATERIALIEN.map((x) => x.m), i);
-  $('funde').innerHTML = MATERIALIEN[i].funde.map(({ f, e }) => `<li><a href="#${anker(f[0])}">${bild(f[1])}<b>${f[0]}</b><span>${e}</span></a></li>`).join('');
+  $('funde').innerHTML = MATERIALIEN[i].funde.map(({ f, e }) => `<li><a href="#${anker(f[0])}">${bild(f[1])}${fett(f[0])}<span>${e}</span></a></li>`).join('');
 }
 $('material').onclick = (e) => { const i = e.target.dataset.i; if (i) { zeigeMaterial(Number(i)); $('material').children[i].focus(); } };
 zeigeMaterial(0);
@@ -864,7 +869,7 @@ addEventListener('load', () => setTimeout(() => document.documentElement.classLi
 
 // Same rule as W2Free/W4Free and TakeSpringer in FOXBFE.script.
 const POOLS = WACHEN.filter((w) => w.frei);
-$('pooltabelle').innerHTML = `<thead><tr><th>Wache</th><th>Springer</th><th>Fahrzeuge</th></tr></thead><tbody>${POOLS.map((w) => `<tr><td>Wache ${w.id}</td><td>${w.frei}</td><td>${w.fz.filter((f) => w.springer.includes(f[0])).map((f) => f[0].replace(/-/g, '\u2011') + (f[2] === WAHL ? '\u00a0(4 oder\u00a02)' : '\u00a0(2)')).join(', ')}</td></tr>`).join('')}</tbody>`;
+$('pooltabelle').innerHTML = `<thead><tr><th>Wache</th><th>Springer</th><th>Fahrzeuge</th></tr></thead><tbody>${POOLS.map((w) => `<tr><td>Wache ${w.id}</td><td>${w.frei}</td><td>${w.fz.filter((f) => w.springer.includes(f[0])).map((f) => mitTyp(f[0]).replace(/-/g, '\u2011') + (f[2] === WAHL ? '\u00a0(4 oder\u00a02)' : '\u00a0(2)')).join(', ')}</td></tr>`).join('')}</tbody>`;
 
 // [fewest, most] people on board. The boats are crewed by people already counted on other vehicles.
 function kraefte(crew) {
@@ -881,22 +886,22 @@ function einsatz() {
   for (const f of fz) { const [a, b] = kraefte(f[2]); min += a; max += b; }
   for (const w of POOLS) {
     const s = fz.filter((f) => w.springer.includes(f[0])), voll = s.reduce((n, f) => n + kraefte(f[2])[1], 0);
-    if (s.length * 2 > w.frei) hinweise.push(`Wache ${w.id} hat nur ${w.frei} Springer. Von ${s.map((f) => f[0]).join(', ')} ${w.frei === 2 ? 'rückt eins' : `rücken ${w.frei / 2}`} aus, alle zusammen erst bei erhöhter Alarmstufe.`);
+    if (s.length * 2 > w.frei) hinweise.push(`Wache ${w.id} hat nur ${w.frei} Springer. Von ${s.map((f) => mitTyp(f[0])).join(', ')} ${w.frei === 2 ? 'rückt eins' : `rücken ${w.frei / 2}`} aus, alle zusammen erst bei erhöhter Alarmstufe.`);
     else max -= Math.max(0, voll - w.frei);
   }
-  const reserve = fz.filter((f) => f[3].includes('nur bei erhöhter Alarmstufe')).map((f) => f[0]);
+  const reserve = fz.filter((f) => f[3].includes('nur bei erhöhter Alarmstufe')).map((f) => mitTyp(f[0]));
   if (reserve.length) hinweise.push(`Nur bei erhöhter Alarmstufe besetzt: ${reserve.join(', ')}.`);
-  if (fz.some((f) => f[0].startsWith('AB-')) && !fz.some((f) => f[0].includes('-WLF'))) hinweise.push('Für Abrollbehälter fehlt noch ein Wechsellader.');
+  if (fz.some((f) => f[0].startsWith('AB-')) && !fz.some((f) => typ(f[0]) === 'WLF')) hinweise.push('Für Abrollbehälter fehlt noch ein Wechsellader.');
   const material = MATERIALIEN.map(({ roh, funde }) => ({ roh, da: funde.filter((x) => dabei.has(x.f[0])) })).filter((x) => x.da.length)
     .map(({ roh, da }) => { const n = da.reduce((s, x) => s + x.n, 0); return `<li>${n ? `<b>${n}</b> ` : ''}${n === 1 ? roh.replace(/boards$/, 'board') : roh}</li>`; }).join('');
   $('einsatz').innerHTML = !fz.length ? '<p style="margin:0">Noch kein Fahrzeug ausgewählt.</p>'
-    : `<h3>${fz.length} ${fz.length === 1 ? 'Einheit' : 'Einheiten'}, ${min === max ? min : `${min} bis ${max}`} ${max === 1 ? 'Einsatzkraft' : 'Einsatzkräfte'}</h3><div class="wahl">${fz.map((f) => `<button data-r="${f[0]}" title="Entfernen" aria-label="${f[0]} entfernen">${f[0]} &times;</button>`).join('')}<button data-leer>Alle entfernen</button></div>
+    : `<h3>${fz.length} ${fz.length === 1 ? 'Einheit' : 'Einheiten'}, ${min === max ? min : `${min} bis ${max}`} ${max === 1 ? 'Einsatzkraft' : 'Einsatzkräfte'}</h3><div class="wahl">${fz.map((f) => `<button data-r="${f[0]}" title="Entfernen" aria-label="${f[0]} entfernen">${mitTyp(f[0])} &times;</button>`).join('')}<button data-leer>Alle entfernen</button></div>
       <ul class="bilanz">${material}</ul>${hinweise.map((h) => `<p class="hinweis">${h}</p>`).join('')}`;
   $('einsatzwahl').querySelectorAll('button').forEach((b) => b.setAttribute('aria-pressed', dabei.has(b.dataset.r)));
 }
 function zeigeEinsatzwache(w) {
   $('einsatzwache').innerHTML = knoepfe(stationen.map((s) => s.dataset.kurz), WACHEN.indexOf(w));
-  $('einsatzwahl').innerHTML = [...w.fz, ...(w.ab ?? [])].map((f) => `<li><button data-r="${f[0]}">${bild(f[1])}<b>${f[0]}</b></button></li>`).join('');
+  $('einsatzwahl').innerHTML = [...w.fz, ...(w.ab ?? [])].map((f) => `<li><button data-r="${f[0]}">${bild(f[1])}${fett(f[0])}</button></li>`).join('');
   einsatz();
 }
 $('einsatzwache').onclick = (e) => { const i = e.target.dataset.i; if (i) { zeigeEinsatzwache(WACHEN[i]); $('einsatzwache').children[i].focus(); } };
@@ -918,7 +923,7 @@ function planer() {
     const weg = draussen[ruf], geht = stufe || frei >= 2, waehlbar = crew === WAHL && (stufe || frei >= 4);
     const text = weg ? `Ausgerückt mit ${weg}` : !geht ? 'Kein Personal frei' : waehlbar
       ? `<span class="stufen" role="group" aria-label="Besatzung">Besatzung ${[4, 2].map((n) => `<button data-besatzung="${n}" aria-pressed="${n === besatzung}">${n}</button>`).join('')}</span>` : 'Bereit, fährt mit 2';
-    return `<div class="zeile">${bild(b)}<b>${ruf}</b><span>${text}</span><button data-r="${ruf}" data-n="${waehlbar ? besatzung : 2}" aria-pressed="${!!weg}" ${weg || geht ? '' : 'disabled'}>${weg ? 'Einrücken' : 'Alarmieren'}</button></div>`;
+    return `<div class="zeile">${bild(b)}${fett(ruf)}<span>${text}</span><button data-r="${ruf}" data-n="${waehlbar ? besatzung : 2}" aria-pressed="${!!weg}" ${weg || geht ? '' : 'disabled'}>${weg ? 'Einrücken' : 'Alarmieren'}</button></div>`;
   }).join('');
 }
 $('planer').onclick = (e) => {

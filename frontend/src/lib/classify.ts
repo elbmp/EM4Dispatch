@@ -100,9 +100,21 @@ export function vehicleDisplayNameForIdentifier(
   return vehicle ? vehicleDisplayName(vehicle) : identifier?.trim() || fallback;
 }
 
+// Schreibweise, wo die ID der Submod vom Kürzel des Fahrzeugs abweicht.
+const OPTA_TYPE_LABELS: Record<string, string> = {
+  '2_TLF_1': 'TLF4000', KDOW: 'KdoW', PKW: 'KdoW', TMF: 'TMB',
+  GWAS: 'GW-AS', GWSAN: 'GW-SAN', GWW: 'GW-W', GWRH: 'GW-RH', GWL: 'GW-L',
+};
+
+// OPTA-Rufnamen der Elbstadt-Submod ("41/82-01", "VAW 48") nennen den Fahrzeugtyp nicht mehr selbst.
+export function optaTypeLabel(v: Vehicle): string {
+  if (!/^(\d+\/\d+-\d+|VAW \d+)$/.test(v.name?.trim() ?? '')) return '';
+  return OPTA_TYPE_LABELS[idOf(v)] ?? OPTA_TYPE_LABELS[typeToken(v)] ?? typeToken(v);
+}
+
 export function vehicleTypeLabel(v: Vehicle): string {
-  // OPTA-Rufnamen der Elbstadt-Submod ("41/82-01") nennen den Fahrzeugtyp nicht mehr selbst.
-  if (/^\d+\/\d+-\d+$/.test(v.name?.trim() ?? '')) return typeToken(v);
+  const opta = optaTypeLabel(v);
+  if (opta) return opta;
   const type = v.type?.trim() ?? '';
   if (['none', 'null', 'undefined', 'n/a'].includes(type.toLocaleLowerCase('de'))) return '';
   return /[A-ZÄÖÜ]/i.test(type) ? type : '';

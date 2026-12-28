@@ -4,7 +4,7 @@
   import { Check, Hospital, Play, Plus, Search, TrafficCone, TriangleAlert, Undo2 } from '../lib/fontawesome-icons';
   import { api } from '../lib/api';
   import { isElbstadt } from '../lib/mod-brand';
-  import { actionUnits, hasLoeschzug, isHiddenUnit, isHospitalTransportUnit, loeschzugFor, stationColumns, stationColumnsMixed, stationGroups, tabLabel, vehicleDisplayName, vehicleTypeLabel, type MainTab, type StationGroup } from '../lib/classify';
+  import { actionUnits, hasLoeschzug, isHiddenUnit, isHospitalTransportUnit, loeschzugFor, optaTypeLabel, stationColumns, stationColumnsMixed, stationGroups, tabLabel, vehicleDisplayName, vehicleTypeLabel, type MainTab, type StationGroup } from '../lib/classify';
   import { refreshState } from '../lib/polling';
   import { roadLocationLabel } from '../lib/routing';
   import { getSoundAlertConfig } from '../lib/sounds';
@@ -31,7 +31,7 @@
   const filteredVehicles = $derived.by(() => {
     const term = query.trim().toLocaleLowerCase('de');
     if (!term) return app.vehicles;
-    return app.vehicles.filter((v) => `${v.name ?? ''} ${v.type ?? ''} ${v.game_vehicle_id}`.toLocaleLowerCase('de').includes(term));
+    return app.vehicles.filter((v) => `${v.name ?? ''} ${v.type ?? ''} ${v.game_vehicle_id} ${optaTypeLabel(v)}`.toLocaleLowerCase('de').includes(term));
   });
   const columns = $derived(mixed ? stationColumnsMixed(filteredVehicles) : stationColumns(filteredVehicles, effectiveTab));
   const actions = $derived(actionUnits(app.vehicles));

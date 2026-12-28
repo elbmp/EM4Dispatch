@@ -48,7 +48,7 @@
     testMonitorAlarm,
     type MonitorSoundSettings,
   } from '../lib/alarm-monitor-sound';
-  import { eventCategory, type EventCategory, isHospitalTransportUnit, vehicleDisplayName, vehicleTypeLabel } from '../lib/classify';
+  import { eventCategory, type EventCategory, isHospitalTransportUnit, optaTypeLabel, vehicleDisplayName, vehicleTypeLabel } from '../lib/classify';
   import type { HospitalReservation, Vehicle } from '../lib/types';
   import { modBrand } from '../lib/mod-brand';
   import { reloadUnattended } from '../lib/new-build';
@@ -610,7 +610,7 @@
                     <span
                       ><b class={statusClass(vehicle.status, isCalled(vehicle))}>{statusDisplay(vehicle.status, { alarmFrom: vehicle.alarm_from_status, called: isCalled(vehicle) })}</b>{vehicleDisplayName(
                         vehicle,
-                      )}</span
+                      )}{#if optaTypeLabel(vehicle)}<small class="unit-kind">{optaTypeLabel(vehicle)}</small>{/if}</span
                     >
                   {:else}
                     <span class="wall-empty">Keine Wachfahrzeuge zugeordnet</span>
@@ -621,7 +621,7 @@
                       <span
                         ><b class={statusClass(vehicle.status, isCalled(vehicle))}>{statusDisplay(vehicle.status, { alarmFrom: vehicle.alarm_from_status, called: isCalled(vehicle) })}</b>{vehicleDisplayName(
                           vehicle,
-                        )}</span
+                        )}{#if optaTypeLabel(vehicle)}<small class="unit-kind">{optaTypeLabel(vehicle)}</small>{/if}</span
                       >
                     {/each}
                   {/if}
@@ -653,7 +653,7 @@
                 {@const modes = assignmentModes(app.assignments, displayEvent.id, vehicle.id)}
                 <div class="dispatch-unit" class:with-subtext={modes.length > 0}>
                   <span class="unit-status {statusClass(vehicle.status, isCalled(vehicle))}">{statusDisplay(vehicle.status, { alarmFrom: vehicle.alarm_from_status, called: isCalled(vehicle) })}</span>
-                  <span class="unit-name">{vehicleDisplayName(vehicle)}</span>
+                  <span class="unit-name">{vehicleDisplayName(vehicle)}{#if optaTypeLabel(vehicle)}<small class="unit-kind">{optaTypeLabel(vehicle)}</small>{/if}</span>
                   {#if modes.length}<span class="unit-mode">{modes.join(' · ')}</span>{/if}
                 </div>
               {:else}
@@ -667,7 +667,7 @@
                   {@const modes = assignmentModes(app.assignments, displayEvent.id, vehicle.id)}
                   <div class="dispatch-unit" class:with-subtext={modes.length > 0}>
                     <span class="unit-status {statusClass(vehicle.status, isCalled(vehicle))}">{statusDisplay(vehicle.status, { alarmFrom: vehicle.alarm_from_status, called: isCalled(vehicle) })}</span>
-                    <span class="unit-name">{vehicleDisplayName(vehicle)}</span>
+                    <span class="unit-name">{vehicleDisplayName(vehicle)}{#if optaTypeLabel(vehicle)}<small class="unit-kind">{optaTypeLabel(vehicle)}</small>{/if}</span>
                     {#if modes.length}<span class="unit-mode">{modes.join(' · ')}</span>{/if}
                   </div>
                 {/each}
@@ -1565,6 +1565,7 @@
   .wall-units > span > b.status-9 {
     background: var(--status-9-start);
   }
+  .unit-kind { margin-left: 0.35em; font-size: 0.65em; font-weight: 400; opacity: 0.75; }
   .unit-name {
     padding: 0 9px;
     overflow: hidden;

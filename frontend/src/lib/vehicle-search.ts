@@ -1,3 +1,4 @@
+import { optaTypeLabel } from './classify';
 import type { Vehicle } from './types';
 
 export const VEHICLE_DRAG_TYPE = 'application/x-aublst-vehicle';
@@ -17,7 +18,7 @@ export function searchTerms(text: string): string[] {
 }
 
 export function matchesTerms(vehicle: Vehicle, terms: string[]): boolean {
-  const label = `${vehicle.name ?? ''} ${vehicle.type ?? ''} ${vehicle.game_vehicle_id}`.toLocaleLowerCase('de');
+  const label = `${vehicle.name ?? ''} ${vehicle.type ?? ''} ${vehicle.game_vehicle_id} ${optaTypeLabel(vehicle)}`.toLocaleLowerCase('de');
   return terms.every((term) => label.includes(term));
 }
 
