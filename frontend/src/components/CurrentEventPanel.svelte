@@ -29,6 +29,7 @@
     isHospitalTransportUnit,
     vehicleDisplayName,
     vehicleDisplayNameForIdentifier,
+    optaTypeLabel,
   } from '../lib/classify';
   import { reservationAffectsCapacity } from '../lib/hospital-reservations';
   import { refreshState } from '../lib/polling';
@@ -637,9 +638,9 @@
                 {#if !isHiddenUnit(vehicle)}<StatusBadge value={vehicle.status} alarmFrom={vehicle.alarm_from_status} called={calledIds.has(vehicle.id)} />{/if}
                 <span class="result-identity"
                   ><strong>{displayName(vehicle)}</strong><small
-                    >{vehicle.type && vehicle.type.toLocaleLowerCase('de') !== 'none'
+                    >{optaTypeLabel(vehicle) || (vehicle.type && vehicle.type.toLocaleLowerCase('de') !== 'none'
                       ? vehicle.type
-                      : vehicle.game_vehicle_id}</small
+                      : vehicle.game_vehicle_id)}</small
                   ></span
                 >
                 {#if distance}<small class="distance">{distance}</small>{/if}
@@ -715,7 +716,7 @@
                   onclick={() => stageVehicle(vehicle)}
                 >
                   <span class="vehicle-title"
-                    >{displayName(vehicle)}{#each modesAssignedTo(vehicle.id) as mode}<span class="assigned-mode"
+                    >{displayName(vehicle)}{#if optaTypeLabel(vehicle)}<small class="vehicle-kind">{optaTypeLabel(vehicle)}</small>{/if}{#each modesAssignedTo(vehicle.id) as mode}<span class="assigned-mode"
                         >{` (${mode})`}</span
                       >{/each}</span
                   >
@@ -727,7 +728,7 @@
               {:else}
                 <span class="vehicle-name assigned-vehicle-name">
                   <span class="vehicle-title"
-                    >{displayName(vehicle)}{#each modesAssignedTo(vehicle.id) as mode}<span class="assigned-mode"
+                    >{displayName(vehicle)}{#if optaTypeLabel(vehicle)}<small class="vehicle-kind">{optaTypeLabel(vehicle)}</small>{/if}{#each modesAssignedTo(vehicle.id) as mode}<span class="assigned-mode"
                         >{` (${mode})`}</span
                       >{/each}</span
                   >
@@ -766,7 +767,7 @@
               {#if !isHiddenUnit(vehicle)}<StatusBadge value={vehicle.status} alarmFrom={vehicle.alarm_from_status} called={calledIds.has(vehicle.id)} />{:else}<span aria-hidden="true"
                 ></span>{/if}
               <div class="vehicle-name with-mode">
-                <span>{displayName(vehicle)}</span>
+                <span>{displayName(vehicle)}{#if optaTypeLabel(vehicle)}<small class="vehicle-kind">{optaTypeLabel(vehicle)}</small>{/if}</span>
                 {#if vehicle.modes}
                   <select
                     value={modeOf(vehicle)}
@@ -1189,6 +1190,12 @@
   }
   .destination.cancel-pending {
     color: var(--warn-text);
+  }
+  .vehicle-kind {
+    margin-left: 4px;
+    color: var(--text-dim);
+    font-size: 0.75em;
+    font-weight: 400;
   }
   .assigned-mode {
     color: var(--text-dim);

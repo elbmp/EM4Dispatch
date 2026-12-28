@@ -5,12 +5,13 @@ test.beforeEach(async ({ page }) => {
 });
 
 for (const [eingabe, treffer] of [
-  ['4-VLF-1', '4-VLF-1'],
-  ['4vlf1', '4-VLF-1'],
-  ['hfl', '1-HLF-1'],
+  ['04/49-01', '04/49-01'],
+  ['4vlf1', '04/49-01'],
+  ['tlf4000', '02/24-01'],
+  ['hfl', '01/46-01'],
   ['41/82-01', '41/82-01'],
   ['41-NEF-1', '41/82-01'],
-  ['Atmeschutz', '1-HLF-1'],
+  ['Atmeschutz', '01/46-01'],
   ['Höhenretung', 'Höhenrettung im Hafen'],
   ['hoehenrettung', 'Höhenrettung im Hafen'],
   ['Alarmmonitro', 'Alarmmonitor'],
@@ -44,8 +45,8 @@ test('Handbuch-Überschriften haben eindeutige, funktionierende Links', async ({
   expect(ziele.filter((id) => !ids.includes(id))).toEqual([]);
 
   await page.goto('about:blank');
-  await page.goto('/handbuch/index.html#4-VLF-1');
-  await expect(page.locator('[id="4-VLF-1"]')).toBeInViewport();
+  await page.goto('/handbuch/index.html#04-49-01');
+  await expect(page.locator('[id="04-49-01"]')).toBeInViewport();
 });
 
 test('Handbuch merkt sich die dunkle Ansicht', async ({ page }) => {
@@ -64,13 +65,13 @@ test('Handbuch zählt Kräfte, Material und Springer eines Einsatzes', async ({ 
     for (const f of fahrzeuge) await page.locator(`#einsatzwahl [data-r="${f}"]`).click();
   };
   const ergebnis = page.locator('#einsatz');
-  await waehle('Wache 4 Neustadt', '4-HLF-1', '4-VLF-1');
+  await waehle('Wache 4 Neustadt', '04/46-01', '04/49-01');
   await expect(ergebnis.locator('h3')).toHaveText('2 Einheiten, 8 bis 10 Einsatzkräfte');
   await expect(ergebnis).toContainText('2750 l Wasser');
   await expect(ergebnis).toContainText('8 Atemschutzgeräte');
-  await waehle('Wache 4 Neustadt', '4-GW-RH-1');
+  await waehle('Wache 4 Neustadt', '04/77-01');
   await expect(ergebnis.locator('h3')).toHaveText('3 Einheiten, 10 Einsatzkräfte');
-  await waehle('Wache 1 Innenstadt', '1-GW-AS-1', '1-GW-SAN-1');
+  await waehle('Wache 1 Innenstadt', '01/56-01', '01/89-01');
   await expect(ergebnis.locator('.hinweis')).toContainText('Wache 1 hat nur 2 Springer');
   await ergebnis.getByRole('button', { name: 'Alle entfernen' }).click();
   await expect(ergebnis).toHaveText('Noch kein Fahrzeug ausgewählt.');
@@ -82,25 +83,26 @@ test('Handbuch findet Unterbaumaterial, Behandlungsplatz, Sprungpolster und Spin
     await page.locator('#material').getByRole('button', { name: material, exact: true }).click();
     return (await page.locator('#funde b').allTextContents()).sort();
   };
-  expect(await fahrzeuge('Unterbaumaterial')).toEqual(['1-HLF-1', '1-HLF-2', '11-HLF-1', '2-HLF-1', '2-RW-1', '3-HLF-1', '31-HLF-1', '4-HLF-1', 'AB-Rüst']);
-  expect(await fahrzeuge('Behandlungsplatz (BHP)')).toEqual(['1-GW-SAN-1', 'AB-MANV']);
-  expect(await fahrzeuge('Sprungpolster')).toEqual(['1-HLF-1', '2-HLF-1', '4-HLF-1']);
+  expect(await fahrzeuge('Unterbaumaterial')).toEqual(['01/46-01', '01/46-02', '02/46-01', '02/52-01', '03/46-01', '04/46-01', '11/46-01', '31/46-01', 'AB-Rüst']);
+  expect(await fahrzeuge('Behandlungsplatz (BHP)')).toEqual(['01/89-01', 'AB-MANV']);
+  expect(await fahrzeuge('Sprungpolster')).toEqual(['01/46-01', '02/46-01', '04/46-01']);
   expect(await fahrzeuge('Spineboards')).toEqual([
-    '01/83-01', '02/83-01', '02/83-05', '02/86-09', '03/83-01', '03/83-02', '06/83-01', '06/83-02', '07/83-01', '07/83-02', '1-GW-SAN-1', '1-HLF-1', '1-HLF-2', '11-HLF-1', '2-HLF-1',
-    '2-RW-1', '3-HLF-1', '31-HLF-1', '4-HLF-1', '4-VLF-1', '41/83-01', '41/83-02', '41/83-09', '42/86-01', 'AB-MANV', 'AB-Rüst', 'Christoph 112', 'Christoph Elbstadt',
+    '01/46-01', '01/46-02', '01/83-01', '01/89-01', '02/46-01', '02/52-01', '02/83-01', '02/83-09', '02/86-09', '03/46-01', '03/83-01', '03/83-02', '04/46-01', '04/49-01',
+    '06/83-01', '06/83-02', '07/83-01', '07/83-02', '11/46-01', '31/46-01', '41/83-01', '41/83-02', '41/83-09', '42/86-01', 'AB-MANV', 'AB-Rüst', 'Christoph 112',
+    'Christoph Elbstadt',
   ]);
   expect(await fahrzeuge('Wasser')).not.toContain('AB-Mulde');
 });
 
 test('Handbuch zeigt Bilder groß an', async ({ page }) => {
-  await page.goto('/handbuch/index.html#4-VLF-1');
+  await page.goto('/handbuch/index.html#04-49-01');
   const gross = page.locator('#gross');
-  await page.locator('.fz [data-gross="4-VLF-1"]').click();
+  await page.locator('.fz [data-gross="04-49-01"]').click();
   await expect(gross).toBeVisible();
-  await expect(gross.locator('h2')).toHaveText('4-VLF-1');
+  await expect(gross.locator('h2')).toHaveText(/^04\/49-01/);
   await expect(gross).toContainText('Tierrettungsbox');
   await page.keyboard.press('ArrowRight');
-  await expect(gross.locator('h2')).toHaveText('4-GW-RH-1');
+  await expect(gross.locator('h2')).toHaveText(/^04\/77-01/);
   await gross.getByRole('button', { name: 'Schließen' }).click();
   await expect(gross).toBeHidden();
   const fehlend = await page.evaluate(() => [...document.querySelectorAll<HTMLElement>('[data-gross]')].map((b) => b.dataset.gross ?? '').filter((id) => !document.getElementById(id)));
@@ -136,7 +138,7 @@ test('Handbuch zeigt Wachen und Werkzeuge als eigene Seiten', async ({ page }) =
 test('Springer-Rechner lässt die Besatzung des VLF wählen', async ({ page }) => {
   await page.goto('/handbuch/index.html#springer-rechner');
   await page.getByRole('group', { name: 'Besatzung' }).getByRole('button', { name: '2' }).click();
-  await page.locator('#planer [data-r="4-VLF-1"]').click();
+  await page.locator('#planer [data-r="04/49-01"]').click();
   await expect(page.locator('#plaetze')).toHaveText('2 von 4 Springern frei');
 });
 

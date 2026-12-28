@@ -104,7 +104,14 @@ AUENBURG_MONITOR_CALLSIGNS = (
 )
 
 # Hat bisher nur Thorsten aufgenommen
-THORSTEN_CALLSIGNS = ("1_GWSAN_1", "VA99_PKW_1", "VA99_KLF_1")
+THORSTEN_CALLSIGNS = (
+    "1_GWSAN_1", "VA99_PKW_1", "VA99_KLF_1",
+    # Feuerwehr von Elbstadt: Wache, Kennziffer, Nummer
+    "01_10_01", "01_11_01", "01_33_01", "01_46_01", "01_46_02", "01_56_01", "01_89_01", "02_11_01", "02_24_01", "02_33_01",
+    "02_46_01", "02_52_01", "02_65_01", "02_83_09", "03_11_01", "03_36_01", "03_46_01", "03_58_01", "03_65_01",
+    "04_11_01", "04_33_01", "04_46_01", "04_49_01", "04_59_01", "04_65_01", "04_77_01", "11_24_01", "11_46_01",
+    "31_46_01", "31_74_01", "VAW_10", "VAW_48",
+)
 
 
 # Zahlen als Wörter, sonst liest die Stimme "1." als "erste".
@@ -130,6 +137,10 @@ def callsign_text(identifier: str, opta: bool = False) -> str:
         return "F L B Oberschwaben"
     if identifier == "2_WLF_K_1":
         return "zwei, W L F K, eins"
+    if identifier.startswith("VAW_"):
+        return "V A W, " + number_text(int(identifier[4:]))
+    if all(part.isdigit() for part in identifier.split("_")):
+        return ", ".join(number_text(int(part)) for part in identifier.split("_"))
     station, vehicle_type, suffix = identifier.removeprefix("VA").split("_", maxsplit=2)
     # AUBMP zählt den Rettungsdienst mit Buchstaben, Ziffern hat nur Elbstadt.
     if opta and suffix.isdigit() and vehicle_type.lower() in OPTA_TYPES:

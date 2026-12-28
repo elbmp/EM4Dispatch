@@ -61,10 +61,17 @@ const SUBMOD_MONITOR_CALLSIGNS = [
   '2_TLF_1', '4_VLF_1',
 ];
 const THORSTEN_MONITOR_CALLSIGNS = ['1_GWSAN_1', 'VA99_PKW_1', 'VA99_KLF_1'];
+// Die Feuerwehr von Elbstadt trägt OPTA-Rufnamen, ihre IDs teilt sie sich mit der AUBMP. Deshalb zählt hier der Rufname.
+const THORSTEN_OPTA_CALLSIGNS = [
+  '01_10_01', '01_11_01', '01_33_01', '01_46_01', '01_46_02', '01_56_01', '01_89_01', '02_11_01', '02_24_01', '02_33_01',
+  '02_46_01', '02_52_01', '02_65_01', '02_83_09', '03_11_01', '03_36_01', '03_46_01', '03_58_01', '03_65_01',
+  '04_11_01', '04_33_01', '04_46_01', '04_49_01', '04_59_01', '04_65_01', '04_77_01', '11_24_01', '11_46_01',
+  '31_46_01', '31_74_01', 'VAW_10', 'VAW_48',
+];
 
 // Vorab aufgenommene Fahrzeugansagen. Konrad ist die ElevenLabs-Stimme Konrad Fichte
 // aus scripts/generate-monitor-tts.py (mp3), Marvin eine eigene Aufnahme (m4a).
-// Thorsten kommt aus demselben Skript und spricht den Rettungsdienst von Elbstadt nach OPTA.
+// Thorsten kommt aus demselben Skript und spricht die Rufnamen von Elbstadt nach OPTA.
 export const MONITOR_VOICES: ReadonlyArray<{
   id: MonitorVoiceId;
   label: string;
@@ -91,7 +98,7 @@ export const MONITOR_VOICES: ReadonlyArray<{
     label: 'Stimme Thorsten',
     root: './sounds/monitor/tts-thorsten',
     extension: 'mp3',
-    callsigns: new Set([...AUBMP_MONITOR_CALLSIGNS, ...SUBMOD_MONITOR_CALLSIGNS, ...THORSTEN_MONITOR_CALLSIGNS]),
+    callsigns: new Set([...AUBMP_MONITOR_CALLSIGNS, ...SUBMOD_MONITOR_CALLSIGNS, ...THORSTEN_MONITOR_CALLSIGNS, ...THORSTEN_OPTA_CALLSIGNS]),
   },
 ];
 
@@ -166,16 +173,18 @@ export function saveMonitorSoundSettings(
   );
 }
 
-export function monitorVehicleSpeechSources(gameVehicleId: string, voiceId: MonitorVoiceId = 'konrad'): string[] {
-  const identifier = gameVehicleId.trim().toLocaleUpperCase('de').replaceAll('-', '_');
+export function monitorVehicleSpeechSources(gameVehicleId: string, voiceId: MonitorVoiceId = 'konrad', displayName = ''): string[] {
   const voice = voiceById(voiceId);
-  if (!voice.callsigns.has(identifier)) return [];
+  const identifier = [displayName, gameVehicleId]
+    .map((name) => name.trim().toLocaleUpperCase('de').replace(/[-/]/g, '_'))
+    .find((name) => voice.callsigns.has(name));
+  if (!identifier) return [];
   return [`${voice.root}/callsigns/${identifier.toLocaleLowerCase('de')}.${voice.extension}`];
 }
 
 export function monitorAnnouncementSources(vehicles: MonitorAnnouncementVehicle[], voiceId: MonitorVoiceId = 'konrad'): string[] {
   const vehicleSources = vehicles
-    .map((vehicle) => monitorVehicleSpeechSources(vehicle.gameVehicleId, voiceId))
+    .map((vehicle) => monitorVehicleSpeechSources(vehicle.gameVehicleId, voiceId, vehicle.displayName))
     .filter((sources) => sources.length > 0);
   if (!vehicleSources.length) return [];
 
@@ -251,7 +260,7 @@ export function playMonitorAlarm(
 export function testMonitorAlarm(settings: MonitorSoundSettings, modId: string | null): boolean {
   return playMonitorAlarm(
     [
-      { gameVehicleId: '1_HLF_1', displayName: '1-HLF-1' },
+      { gameVehicleId: '1_HLF_1', displayName: isElbstadt(modId) ? '01/46-01' : '1-HLF-1' },
       isElbstadt(modId)
         ? { gameVehicleId: '1_RTW_1', displayName: '01/83-01' }
         : { gameVehicleId: '1_RTW_A', displayName: '1-RTW-A' },

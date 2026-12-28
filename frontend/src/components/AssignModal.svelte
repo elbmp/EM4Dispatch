@@ -3,7 +3,7 @@
   import { ArrowUpDown, Play, Search, Send, Siren, Undo2, X } from '../lib/fontawesome-icons';
   import { onMount } from 'svelte';
   import { api } from '../lib/api';
-  import { alarmGroups, alarmVehicleCount, defaultMode, hasLoeschzug, hasMapPosition, isHiddenUnit, loeschzugFor, vehicleAlarmPriority, vehicleDisplayName, vehicleDisplayNameForIdentifier, type StationGroup } from '../lib/classify';
+  import { alarmGroups, alarmVehicleCount, defaultMode, hasLoeschzug, hasMapPosition, isHiddenUnit, loeschzugFor, vehicleAlarmPriority, vehicleDisplayName, vehicleDisplayNameForIdentifier, type StationGroup, optaTypeLabel } from '../lib/classify';
   import { focusTrap } from '../lib/focus';
   import { refreshState } from '../lib/polling';
   import { createRouteCalculator, formatDistance, roadLocationLabel, type RouteDistance } from '../lib/routing';
@@ -84,7 +84,7 @@
   function matchesSearch(v: Vehicle): boolean {
     const q = search.trim();
     if (!q) return true;
-    const label = `${v.name || ''} ${v.type || ''} ${v.game_vehicle_id || ''} ${v.id}`.trim();
+    const label = `${v.name || ''} ${v.type || ''} ${v.game_vehicle_id || ''} ${optaTypeLabel(v)} ${v.id}`.trim();
     if (q.startsWith('/') && q.lastIndexOf('/') > 0) {
       const lastSlash = q.lastIndexOf('/');
       try {
