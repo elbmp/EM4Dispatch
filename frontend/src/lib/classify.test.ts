@@ -45,7 +45,7 @@ describe('Fahrzeuggruppierung', () => {
   it.each([
     ['1_HLF_2', '01/46-02', 'HLF'], ['2_TLF_1', '02/24-01', 'TLF4000'], ['11_TLF_1', '11/24-01', 'TLF'], ['3_TMF_1', '03/36-01', 'TMB'],
     ['4_GWRH_1', '04/77-01', 'GW-RH'], ['2_WLF_K_1', '02/65-01', 'WLF'],
-    ['VA99_PKW_1', 'VAW/10', 'KdoW'], ['VA99_KLF_1', 'VAW/48', 'KLF'],
+    ['VA99_PKW_1', 'VAW 10', 'KdoW'], ['VA99_KLF_1', 'VAW 48', 'KLF'],
   ])('nennt bei %s (%s) den Typ %s', (game_vehicle_id, name, type) => {
     expect(vehicleTypeLabel({ ...vehicle(1, 'HLF'), game_vehicle_id, name, type: '200' })).toBe(type);
   });

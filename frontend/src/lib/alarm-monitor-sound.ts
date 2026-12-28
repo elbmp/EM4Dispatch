@@ -176,7 +176,7 @@ export function saveMonitorSoundSettings(
 export function monitorVehicleSpeechSources(gameVehicleId: string, voiceId: MonitorVoiceId = 'konrad', displayName = ''): string[] {
   const voice = voiceById(voiceId);
   const identifier = [displayName, gameVehicleId]
-    .map((name) => name.trim().toLocaleUpperCase('de').replace(/[-/]/g, '_'))
+    .map((name) => name.trim().toLocaleUpperCase('de').replace(/[-/ ]/g, '_'))
     .find((name) => voice.callsigns.has(name));
   if (!identifier) return [];
   return [`${voice.root}/callsigns/${identifier.toLocaleLowerCase('de')}.${voice.extension}`];

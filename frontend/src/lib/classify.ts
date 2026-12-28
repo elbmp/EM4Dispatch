@@ -106,9 +106,9 @@ const OPTA_TYPE_LABELS: Record<string, string> = {
   GWAS: 'GW-AS', GWSAN: 'GW-SAN', GWW: 'GW-W', GWRH: 'GW-RH', GWL: 'GW-L',
 };
 
-// OPTA-Rufnamen der Elbstadt-Submod ("41/82-01", "VAW/48") nennen den Fahrzeugtyp nicht mehr selbst.
+// OPTA-Rufnamen der Elbstadt-Submod ("41/82-01", "VAW 48") nennen den Fahrzeugtyp nicht mehr selbst.
 export function optaTypeLabel(v: Vehicle): string {
-  if (!/^(\d+\/\d+-\d+|VAW\/\d+)$/.test(v.name?.trim() ?? '')) return '';
+  if (!/^(\d+\/\d+-\d+|VAW \d+)$/.test(v.name?.trim() ?? '')) return '';
   return OPTA_TYPE_LABELS[idOf(v)] ?? OPTA_TYPE_LABELS[typeToken(v)] ?? typeToken(v);
 }
 

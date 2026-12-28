@@ -1,6 +1,6 @@
 // Karte, Tabellen, Suche und Ausrüstungsliste lesen alle hier. VERSION und DATUM bei jedem Release der Submod anpassen.
 // Fahrzeug: [Rufname, Bild, Besatzung, Besonderheiten]. ", " trennt Einträge, Mengen stehen vorn ("4 Atemschutzgeräte").
-const VERSION = '0.5.7', DATUM = '23. Dezember 2026';
+const VERSION = '0.5.8', DATUM = '28. Dezember 2026';
 const RTW = '2 Notfallsanitäter', NEF = '1 Notarzt, 1 Notfallsanitäter', RTH = '1 Pilot, 1 Notarzt, 1 Notfallsanitäter';
 const HLF = '1 D-Dienst, 1 Maschinist, 4 Feuerwehrleute', LEITER = '1 Maschinist, 1 Feuerwehrmann';
 const WAHL = 'Mit 4: D-Dienst + Maschinist + 2 Feuerwehrleute, Mit 2: Maschinist + 1 Feuerwehrmann';
@@ -91,8 +91,8 @@ const WACHEN = [
   { id: 'VAW', anker: 'werkfeuerwehr', name: 'Betriebsfeuerwehr VAW', ort: 'VAW, Hafen', bild: 'Werkfeuerwehr-VAW', x: 79.4, y: 12.8,
     text: ['Das Werk VAW im Hafen hat eine eigene Feuerwehr. Die Leute arbeiten im Betrieb. Beim Alarm heult eine Sirene, sie laufen zur Halle, ziehen sich um und steigen ein. Der KdoW rückt nach 45 bis 75 Sekunden aus, das KLF nach 55 bis 90 Sekunden.',
       'Wie viele Leute auf dem KLF mitfahren, ist jedes Mal anders. Im Mehrspieler gehört die Betriebsfeuerwehr zur Wache 3.'], fz: [
-    ['VAW/10', 'VA99-PKW-1', '1 U-Dienst', 'Erkundung Gefahrgut'],
-    ['VAW/48', 'VA99-KLF-1', '2 bis 5, davon 1 Maschinist', '500 l Wasser, 2 Atemschutzgeräte']] },
+    ['VAW 10', 'VA99-PKW-1', '1 U-Dienst', 'Erkundung Gefahrgut'],
+    ['VAW 48', 'VA99-KLF-1', '2 bis 5, davon 1 Maschinist', '500 l Wasser, 2 Atemschutzgeräte']] },
   { anker: 'extern', name: 'Kräfte von außerhalb', ort: 'außerhalb der Karte',
     text: ['Reichen die eigenen Kräfte nicht, kommen die Freiwilligen Feuerwehren 11 und 31, die Rettungswachen 6 und 7 und Christoph 112 dazu. Die Rettungswachen hießen in der Grundmod 72 und 74, der Hubschrauber Christoph 84. Die RTW der Wache 7 fahren jetzt für die Johanniter.',
       'Ohne Leitstelle fordert ein aufgebauter ELW diese Kräfte nach. Mit Leitstelle alarmiert sie der Disponent.'], fz: [
