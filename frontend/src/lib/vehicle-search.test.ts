@@ -1,9 +1,19 @@
 import { describe, expect, it } from 'vitest';
 import type { Vehicle } from './types';
-import { parseCountQuery, pickByCount } from './vehicle-search';
+import { matchesTerms, parseCountQuery, pickByCount, searchTerms } from './vehicle-search';
 
 const vehicle = (id: number, name: string, type: string): Vehicle => ({
   id, game_vehicle_id: name.replaceAll('-', '_'), name, type, modes: null, x: 0, y: 0, status: 2, assigned_player_id: null,
+});
+
+describe('matchesTerms', () => {
+  it('findet Fahrzeuge von Elbstadt über ihre Art', () => {
+    const dlk = { ...vehicle(1, '1-DLK-1', '7'), name: '01/30-01' };
+    for (const query of ['dlk', 'drehleiter', 'dlk 01/30', '30-01']) expect(matchesTerms(dlk, searchTerms(query)), query).toBe(true);
+    expect(matchesTerms({ ...vehicle(2, '4-ORGL-1', '7'), name: '97/08-01' }, ['orgl'])).toBe(true);
+    expect(matchesTerms(dlk, ['hlf'])).toBe(false);
+    expect(matchesTerms(vehicle(3, '1-DLK-1', '7'), ['drehleiter'])).toBe(false);
+  });
 });
 
 describe('parseCountQuery', () => {

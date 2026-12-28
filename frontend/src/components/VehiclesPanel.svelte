@@ -4,14 +4,14 @@
   import { Check, Hospital, Play, Plus, Search, TrafficCone, TriangleAlert, Undo2 } from '../lib/fontawesome-icons';
   import { api } from '../lib/api';
   import { isElbstadt } from '../lib/mod-brand';
-  import { actionUnits, hasLoeschzug, isHiddenUnit, isHospitalTransportUnit, loeschzugFor, optaTypeLabel, stationColumns, stationColumnsMixed, stationGroups, tabLabel, vehicleDisplayName, vehicleTypeLabel, type MainTab, type StationGroup } from '../lib/classify';
+  import { actionUnits, hasLoeschzug, isHiddenUnit, isHospitalTransportUnit, loeschzugFor, stationColumns, stationColumnsMixed, stationGroups, tabLabel, vehicleDisplayName, vehicleTypeLabel, type MainTab, type StationGroup } from '../lib/classify';
   import { refreshState } from '../lib/polling';
   import { roadLocationLabel } from '../lib/routing';
   import { getSoundAlertConfig } from '../lib/sounds';
   import { app, canWrite, focusVehicle, openVehicleMenu, setDispatchVehicleIds, setHighlightedVehicle, toggleDispatchVehicle } from '../lib/state.svelte';
   import { canSendHome, cancelPending, statusLabel } from '../lib/status';
   import type { HospitalReservation, Vehicle } from '../lib/types';
-  import { VEHICLE_DRAG_TYPE } from '../lib/vehicle-search';
+  import { VEHICLE_DRAG_TYPE, matchesTerms, searchTerms } from '../lib/vehicle-search';
   import { UnassignedVehicleWarningTracker } from '../lib/vehicle-warnings';
   import EmptyState from './EmptyState.svelte';
   import StatusBadge from './StatusBadge.svelte';
@@ -29,9 +29,8 @@
   let returning = $state<Set<number>>(new Set());
 
   const filteredVehicles = $derived.by(() => {
-    const term = query.trim().toLocaleLowerCase('de');
-    if (!term) return app.vehicles;
-    return app.vehicles.filter((v) => `${v.name ?? ''} ${v.type ?? ''} ${v.game_vehicle_id} ${optaTypeLabel(v)}`.toLocaleLowerCase('de').includes(term));
+    const terms = searchTerms(query);
+    return terms.length ? app.vehicles.filter((v) => matchesTerms(v, terms)) : app.vehicles;
   });
   const columns = $derived(mixed ? stationColumnsMixed(filteredVehicles) : stationColumns(filteredVehicles, effectiveTab));
   const actions = $derived(actionUnits(app.vehicles));

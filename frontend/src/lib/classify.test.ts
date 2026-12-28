@@ -44,8 +44,8 @@ describe('Fahrzeuggruppierung', () => {
 
   it.each([
     ['1_HLF_2', '01/46-02', 'HLF'], ['2_TLF_1', '02/24-01', 'TLF4000'], ['11_TLF_1', '11/24-01', 'TLF'], ['3_TMF_1', '03/36-01', 'TMB'],
-    ['4_GWRH_1', '04/77-01', 'GW-RH'], ['2_WLF_K_1', '02/65-01', 'WLF'],
-    ['VA99_PKW_1', 'VAW 10', 'KdoW'], ['VA99_KLF_1', 'VAW 48', 'KLF'],
+    ['4_GWRH_1', '04/77-01', 'GW-RH'], ['2_WLF_K_1', '02/67-01', 'WLF-K'],
+    ['VA99_PKW_1', '93/19-01', 'PKW'], ['VA99_KLF_1', 'VAW 48', 'KLF'], ['0_KLB_1', '03/77-02', 'MZB'], ['4_ORGL_1', '97/08-01', 'OrgL'],
   ])('nennt bei %s (%s) den Typ %s', (game_vehicle_id, name, type) => {
     expect(vehicleTypeLabel({ ...vehicle(1, 'HLF'), game_vehicle_id, name, type: '200' })).toBe(type);
   });
@@ -243,12 +243,31 @@ describe('Fahrzeugliste ohne Tabtrennung', () => {
     const ids = (group: { vehicles: Vehicle[] }) => group.vehicles.map((v) => v.game_vehicle_id);
 
     expect(mainTab(klf)).toBe('fire');
-    expect(station(pkw)).toBe('99');
+    expect(station(pkw)).toBe('93');
     const mixed = stationColumnsMixed(fleet)[2];
     expect(labels(mixed)).toEqual(['Wache 3/fire', 'Wache 3/rescue', 'Wache 31/fire', 'Betriebsfeuerwehr VAW/fire']);
     expect(ids(mixed[3])).toEqual(['VA99_KLF_1', 'VA99_PKW_1']);
     expect(stationColumns(fleet, 'fire')[2].map((group) => group.label)).toEqual(['Wache 3', 'Wache 31', 'Betriebsfeuerwehr VAW']);
     expect(alarmGroups(fleet).map((group) => group.label)).toEqual(['Wache 3', 'Betriebsfeuerwehr VAW', 'Feuerwehr extern']);
+  });
+
+  it('gruppiert Elbstadt nach der Nummer im Rufnamen, alte Rufnamen nach der ID', () => {
+    const fleet = ([
+      ['1_KDOW_1', '99/04-01'], ['1_HLF_1', '01/48-01'], ['21_NEF_1', '02/82-01'], ['0_FLB_1', '03/77-01'], ['VA99_KLF_1', '93/41-01'],
+      ['7_RTW_1', '49/83-01'], ['4_ORGL_1', '97/08-01'], ['42_ITW_1', '04/87-01'], ['41_NEF_1', '64/82-01'], ['7_NEF_1', '07/82-01'],
+    ] as const).map(([id, name], index) => ({ ...unit(index + 1, id), name }));
+    const labels = stationColumnsMixed(fleet).map((column) => column.map((group) => `${group.label}: ${group.vehicles.map((v) => v.name)}`));
+    expect(labels).toEqual([
+      ['Führungsdienst: 99/04-01', 'Wache 1: 01/48-01'],
+      ['Wache 2: 02/82-01'],
+      ['Wache 3: 03/77-01', 'Betriebsfeuerwehr VAW: 93/41-01', 'Johanniter 49: 49/83-01'],
+      ['Führungsdienst: 97/08-01', 'Wache 4: 04/87-01', 'ASB-Wache 64: 64/82-01', 'Rettungswache 7: 07/82-01'],
+    ]);
+    expect(alarmGroups(fleet).map((group) => group.label)).toEqual([
+      'Führungsdienst', 'Wache 1', 'Wache 2', 'Wache 3', 'Betriebsfeuerwehr VAW', 'Wache 4', 'ASB-Wache 64', 'Rettungsdienst extern',
+    ]);
+    expect(station({ ...unit(1, '42_NEF_1'), name: '42/82-01' })).toBe('5');
+    expect(station({ ...unit(1, '1_KDOW_1'), name: '1-KDOW-1' })).toBe('1');
   });
 
   it('hängt unbekannte Wachen in der letzten Spalte an', () => {

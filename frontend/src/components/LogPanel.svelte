@@ -2,6 +2,7 @@
   import FaIcon from './FaIcon.svelte';
   import { Check, FolderOpen, Search } from '../lib/fontawesome-icons';
   import { vehicleDisplayNameForIdentifier } from '../lib/classify';
+  import { vehicleKindText } from '../lib/vehicle-search';
   import { dismissLog } from '../lib/polling';
   import { logKind } from '../lib/log-kinds';
   import { isSpeechRequest } from '../lib/speech-requests';
@@ -23,12 +24,18 @@
   const rows = $derived.by(() => {
     const needle = query.trim().toLocaleLowerCase('de');
     return allRows
-      .filter((item) => !needle || `${item.vehicle} ${item.text}`.toLocaleLowerCase('de').includes(needle))
+      .filter((item) => !needle || `${item.vehicle} ${kindText(item)} ${item.text}`.toLocaleLowerCase('de').includes(needle))
       .sort((a, b) => compareRows(a, b, sort));
   });
   let dismissing = $state<Set<number>>(new Set());
 
   const vehicleOrder = new Intl.Collator('de', { numeric: true, sensitivity: 'base' });
+
+  function kindText(item: FmsRow): string {
+    const id = item.kind === 'status' ? item.row.game_vehicle_id : item.row.entity_id;
+    const vehicle = app.vehicles.find((entry) => entry.game_vehicle_id === id);
+    return vehicle ? vehicleKindText(vehicle) : '';
+  }
 
   function compareRows(a: FmsRow, b: FmsRow, mode: SortMode): number {
     const newestFirst = b.timestamp.localeCompare(a.timestamp);

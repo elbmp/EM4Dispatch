@@ -44,8 +44,8 @@ Fehlt einer Stimme ein Rufname, bleibt nur das betroffene Fahrzeug stumm.
 `tts-thorsten/` spricht die freie Stimme Thorsten-Voice (CC0,
 https://github.com/thorstenMueller/Thorsten-Voice) über Piper, ohne Dienst und
 ohne Schlüssel. Sie nennt die Fahrzeuge von Elbstadt nach OPTA, also
-„einundvierzig, zweiundachtzig, eins“ für 41/82-01. Die Aufnahmen der Feuerwehr
-heißen nach dem Rufnamen (`01_46_01.mp3`), weil die AUBMP dieselben IDs hat.
+„vierundsechzig, zweiundachtzig, eins“ für 64/82-01. Deren Aufnahmen
+heißen nach dem Rufnamen (`01_48_01.mp3`), weil die AUBMP dieselben IDs hat.
 Neu erzeugen:
 
     pip install piper-tts

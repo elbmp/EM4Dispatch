@@ -61,12 +61,17 @@ const SUBMOD_MONITOR_CALLSIGNS = [
   '2_TLF_1', '4_VLF_1',
 ];
 const THORSTEN_MONITOR_CALLSIGNS = ['1_GWSAN_1', 'VA99_PKW_1', 'VA99_KLF_1'];
-// Die Feuerwehr von Elbstadt trägt OPTA-Rufnamen, ihre IDs teilt sie sich mit der AUBMP. Deshalb zählt hier der Rufname.
+// Elbstadt trägt OPTA-Rufnamen, die IDs teilt es sich mit der AUBMP. Deshalb zählt hier der Rufname.
 const THORSTEN_OPTA_CALLSIGNS = [
   '01_10_01', '01_11_01', '01_33_01', '01_46_01', '01_46_02', '01_56_01', '01_89_01', '02_11_01', '02_24_01', '02_33_01',
   '02_46_01', '02_52_01', '02_65_01', '02_83_09', '03_11_01', '03_36_01', '03_46_01', '03_58_01', '03_65_01',
   '04_11_01', '04_33_01', '04_46_01', '04_49_01', '04_59_01', '04_65_01', '04_77_01', '11_24_01', '11_46_01',
   '31_46_01', '31_74_01', 'VAW_10', 'VAW_48',
+  // Nummern ab V0.5.9
+  '01_30_01', '01_48_01', '01_48_02', '01_96_01', '02_26_01', '02_30_01', '02_48_01', '02_67_01', '02_82_01', '02_84_01',
+  '03_38_01', '03_48_01', '03_66_01', '03_77_01', '03_77_02', '04_30_01', '04_48_01', '04_59_02', '04_66_01', '04_82_02',
+  '04_87_01', '11_26_01', '11_48_01', '31_48_01', '31_68_01', '49_83_01', '49_83_02', '64_82_01', '64_83_01', '64_83_02',
+  '64_83_09', '93_19_01', '93_41_01', '97_08_01', '99_04_01',
 ];
 
 // Vorab aufgenommene Fahrzeugansagen. Konrad ist die ElevenLabs-Stimme Konrad Fichte
@@ -260,7 +265,7 @@ export function playMonitorAlarm(
 export function testMonitorAlarm(settings: MonitorSoundSettings, modId: string | null): boolean {
   return playMonitorAlarm(
     [
-      { gameVehicleId: '1_HLF_1', displayName: isElbstadt(modId) ? '01/46-01' : '1-HLF-1' },
+      { gameVehicleId: '1_HLF_1', displayName: isElbstadt(modId) ? '01/48-01' : '1-HLF-1' },
       isElbstadt(modId)
         ? { gameVehicleId: '1_RTW_1', displayName: '01/83-01' }
         : { gameVehicleId: '1_RTW_A', displayName: '1-RTW-A' },
