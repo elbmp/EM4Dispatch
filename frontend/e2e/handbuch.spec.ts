@@ -7,11 +7,11 @@ test.beforeEach(async ({ page }) => {
 for (const [eingabe, treffer] of [
   ['04/49-01', '04/49-01'],
   ['4vlf1', '04/49-01'],
-  ['tlf4000', '02/24-01'],
-  ['hfl', '01/46-01'],
-  ['41/82-01', '41/82-01'],
-  ['41-NEF-1', '41/82-01'],
-  ['Atmeschutz', '01/46-01'],
+  ['tlf4000', '02/26-01'],
+  ['hfl', '01/48-01'],
+  ['64/82-01', '64/82-01'],
+  ['41-NEF-1', '64/82-01'],
+  ['Atmeschutz', '01/48-01'],
   ['Höhenretung', 'Höhenrettung im Hafen'],
   ['hoehenrettung', 'Höhenrettung im Hafen'],
   ['Alarmmonitro', 'Alarmmonitor'],
@@ -65,13 +65,13 @@ test('Handbuch zählt Kräfte, Material und Springer eines Einsatzes', async ({ 
     for (const f of fahrzeuge) await page.locator(`#einsatzwahl [data-r="${f}"]`).click();
   };
   const ergebnis = page.locator('#einsatz');
-  await waehle('Wache 4 Neustadt', '04/46-01', '04/49-01');
+  await waehle('Wache 4 Neustadt', '04/48-01', '04/49-01');
   await expect(ergebnis.locator('h3')).toHaveText('2 Einheiten, 8 bis 10 Einsatzkräfte');
   await expect(ergebnis).toContainText('2750 l Wasser');
   await expect(ergebnis).toContainText('8 Atemschutzgeräte');
-  await waehle('Wache 4 Neustadt', '04/77-01');
+  await waehle('Wache 4 Neustadt', '04/59-01');
   await expect(ergebnis.locator('h3')).toHaveText('3 Einheiten, 10 Einsatzkräfte');
-  await waehle('Wache 1 Innenstadt', '01/56-01', '01/89-01');
+  await waehle('Wache 1 Innenstadt', '01/56-01', '01/96-01');
   await expect(ergebnis.locator('.hinweis')).toContainText('Wache 1 hat nur 2 Springer');
   await ergebnis.getByRole('button', { name: 'Alle entfernen' }).click();
   await expect(ergebnis).toHaveText('Noch kein Fahrzeug ausgewählt.');
@@ -83,14 +83,10 @@ test('Handbuch findet Unterbaumaterial, Behandlungsplatz, Sprungpolster und Spin
     await page.locator('#material').getByRole('button', { name: material, exact: true }).click();
     return (await page.locator('#funde b').allTextContents()).sort();
   };
-  expect(await fahrzeuge('Unterbaumaterial')).toEqual(['01/46-01', '01/46-02', '02/46-01', '02/52-01', '03/46-01', '04/46-01', '11/46-01', '31/46-01', 'AB-Rüst']);
-  expect(await fahrzeuge('Behandlungsplatz (BHP)')).toEqual(['01/89-01', 'AB-MANV']);
-  expect(await fahrzeuge('Sprungpolster')).toEqual(['01/46-01', '02/46-01', '04/46-01']);
-  expect(await fahrzeuge('Spineboards')).toEqual([
-    '01/46-01', '01/46-02', '01/83-01', '01/89-01', '02/46-01', '02/52-01', '02/83-01', '02/83-09', '02/86-09', '03/46-01', '03/83-01', '03/83-02', '04/46-01', '04/49-01',
-    '06/83-01', '06/83-02', '07/83-01', '07/83-02', '11/46-01', '31/46-01', '41/83-01', '41/83-02', '41/83-09', '42/86-01', 'AB-MANV', 'AB-Rüst', 'Christoph 112',
-    'Christoph Elbstadt',
-  ]);
+  expect(await fahrzeuge('Unterbaumaterial')).toEqual(['01/48-01', '01/48-02', '02/48-01', '02/52-01', '03/48-01', '04/48-01', '11/48-01', '31/48-01', 'AB-Rüst']);
+  expect(await fahrzeuge('Behandlungsplatz (BHP)')).toEqual(['01/96-01', 'AB-MANV']);
+  expect(await fahrzeuge('Sprungpolster')).toEqual(['01/48-01', '02/48-01', '04/48-01']);
+  expect(await fahrzeuge('Spineboards')).toEqual(['01/48-01', '01/48-02', '01/83-01', '01/96-01', '02/48-01', '02/52-01', '02/83-01', '02/84-01', '02/86-09', '03/48-01', '03/83-01', '03/83-02', '04/48-01', '04/49-01', '04/87-01', '06/83-01', '06/83-02', '11/48-01', '31/48-01', '49/83-01', '49/83-02', '64/83-01', '64/83-02', '64/83-09', 'AB-MANV', 'AB-Rüst', 'Christoph 112', 'Christoph Elbstadt']);
   expect(await fahrzeuge('Wasser')).not.toContain('AB-Mulde');
 });
 
@@ -102,7 +98,7 @@ test('Handbuch zeigt Bilder groß an', async ({ page }) => {
   await expect(gross.locator('h2')).toHaveText(/^04\/49-01/);
   await expect(gross).toContainText('Tierrettungsbox');
   await page.keyboard.press('ArrowRight');
-  await expect(gross.locator('h2')).toHaveText(/^04\/77-01/);
+  await expect(gross.locator('h2')).toHaveText(/^04\/59-01/);
   await gross.getByRole('button', { name: 'Schließen' }).click();
   await expect(gross).toBeHidden();
   const fehlend = await page.evaluate(() => [...document.querySelectorAll<HTMLElement>('[data-gross]')].map((b) => b.dataset.gross ?? '').filter((id) => !document.getElementById(id)));
@@ -114,9 +110,9 @@ test('Handbuch markiert das Kapitel in der Navigation', async ({ page }) => {
   const aktiv = page.locator('#klappe [aria-current]');
   await expect(aktiv).toHaveText('Vorwort');
   if (!(await aktiv.isVisible())) await page.locator('#klappe summary').click();
-  await page.locator('#klappe').getByRole('link', { name: 'Notarztwache 42' }).click();
-  await expect(aktiv).toHaveText('Notarztwache 42');
-  await expect(page.locator('#wache-42 h1')).toBeInViewport();
+  await page.locator('#klappe').getByRole('link', { name: 'Notarztwache Hansen Klinik' }).click();
+  await expect(aktiv).toHaveText('Notarztwache Hansen Klinik');
+  await expect(page.locator('#wache-hansen-klinik h1')).toBeInViewport();
 });
 
 test('Handbuch zeigt Wachen und Werkzeuge als eigene Seiten', async ({ page }) => {
@@ -144,7 +140,7 @@ test('Springer-Rechner lässt die Besatzung des VLF wählen', async ({ page }) =
 
 test('Handbuch zeigt Feuerwachen rot und Rettungswachen blau, in der Liste und auf der Karte', async ({ page }) => {
   const farbe = (auswahl: string, pseudo?: string) => page.locator(auswahl).evaluate((e, p) => getComputedStyle(e, p).backgroundColor, pseudo);
-  for (const [nr, erwartet] of [['1', 'rgb(217, 0, 0)'], ['VAW', 'rgb(217, 0, 0)'], ['21', 'rgb(16, 43, 68)'], ['41', 'rgb(16, 43, 68)'], ['42', 'rgb(16, 43, 68)']]) {
+  for (const [nr, erwartet] of [['1', 'rgb(217, 0, 0)'], ['VAW', 'rgb(217, 0, 0)'], ['UK', 'rgb(16, 43, 68)'], ['64', 'rgb(16, 43, 68)'], ['HK', 'rgb(16, 43, 68)']]) {
     expect(await farbe(`.inhalt [data-nr="${nr}"]`, '::before'), `Liste ${nr}`).toBe(erwartet);
     expect(await farbe(`#plan [data-nr="${nr}"]`), `Karte ${nr}`).toBe(erwartet);
   }

@@ -67,7 +67,7 @@ button { font: inherit; color: inherit; cursor: pointer; }
 .inhalt .fa { width: 26px; height: 14px; color: var(--rot); }
 .inhalt [data-nr]::before { content: attr(data-nr); content: attr(data-nr) / ""; width: 26px; flex: none; font-size: 12px; font-weight: 700; text-align: center; color: #fff; background: var(--nummer); border-radius: var(--ecke-klein); }
 /* Fire stations are red, ambulance and doctor stations blue, in the list and on the map. */
-.inhalt a, .plan button { --nummer: var(--rotgrund); } :is(.inhalt a, .plan button):is([data-nr="21"], [data-nr="41"], [data-nr="42"]) { --nummer: var(--blau); }
+.inhalt a, .plan button { --nummer: var(--rotgrund); } :is(.inhalt a, .plan button):is([data-nr="UK"], [data-nr="64"], [data-nr="HK"]) { --nummer: var(--blau); }
 .inhalt [data-nr="VAW"]::before { font-size: 10px; }
 .inhalt ul:has([data-nr]) a:not([data-nr]) { padding-left: 46px; }
 .inhalt summary { display: none; }
@@ -340,10 +340,11 @@ input[type=checkbox]:checked { background: var(--rotgrund); border-color: var(--
       <table class="liste">
         <thead><tr><th>Grundmod</th><th>Elbstadt</th></tr></thead>
         <tbody>
-          <tr><td>Rettungsdienst der Wache 2 an der Uniklinik</td><td>Notarztwache 21, zum Beispiel 21/82-01</td></tr>
-          <tr><td>Rettungsdienst der Wache 4</td><td>Rettungswache 41 des ASB</td></tr>
-          <tr><td>Hanseklinik mit Notarztwache 4</td><td>Domenik Hansen Klinik mit Notarztwache 42</td></tr>
+          <tr><td>Rettungsdienst der Wache 2 an der Uniklinik</td><td>Notarztwache Uniklinik mit 02/82-01</td></tr>
+          <tr><td>Rettungsdienst der Wache 4</td><td>Rettungswache 64 des ASB</td></tr>
+          <tr><td>Hanseklinik mit Notarztwache 4</td><td>Domenik Hansen Klinik mit 04/82-02 und 04/87-01</td></tr>
           <tr><td>Rettungswachen 72 und 74</td><td>Rettungswachen 6 und 7</td></tr>
+          <tr><td>1-KDOW-1 und 4-ORGL-1</td><td>99/04-01 und 97/08-01</td></tr>
           <tr><td>Christoph 82</td><td>Christoph Elbstadt</td></tr>
           <tr><td>Christoph 84</td><td>Christoph 112</td></tr>
         </tbody>
@@ -389,7 +390,7 @@ input[type=checkbox]:checked { background: var(--rotgrund); border-color: var(--
 
     <section id="standorte" data-kurz="Standorte">
       <h1>Standorte der Wachen und Kliniken</h1>
-      <p>Auf der Karte liegen vier Wachen der Berufsfeuerwehr, die Rettungswache 41 des ASB, die Notarztwachen 21 und 42 an den beiden Kliniken und die Betriebsfeuerwehr VAW im Hafen. <span class="nur-web">Ein Klick auf eine Nummer zeigt die Fahrzeuge der Wache.</span></p>
+      <p>Auf der Karte liegen vier Wachen der Berufsfeuerwehr, die Rettungswache 64 des ASB, die Notarztwachen an den beiden Kliniken und die Betriebsfeuerwehr VAW im Hafen. <span class="nur-web">Ein Klick auf eine Nummer zeigt die Fahrzeuge der Wache.</span></p>
       <p>Von außerhalb kommen die Freiwilligen Feuerwehren 11 und 31, die Rettungswachen 6 und 7 und Christoph 112. Patienten können auch in die Kliniken Berg und Lichtenau gebracht werden.</p>
       <div class="karte">
         <div class="plan" id="plan"><img src="bilder/karte.webp" width="1600" height="1636" alt="Stadtplan von Elbstadt" title="Groß anzeigen" role="button" tabindex="0" data-gross="standorte"></div>
@@ -456,13 +457,13 @@ input[type=checkbox]:checked { background: var(--rotgrund); border-color: var(--
           <tr><td>1</td><td>Nummer der Wache. Ein Klick schaltet die Wachampel ein.</td></tr>
           <tr><td>2</td><td>Springer: rot, solange welche frei sind, sonst grau</td></tr>
           <tr><td>3</td><td>Besatzung mit vier (rot) oder zwei Kräften (grau): RW an Wache 2, GW-W an Wache 3, VLF an Wache 4</td></tr>
-          <tr><td>4</td><td>42/86-01 mit (rot) oder ohne Notarzt (grau), nur an Wache 4. Mit eigenem Rettungsdienst-Spieler steht der Knopf auf dessen Tafel.</td></tr>
+          <tr><td>4</td><td>04/87-01 mit (rot) oder ohne Notarzt (grau), nur an Wache 4. Mit eigenem Rettungsdienst-Spieler steht der Knopf auf dessen Tafel.</td></tr>
           <tr><td>5</td><td>Abrollbehälter des Wechselladers, an den Wachen 2 bis 4</td></tr>
         </tbody>
       </table>
       <p>Steht auf Platz 5 „AB aktuell“, rückt der Wechsellader mit dem Behälter aus, den er geladen hat. Jeder Klick wählt den nächsten Behälter, der an der Wache frei steht. Beim Alarm lädt der Wechsellader erst um und fährt dann direkt zur Einsatzstelle. Danach steht der Knopf wieder auf „AB aktuell“. Wählen lässt sich nur, solange der Wechsellader auf der Wache steht.</p>
       <h2>Alarmstufe erhöhen</h2>
-      <p>Bei erhöhter Alarmstufe kommt Personal aus der Reserve in die Wachen. Die Springer sind dann nicht mehr begrenzt, und 02/86-09 und 41/83-09 werden besetzt. Auslösen lässt sie sich am KdoW oder an einem aufgebauten ELW, solange jemand darin sitzt und mindestens eine dieser Bedingungen zutrifft:</p>
+      <p>Bei erhöhter Alarmstufe kommt Personal aus der Reserve in die Wachen. Die Springer sind dann nicht mehr begrenzt, und 02/86-09 und 64/83-09 werden besetzt. Auslösen lässt sie sich am KdoW oder an einem aufgebauten ELW, solange jemand darin sitzt und mindestens eine dieser Bedingungen zutrifft:</p>
       <ul class="punkte">
         <li>mehr als 6 Verletzte insgesamt oder mehr als 2 verletzte Einsatzkräfte</li>
         <li>mehr als 3 brennende Gebäude oder mehr als 20 brennende Objekte</li>
@@ -478,7 +479,7 @@ input[type=checkbox]:checked { background: var(--rotgrund); border-color: var(--
     <section id="rettungsdienst">
       <h1>Rettungsdienst und OrgL</h1>
       <h2 id="orgl">Organisatorischer Leiter Rettungsdienst</h2>
-      <p>Der OrgL behält bei vielen Verletzten den Überblick und fährt allein im 04/10-01. Im Mehrspieler gehört das Fahrzeug zum Rettungsdienst-Spieler; gibt es keinen, bekommt es der Spieler der Wache 4. An der Einsatzstelle kann der OrgL</p>
+      <p>Der OrgL behält bei vielen Verletzten den Überblick und fährt allein im 97/08-01. Im Mehrspieler gehört das Fahrzeug zum Rettungsdienst-Spieler; gibt es keinen, bekommt es der Spieler der Wache 4. An der Einsatzstelle kann der OrgL</p>
       <ul class="punkte">
         <li>eine Patientenablage und eine Verletztensammelstelle einrichten,</li>
         <li>Patienten sichten und den Notfallrucksack holen,</li>
@@ -490,7 +491,7 @@ input[type=checkbox]:checked { background: var(--rotgrund); border-color: var(--
       <p>Mit Leitstelle bestimmt der Disponent, welche Klinik ein beladener RTW oder ITW anfährt. Hubschrauber und Krankentransportwagen suchen sich ihr Ziel selbst. Ohne Leitstelle wählt man die Klinik wie in der Grundmod am Fahrzeug.</p>
       <p>Einen infizierten Patienten darf nur ein ITW mitnehmen. RTW kommen erst infrage, wenn an der Einsatzstelle mindestens zwei Infizierte liegen oder ein ITW schon jemanden transportiert.</p>
       <h2>ITW mit oder ohne Notarzt</h2>
-      <p>Der 42/86-01 fährt nach dem Laden der Karte mit Notarzt. Umstellen lässt er sich in der Leitstelle bei „Besatzung wählen“ oder im Spiel über den Knopf auf der Tafel der Wache 4 oder des Rettungsdienstes. Die Wahl gilt, bis sie jemand wieder ändert.</p>
+      <p>Der 04/87-01 fährt nach dem Laden der Karte mit Notarzt. Umstellen lässt er sich in der Leitstelle bei „Besatzung wählen“ oder im Spiel über den Knopf auf der Tafel der Wache 4 oder des Rettungsdienstes. Die Wahl gilt, bis sie jemand wieder ändert.</p>
       <p>Ist er ohne Notarzt unterwegs und wird doch einer gebraucht, holt er ihn über den Knopf am Fahrzeug an der Wache ab und setzt danach seine Fahrt fort. Das geht nur mit vollständiger Besatzung im Fahrzeug und ohne Patienten an Bord.</p>
       <div class="paar">
       <h2>Farben des Krankenhaussymbols</h2>
@@ -517,14 +518,14 @@ input[type=checkbox]:checked { background: var(--rotgrund); border-color: var(--
       <h2>Rettungsleitern am Kai</h2>
       <p>Im Hafen gibt es vier feste Leitern an der Kaimauer. Taucher und Strömungsretter steigen darüber ins Wasser und wieder heraus, auch mit einer geretteten Person.</p>
       <h2>Sprungpolster</h2>
-      <p>Die HLF 01/46-01, 02/46-01 und 04/46-01 haben je ein Sprungpolster dabei. Damit lassen sich unverletzte Personen aus oberen Stockwerken retten, ohne dass eine Drehleiter da ist. Ein Feuerwehrmann holt es am HLF über „Ausrüstung Technische Hilfe“ und wird damit auf das Haus geschickt. Wo das Polster hinkommt, gibt das Haus vor. Solange er es aufstellt, lässt er sich nicht steuern. Bei Häusern, die keinen Platz für ein Sprungpolster vorsehen, erscheint der Befehl nicht.</p>
+      <p>Die HLF 01/48-01, 02/48-01 und 04/48-01 haben je ein Sprungpolster dabei. Damit lassen sich unverletzte Personen aus oberen Stockwerken retten, ohne dass eine Drehleiter da ist. Ein Feuerwehrmann holt es am HLF über „Ausrüstung Technische Hilfe“ und wird damit auf das Haus geschickt. Wo das Polster hinkommt, gibt das Haus vor. Solange er es aufstellt, lässt er sich nicht steuern. Bei Häusern, die keinen Platz für ein Sprungpolster vorsehen, erscheint der Befehl nicht.</p>
       <p>Danach lässt es sich wieder aufnehmen und am nächsten Haus aufstellen oder ins HLF zurücklegen. Bleibt es an der Einsatzstelle liegen, hat das HLF auf der Wache trotzdem wieder eins.</p>
       <h2>Höhenrettung im Hafen</h2>
       <p>Der Einsatz Höhenrettung kann auch im Hafen vorkommen. Die verletzte Person liegt dann auf einer der beiden Containerbrücken oder oben auf einem Containerstapel, knapp acht Meter über dem Kai.</p>
       <h2>Durchfahrtshöhe des WLF-K</h2>
-      <p>Der WLF-K 02/65-01 passt mit seinem Kran nicht durch die Unterführung unter der Bahn. Liegt das Ziel auf der anderen Seite, fährt er von selbst außen herum. Die Anfahrt dauert dann länger, im Einzelspieler weist eine Meldung darauf hin.</p>
+      <p>Der WLF-K 02/67-01 passt mit seinem Kran nicht durch die Unterführung unter der Bahn. Liegt das Ziel auf der anderen Seite, fährt er von selbst außen herum. Die Anfahrt dauert dann länger, im Einzelspieler weist eine Meldung darauf hin.</p>
       <h2>Zurück zum eigenen Abrollbehälter</h2>
-      <p>Hat ein Wechsellader einen fremden oder keinen Abrollbehälter aufgesattelt, bringt ihn ein Befehl zurück in den Grundzustand. Der Maschinist geht in Status 1, stellt den fremden Behälter an dessen Platz ab, holt den eigenen und fährt damit zur Wache. Eigene Behälter sind AB-Rüst (02/65-01), AB-Gefahrgut (03/65-01) und AB-Wasser (04/65-01). Ist der eigene gerade im Einsatz oder auf einem anderen Wechsellader, bleibt das Fahrzeug stehen, im Einzelspieler mit einer Meldung.</p>
+      <p>Hat ein Wechsellader einen fremden oder keinen Abrollbehälter aufgesattelt, bringt ihn ein Befehl zurück in den Grundzustand. Der Maschinist geht in Status 1, stellt den fremden Behälter an dessen Platz ab, holt den eigenen und fährt damit zur Wache. Eigene Behälter sind AB-Rüst (02/67-01), AB-Gefahrgut (03/66-01) und AB-Wasser (04/66-01). Ist der eigene gerade im Einsatz oder auf einem anderen Wechsellader, bleibt das Fahrzeug stehen, im Einzelspieler mit einer Meldung.</p>
       <h2>Holzkisten verladen</h2>
       <p>WLF-K und Bauhof-Kran können verschlossene Holzkisten anheben und auf der Pritsche des Bauhof-Krans (10 Plätze) oder im AB-Mulde (42 Plätze) absetzen. Gehört eine Kiste zu einem laufenden Einsatz, lässt sie sich nicht verladen.</p>
       <h2>Verkehr sperren</h2>
@@ -548,7 +549,7 @@ input[type=checkbox]:checked { background: var(--rotgrund); border-color: var(--
         <tbody>
           <tr><td>Rechtsklick auf die Karte</td><td>Einsatz an dieser Stelle anlegen</td></tr>
           <tr><td>Rechtsklick auf ein Fahrzeug</td><td>Auf der Karte zeigen, Klinik zuweisen, einrücken lassen, außer Dienst nehmen (Status 6)</td></tr>
-          <tr><td>Besatzung wählen</td><td>VLF mit oder ohne Springer, RW mit oder ohne Angriffstrupp, GW-W mit oder ohne Taucher. Mit sind es vier Kräfte, ohne zwei. Der 42/86-01 fährt mit oder ohne Notarzt.</td></tr>
+          <tr><td>Besatzung wählen</td><td>VLF mit oder ohne Springer, RW mit oder ohne Angriffstrupp, GW-W mit oder ohne Taucher. Mit sind es vier Kräfte, ohne zwei. Der 04/87-01 fährt mit oder ohne Notarzt.</td></tr>
           <tr><td>Abrollbehälter wählen</td><td>Jeder Wechsellader kann jeden Abrollbehälter bringen, auch den einer anderen Wache. Vorausgewählt ist der, der gerade geladen ist.</td></tr>
           <tr><td>Strg + Enter</td><td>Ausgewählte Fahrzeuge alarmieren</td></tr>
         </tbody>
@@ -595,7 +596,7 @@ input[type=checkbox]:checked { background: var(--rotgrund); border-color: var(--
           <tr><td>VLF, WLF-K, OrgL, NEF, mehrere RTW, Streifenwagen 1 und 6, Uniklinikum</td><td>Modelle aus der Fuchsburg-Modifikation (FUBMP), Lichter vieler Fahrzeuge überarbeitet von GreenCookie</td></tr>
           <tr><td>PKW der Betriebsfeuerwehr und Bauhof-Kran</td><td>BFEMP-Team</td></tr>
           <tr><td>KLF der Betriebsfeuerwehr</td><td>BFERF-Team</td></tr>
-          <tr><td>41/83-01, 41/83-02</td><td>Teile aus der AUBMP Luki Edition (OG Experience, Gaming Gruppe, hypax, sQuetch), Autor des WAS-Modells unbekannt</td></tr>
+          <tr><td>64/83-01, 64/83-02</td><td>Teile aus der AUBMP Luki Edition (OG Experience, Gaming Gruppe, hypax, sQuetch), Autor des WAS-Modells unbekannt</td></tr>
           <tr><td>Hub</td><td>Fork des EMLstAdapter von Floko122, Symbole von Phosphor Icons</td></tr>
           <tr><td>Handbuch</td><td>hypax, @mrsylt und @realmuffin</td></tr>
         </tbody>
@@ -625,9 +626,9 @@ const grossbild = (n, titel, ziel, klasse = '') => `<img src="bilder/${n}.webp" 
 const fest = (s) => s.replace(/CSA Form /g, 'CSA\u00a0Form\u00a0').replace(/(\d) (l )?/g, (_, z, l) => z + '\u00a0' + (l ? 'l\u00a0' : ''));
 const komma = (s) => s.split(', ').map((x) => `<span>${fest(x)}</span>`).join('');
 // The OPTA code hides the type of a vehicle, so its name comes with the type.
-const OPTA = { '04/10': 'OrgL', '02/24': 'TLF4000', 10: 'KdoW', 11: 'ELW', 24: 'TLF', 33: 'DLK', 36: 'TMB', 46: 'HLF', 48: 'KLF', 49: 'VLF', 52: 'RW', 56: 'GW-AS', 58: 'GW-W', 59: 'KMB', 65: 'WLF',
-  74: 'GW-L', 77: 'GW-RH', 82: 'NEF', 83: 'RTW', 86: 'ITW', 89: 'GW-SAN' };
-const typ = (ruf) => (ruf.includes('/') ? OPTA[ruf.slice(0, 5)] ?? OPTA[ruf.split('/')[1].slice(0, 2)] : '');
+const OPTA = { '02/26': 'TLF4000', '03/77-02': 'MZB', '04/59-02': 'KMB', '04': 'KdoW', '08': 'OrgL', 11: 'ELW', 19: 'PKW', 26: 'TLF', 30: 'DLK', 38: 'TMB', 41: 'KLF', 48: 'HLF', 49: 'VLF', 52: 'RW',
+  56: 'GW-AS', 58: 'GW-W', 59: 'GW-RH', 66: 'WLF', 67: 'WLF-K', 68: 'GW-L', 77: 'FLB', 82: 'NEF', 83: 'RTW', 84: 'RTW', 86: 'ITW', 87: 'ITW', 96: 'GW-SAN' };
+const typ = (ruf) => (ruf.includes('/') ? OPTA[ruf] ?? OPTA[ruf.slice(0, 5)] ?? OPTA[ruf.split('/')[1].slice(0, 2)] : '');
 const mitTyp = (ruf) => (typ(ruf) ? `${ruf}\u00a0${typ(ruf)}` : ruf);
 const fett = (ruf) => `<b${typ(ruf) ? ` data-typ="${typ(ruf)}"` : ''}>${ruf}</b>`;
 const name = (ruf) => (ruf.includes(' ') ? ruf : `<b>${ruf}</b>${typ(ruf) ? ` <small>${typ(ruf)}</small>` : ''}`);
@@ -640,7 +641,7 @@ const auf = (s) => s.map((p) => `<p>${p}</p>`).join('');
 
 $('ausruestung').insertAdjacentHTML('beforebegin', WACHEN.map((w) => {
   const pool = w.fz.filter((f) => w.springer?.includes(f[0])), stamm = w.fz.filter((f) => !pool.includes(f));
-  return `<section id="${w.anker}" class="station${['42', 'VAW'].includes(w.id) ? ' kurz' : ''}"${w.id ? ` data-nr="${w.id}"` : ''} data-kurz="${w.name.replace('Feuer- und Rettungswache', 'Wache')}${w.id > 0 && w.id < 5 ? ' ' + w.ort : ''}"><h1>${w.name}${w.id > 0 && w.id < 5 ? ' ' + w.ort : ''}</h1>${w.bild ? grossbild(w.bild, w.name, w.anker, 'gebaeude') : ''}<div class="links">${auf(w.text)}
+  return `<section id="${w.anker}" class="station${['HK', 'VAW'].includes(w.id) ? ' kurz' : ''}"${w.id ? ` data-nr="${w.id}"` : ''} data-kurz="${w.name.replace('Feuer- und Rettungswache', 'Wache')}${w.id > 0 && w.id < 5 ? ' ' + w.ort : ''}"><h1>${w.name}${w.id > 0 && w.id < 5 ? ' ' + w.ort : ''}</h1>${w.bild ? grossbild(w.bild, w.name, w.anker, 'gebaeude') : ''}<div class="links">${auf(w.text)}
     ${pool.length ? '<h2>Fest besetzte Fahrzeuge</h2>' : w.poolText ? `<p>${w.poolText}</p>` : ''}${tabelle(stamm)}</div>
     ${pool.length || w.ab ? '<div class="rechts">' : ''}${pool.length ? `<div class="paar"><h2>Fahrzeuge mit Springern</h2><p>${w.poolText} <a class="nur-web" href="#springer-rechner" data-pool="${w.id}">Im Springer-Rechner ausprobieren</a></p>${tabelle(pool)}</div>` : ''}
     ${w.ab ? `<div class="paar"><h2>Abrollbehälter</h2>${tabelle(w.ab, true)}</div>` : ''}${pool.length || w.ab ? '</div>' : ''}</section>`;
