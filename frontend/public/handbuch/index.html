@@ -447,6 +447,20 @@ input[type=checkbox]:checked { background: var(--rotgrund); border-color: var(--
       <p>Nicht jedes Fahrzeug hat eine eigene Besatzung. An den Wachen 1, 2 und 4 teilen sich mehrere Fahrzeuge die Springer. Wer zuerst alarmiert wird, bekommt das Personal; kommt ein Fahrzeug zurück, sind seine Springer wieder frei. Ein Fahrzeug kann ausrücken, solange mindestens zwei Springer da sind.</p>
       <table class="liste pool" id="pooltabelle"></table>
       <p class="nur-web"><a href="#springer-rechner">Im Springer-Rechner ausprobieren</a></p>
+      <h2 id="alarmtafel">Alarmtafel ohne Leitstelle</h2>
+      <p>In den Gruppen 1 bis 4 hat die erste Zeile der Alarmtafel feste Plätze. Die Fahrzeuge beginnen immer in der zweiten Zeile.</p>
+      <p><img src="bilder/alarmtafel.webp" width="744" height="108" alt="Erste Zeile der Wache 4: Nummer der Wache, Springer, VLF, Notarzt und Abrollbehälter" loading="lazy" style="max-width:100%;height:auto"></p>
+      <table class="liste">
+        <thead><tr><th>Platz</th><th>Bedeutung</th></tr></thead>
+        <tbody>
+          <tr><td>1</td><td>Nummer der Wache. Ein Klick schaltet die Wachampel ein.</td></tr>
+          <tr><td>2</td><td>Springer: rot, solange welche frei sind, sonst grau</td></tr>
+          <tr><td>3</td><td>Besatzung mit vier (rot) oder zwei Kräften (grau): RW an Wache 2, GW-W an Wache 3, VLF an Wache 4</td></tr>
+          <tr><td>4</td><td>42/86-01 mit (rot) oder ohne Notarzt (grau), nur an Wache 4. Mit eigenem Rettungsdienst-Spieler steht der Knopf auf dessen Tafel.</td></tr>
+          <tr><td>5</td><td>Abrollbehälter des Wechselladers, an den Wachen 2 bis 4</td></tr>
+        </tbody>
+      </table>
+      <p>Steht auf Platz 5 „AB aktuell“, rückt der Wechsellader mit dem Behälter aus, den er geladen hat. Jeder Klick wählt den nächsten Behälter, der an der Wache frei steht. Beim Alarm lädt der Wechsellader erst um und fährt dann direkt zur Einsatzstelle. Danach steht der Knopf wieder auf „AB aktuell“. Wählen lässt sich nur, solange der Wechsellader auf der Wache steht.</p>
       <h2>Alarmstufe erhöhen</h2>
       <p>Bei erhöhter Alarmstufe kommt Personal aus der Reserve in die Wachen. Die Springer sind dann nicht mehr begrenzt, und 02/86-09 und 41/83-09 werden besetzt. Auslösen lässt sie sich am KdoW oder an einem aufgebauten ELW, solange jemand darin sitzt und mindestens eine dieser Bedingungen zutrifft:</p>
       <ul class="punkte">
