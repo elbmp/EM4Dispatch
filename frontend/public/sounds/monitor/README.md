@@ -31,9 +31,8 @@ Beispiel Anton, Berta und Cäsar.
 Nach dem Gong beginnt die Stimme mit „Einsatz für“. Mehrere Fahrzeugnamen folgen
 ohne Verbindungswort und mit ungefähr 0,5 Sekunden Pause aufeinander.
 
-Fehlende Dateien erzeugt `scripts/generate-monitor-tts.py` über die ElevenLabs-API,
-der Schlüssel kommt aus `ELEVENLABS_API_KEY`. Vorhandene Dateien bleiben, `--force`
-erzeugt alle neu. Zur Laufzeit gibt es keine Verbindung zu einem Sprachdienst.
+Die Dateien werden außerhalb dieses Repos erzeugt und fertig eingecheckt. Zur
+Laufzeit gibt es keine Verbindung zu einem Sprachdienst.
 
 `tts-marvin/` ist eine eigene Aufnahme mit denselben Rufnamen und demselben
 Intro, als m4a statt mp3. Welche Stimme läuft, wählt der Monitor in den
@@ -46,12 +45,8 @@ https://github.com/thorstenMueller/Thorsten-Voice) über Piper, ohne Dienst und
 ohne Schlüssel. Sie nennt die Fahrzeuge von Elbstadt nach OPTA, also
 „einundvierzig, zweiundachtzig, eins“ für 41/82-01. Die Aufnahmen der Feuerwehr
 heißen nach dem Rufnamen (`01_46_01.mp3`), weil die AUBMP dieselben IDs hat.
-Neu erzeugen:
-
-    pip install piper-tts
-    python scripts/generate-monitor-tts.py --voice thorsten --model de_DE-thorsten-high.onnx
-
-Das Modell liegt unter https://huggingface.co/rhasspy/piper-voices.
+Das Modell `de_DE-thorsten-high` liegt unter
+https://huggingface.co/rhasspy/piper-voices.
 
 ## Frühere Vorschläge
 
