@@ -2,6 +2,9 @@ Options -Indexes
 RewriteEngine On
 RewriteRule ^frontend(?:/(.*))?$ /$1 [R=308,L,NE]
 
+# Das Handbuch liegt auf elbmp.de, alte Links und ältere Hubs zeigen noch hierher.
+RewriteRule ^handbuch(?:/(.*))?$ https://elbmp.de/handbuch/$1 [R=302,L]
+
 # Der Alarmmonitor liegt unter /monitor, ausgeliefert wird dieselbe Seite.
 # Ohne Schrägstrich am Ende, sonst sucht die Seite ihre Dateien unter /monitor/.
 # Die Weiterleitung schickt backend/monitor.php, nur mit Pfad: Apache setzt
@@ -13,7 +16,7 @@ RewriteRule ^monitor$ index.html [L]
   <FilesMatch "\.(?:js|css|webp|png|jpg|jpeg|svg|woff2|mp3|m4a|wav)$">
     Header set Cache-Control "public, max-age=3600"
   </FilesMatch>
-  <FilesMatch "^(?:index\.html|daten\.js|manifest\.webmanifest|sw\.js)$">
+  <FilesMatch "^(?:index\.html|manifest\.webmanifest|sw\.js)$">
     Header set Cache-Control "no-cache"
   </FilesMatch>
 </IfModule>
