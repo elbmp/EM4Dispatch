@@ -1,6 +1,8 @@
 import { expect, test } from '@playwright/test';
 
 test.beforeEach(async ({ page }) => {
+  await page.route('https://api.github.com/**', (route) => route.fulfill({ json: [] }));
+  await page.route('**/v1/changelog', (route) => route.fulfill({ headers: { 'access-control-allow-origin': '*' }, json: { dispatch: [{ title: 'Neue <b>Kacheln</b>', notes: '### Neu\n- Erste Zeile\n- Die Kachelofenansicht ist da', published_at: '2026-12-28' }], mod: [] } }));
   await page.goto('/handbuch/index.html');
 });
 
@@ -36,6 +38,16 @@ test('Handbuch-Suche zeigt Treffer im Titel zuerst', async ({ page }) => {
   await page.locator('#treffer button').first().click();
   await expect(page).toHaveURL(/#wache-4$/);
   await expect(page.locator('#wache-4 h1')).toBeInViewport();
+});
+
+test('Handbuch-Suche findet auch Neuigkeiten, trotz Tippfehler', async ({ page }) => {
+  await page.locator('#suche').fill('kachelofnansicht');
+  const fund = page.locator('#treffer a');
+  await expect(fund.locator('b')).toHaveText('Neue <b>Kacheln</b>');
+  await expect(fund.locator('span')).toHaveText('Leitstelle, 28. Dezember 2026. Die Kachelofenansicht ist da');
+  await expect(fund).toHaveAttribute('href', 'https://elbmp.de/neuigkeiten.html#leitstelle-2026-12-28');
+  await page.locator('#suche').press('ArrowDown');
+  await expect(fund).toBeFocused();
 });
 
 test('Handbuch-Überschriften haben eindeutige, funktionierende Links', async ({ page }) => {
