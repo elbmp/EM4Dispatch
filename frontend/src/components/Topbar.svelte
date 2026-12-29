@@ -9,7 +9,7 @@
   import { configureSounds, getDefaultSoundProfile, getSoundProfileOptions, loadSoundManifest, testSound } from '../lib/sounds';
   import { modBrand } from '../lib/mod-brand';
   import { MAP_STYLE_KINDS, type MapStyleKind } from '../lib/map-style';
-  import { app, focusVehicle, openAssign, persistSoundSettings, setColorMode, setMapStyle, showNotice } from '../lib/state.svelte';
+  import { app, focusVehicle, openAssign, persistSoundSettings, setColorMode, setMapFollowsEvent, setMapStyle, showNotice } from '../lib/state.svelte';
   import { decodeEntities } from '../lib/text';
   import { userFacingError } from '../lib/user-facing-error';
   import { adapterIndicator } from '../lib/adapter-status';
@@ -338,6 +338,18 @@
           </button>
         </div>
       {/if}
+      <label class="monitor-setting map-follow">
+        <span>
+          <strong>Karte springt zum angeklickten Einsatz</strong>
+          <small>Ausgeschaltet bleibt der Kartenausschnitt stehen</small>
+        </span>
+        <input
+          type="checkbox"
+          aria-label="Karte springt zum angeklickten Einsatz"
+          checked={app.mapFollowsEvent}
+          onchange={(event) => setMapFollowsEvent(event.currentTarget.checked)}
+        />
+      </label>
 
       <div class="settings-title sound-title">Ton</div>
       <label class="sound-profile">
@@ -433,6 +445,7 @@
   .monitor-setting strong { font-size: 12px; line-height: 1.35; }
   .monitor-setting small { color: var(--text-dim); font-size: 10px; }
   .monitor-setting input { flex: 0 0 auto; }
+  .map-follow { margin-top: 10px; }
   .sound-row { display: flex; align-items: center; gap: 8px; }
   .sound-profile select, .map-style select { width: 100%; }
   .sound-toggle { min-width: 74px; }

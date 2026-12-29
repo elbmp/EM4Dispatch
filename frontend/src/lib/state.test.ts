@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, it } from 'vitest';
-import { app, assignedEventForVehicle, initSettings, openAssign, resetSessionData, toggleDispatchVehicle } from './state.svelte';
+import { app, assignedEventForVehicle, initSettings, openAssign, resetSessionData, setMapFollowsEvent, toggleDispatchVehicle } from './state.svelte';
 
 beforeEach(() => {
   localStorage.clear();
@@ -82,5 +82,20 @@ describe('Sitzungsdaten', () => {
     openAssign(event);
     expect(app.focusPoint).toMatchObject({ x: 145, y: -72 });
     expect(app.focusPoint?.seq).toBeGreaterThan(firstSequence ?? 0);
+  });
+
+  it('lässt die Karte stehen, wenn das Springen ausgeschaltet ist, auch nach dem Neuladen', () => {
+    const event = { id: 4, game_event_id: '4', name: 'Ölspur', x: 10, y: 20, status: 'active' as const, created_by: 'game' as const };
+    setMapFollowsEvent(false);
+    app.mapFollowsEvent = true;
+    initSettings();
+
+    openAssign(event);
+    expect(app.assignEvent?.id).toBe(4);
+    expect(app.focusPoint).toBeNull();
+
+    window.dispatchEvent(new StorageEvent('storage', { key: 'mapFollowsEvent', newValue: 'true' }));
+    openAssign(event);
+    expect(app.focusPoint).toMatchObject({ x: 10, y: 20 });
   });
 });

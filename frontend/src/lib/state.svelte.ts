@@ -66,6 +66,7 @@ export const app = $state({
   mapImageUrl: '',
   mapStyles: [] as string[],
   mapStyle: { ...DEFAULT_MAP_STYLE } as MapStyle,
+  mapFollowsEvent: true,
   routing: cloneRoutingConfig(DEFAULT_ROUTING_CONFIG) as RoutingConfig,
   logs: [] as LogRow[],
   statusHistory: [] as VehicleStatusChange[],
@@ -190,9 +191,11 @@ export function initSettings(): void {
     Notification.permission === 'granted';
   app.colorMode = localStorage.getItem('colorMode') === 'light' ? 'light' : 'dark';
   app.mapStyle = loadMapStyle(MAP_STYLE_STORAGE);
+  app.mapFollowsEvent = localStorage.getItem(MAP_FOLLOWS_EVENT_STORAGE) !== 'false';
   // Ausgelagerte Kartenfenster übernehmen die Auswahl aus der Kopfleiste sofort.
   window.addEventListener('storage', (event) => {
     if (event.key === MAP_STYLE_STORAGE) app.mapStyle = parseMapStyle(event.newValue);
+    if (event.key === MAP_FOLLOWS_EVENT_STORAGE) app.mapFollowsEvent = event.newValue !== 'false';
   });
   document.documentElement.dataset.theme = app.colorMode;
 
@@ -233,6 +236,12 @@ export function setColorMode(mode: 'dark' | 'light'): void {
 }
 
 const MAP_STYLE_STORAGE = 'mapStyle';
+const MAP_FOLLOWS_EVENT_STORAGE = 'mapFollowsEvent';
+
+export function setMapFollowsEvent(follows: boolean): void {
+  app.mapFollowsEvent = follows;
+  localStorage.setItem(MAP_FOLLOWS_EVENT_STORAGE, String(follows));
+}
 
 export function setMapStyle(style: MapStyle): void {
   app.mapStyle = style;
@@ -339,7 +348,7 @@ function setCurrentEvent(ev: EventItem, hostedRemotely: boolean): void {
   if (app.assignEvent?.id !== ev.id) app.dispatchVehicleIds = [];
   app.assignEvent = ev;
   app.currentEventHostedRemotely = hostedRemotely;
-  focusEventLocally(ev);
+  if (app.mapFollowsEvent) focusEventLocally(ev);
 }
 
 export function toggleDispatchVehicle(vehicleId: number): void {
