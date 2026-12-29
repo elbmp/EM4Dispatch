@@ -14,6 +14,11 @@ describe('matchesTerms', () => {
     expect(matchesTerms(dlk, ['hlf'])).toBe(false);
     expect(matchesTerms(vehicle(3, '1-DLK-1', '7'), ['drehleiter'])).toBe(false);
   });
+
+  it('findet die Kampfmittelbeseitigung über Namen und Kürzel', () => {
+    const kmb = { ...vehicle(1, 'KMB', ''), name: 'Kampfmittelbeseitigung' };
+    for (const query of ['kmb', 'KMB', 'Kampfmittelbeseitigung', 'kampfm']) expect(matchesTerms(kmb, searchTerms(query)), query).toBe(true);
+  });
 });
 
 describe('parseCountQuery', () => {

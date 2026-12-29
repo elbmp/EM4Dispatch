@@ -112,7 +112,7 @@ describe('Fahrzeuggruppierung', () => {
   });
 
   it('führt den KMB der Polizei nur im Alarm, den KMB der Feuerwehr weiter in der Übersicht', () => {
-    const police = { ...vehicle(1, 'KMB'), game_vehicle_id: 'KMB', name: 'Kampfmittelräumdienst' };
+    const police = { ...vehicle(1, 'KMB'), game_vehicle_id: 'KMB', name: 'Kampfmittelbeseitigung' };
     const fire = { ...vehicle(2, 'KMB'), game_vehicle_id: '4_KMB_1', name: '4-KMB-1' };
     expect(isHiddenUnit(police)).toBe(true);
     expect(isHiddenUnit(fire)).toBe(false);
@@ -424,8 +424,7 @@ describe('AUBMP-Einsatzkatalog', () => {
     ['Unklares Infektionsgeschehen', 'medical'],
     ['Baugeruest Eingestuerzt', 'thl'],
     ['Notfallverlegung', 'medical'],
-    ['Notfallverlegung ohne Notarzt', 'medical'],
-    ['Notfallverlegung mit Notarzt', 'medical'],
+    ['Intensivverlegung', 'medical'],
     ['Anforderung Drehleiter', 'thl'],
     ['Klimaanlage in Reisebus kaputt', 'medical'],
     ['Hoehenrettung', 'thl'],

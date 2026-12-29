@@ -1,8 +1,9 @@
 <?php
 declare(strict_types=1);
 
-// KRAN ist der Kran der Stadtwerke aus Elbstadt, gezielt alarmierbar neben TD
-const UNTRACKED_ALARM_UNITS = ['ASF', 'BSW', 'JA', 'FUSTW', 'TD', 'KRAN'];
+// KRAN ist der Kran der Stadtwerke aus Elbstadt, gezielt alarmierbar neben TD.
+// KMB ist die Kampfmittelbeseitigung der Polizei, der alte 4_KMB_1 der Feuerwehr meldet seinen Status.
+const UNTRACKED_ALARM_UNITS = ['ASF', 'BSW', 'JA', 'FUSTW', 'KMB', 'TD', 'KRAN'];
 
 function valid_vehicle_status($status): bool {
     return is_numeric($status) && (int)$status >= 0 && (int)$status <= 9;

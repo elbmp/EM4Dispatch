@@ -4,10 +4,11 @@ Der Hub und die Startseite von Elbstadt zeigen diese Abschnitte, ausgeliefert ü
 `adapter.php/v1/changelog`. Neue Einträge kommen nach oben, mit dem Tag, an dem sie live
 gehen, und einem kurzen Titel in der Überschrift.
 
-## 2026-12-30 Kampfmittelräumdienst und Stadtplan
+## 2026-12-30 Kampfmittelbeseitigung und Stadtplan
 
 ### Neu
-- Elbstadt: Der Kampfmittelräumdienst gehört ab der nächsten Version der Mod zur Polizei. Er lässt sich wie der Streifenwagen alarmieren, einen Status meldet er nicht.
+- Elbstadt: Die Kampfmittelbeseitigung gehört ab der nächsten Version der Mod zur Polizei. Du alarmierst sie wie die Stadtwerke über die Suche, mit dem ganzen Namen oder mit KMB. Einen Status meldet sie nicht.
+- Elbstadt: Verlegungen heißen ab der nächsten Version der Mod Notfallverlegung oder Intensivverlegung. Bei der Intensivverlegung muss ein Notarzt mit.
 - Elbstadt: VLF 01/49-01 und KdoW 99/01-01 haben ihr Bild. Die Stimme Thorsten sagt beide an.
 - Elbstadt: Busbahnhof, Tankstelle und die Betriebsfeuerwehr stehen auf dem Stadtplan.
 

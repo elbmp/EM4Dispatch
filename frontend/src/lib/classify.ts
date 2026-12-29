@@ -428,7 +428,7 @@ const THL_PHRASES = [
 ];
 const MED_WORDS = [
   'med', 'notfall', 'herz', 'kreislauf', 'sturz', 'gestürzt', 'gestuerzt', 'blutung', 'bewusstlos', 'atemnot', 'reanimation', 'verletzt',
-  'krank', 'vergiftung', 'psych', 'geburt', 'manv', 'infektion', 'sanitätsdienst', 'sanitaetsdienst', 'klimaanlage', 'reizgas', 'gw-san', 'person',
+  'krank', 'vergiftung', 'psych', 'geburt', 'manv', 'infektion', 'sanitätsdienst', 'sanitaetsdienst', 'klimaanlage', 'reizgas', 'gw-san', 'person', 'verlegung',
 ];
 
 export function eventCategory(name: string | null | undefined): EventCategory {

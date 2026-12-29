@@ -282,6 +282,8 @@ test_case('Nicht getrackte Einheiten bleiben alarmierbar', static function (): v
     expect_true(vehicle_available_for_alarm(['game_vehicle_id' => 'ASF', 'type' => 'ASF', 'status' => 6]));
     expect_true(vehicle_available_for_alarm(['game_vehicle_id' => 'extern', 'type' => 'FUSTW', 'status' => 0]));
     expect_true(vehicle_available_for_alarm(['game_vehicle_id' => 'Kran', 'type' => '', 'status' => 6]), 'Der Stadtwerke-Kran meldet keinen Status');
+    expect_true(vehicle_available_for_alarm(['game_vehicle_id' => 'KMB', 'type' => '', 'status' => 6]), 'Der KMB der Polizei meldet keinen Status');
+    expect_true(!vehicle_available_for_alarm(['game_vehicle_id' => '4_KMB_1', 'type' => '7', 'status' => 4]), 'Der KMB der Feuerwehr meldet seinen Status');
 });
 
 test_case('Nur nicht getrackte Einheiten dürfen mehreren Einsätzen zugeordnet bleiben', static function (): void {
