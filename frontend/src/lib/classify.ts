@@ -4,7 +4,7 @@ export type MainTab = 'fire' | 'rescue';
 
 // Fahrzeug-IDs folgen dem Schema <Wache>_<Typ>_<Kennung>, z. B. 1_HLF_1 oder 72_RTW_A
 const RESCUE_TYPES = new Set(['RTW', 'KTW', 'NKTW', 'GRTW', 'ITW', 'NEF', 'NAW', 'RTH', 'ITH', 'GWSAN', 'GWRH', 'ORGL']);
-const RESCUE_STATIONS = new Set(['72', '74', '6', '7', 'CHRISTOPH']);
+const RESCUE_STATIONS = new Set(['72', '74', '6', '7', '49', '64', 'CHRISTOPH']);
 
 // Die Hypax-Submod bis V0.1.5 nummerierte ihre NEF als 3 vor der Wache, ab V0.1.6 heißen sie wieder
 // 2_NEF_A bis 7_NEF_A. 5_NEF_A und 5_ITW_A stehen an der Klinik (Wache 5), die externen Rettungswachen
@@ -13,10 +13,20 @@ const RESCUE_STATIONS = new Set(['72', '74', '6', '7', 'CHRISTOPH']);
 const SUBMOD_NEF_STATIONS: Record<string, string> = { '32': '2', '34': '4', '35': '5', '36': '6', '37': '7' };
 // Nach V0.2.3.2 heißen 2_NEF_1, 4_NEF_1, 4_RTW_1/2/9, 5_NEF_1 und 5_ITW_1 21_..., 41_... und 42_...; sie bleiben bei ihren Wachen.
 const SUBMOD_RD_STATIONS: Record<string, string> = { '21': '2', '41': '4', '42': '5' };
-// Betriebsfeuerwehr VAW (Elbstadt): VA99_PKW_1 und VA99_KLF_1 sind Wache 99,
+// Betriebsfeuerwehr VAW (Elbstadt): VA99_PKW_1 und VA99_KLF_1 sind Wache 93,
 // gehören aber zum Spieler der Wache 3.
 const WORKS_FIRE_PREFIX = 'VA99';
-export const WORKS_FIRE_STATION = '99';
+export const WORKS_FIRE_STATION = '93';
+// Seit V0.5.9 nennt in Elbstadt der Rufname die Wache, nicht mehr die ID: 41_NEF_1 heißt 64/82-01.
+const OPTA_NAME = /^(\d\d)\/\d\d-\d\d$/;
+// KdoW (99) und OrgL (97) gehören zu keiner Wache.
+const DUTY_STATIONS = ['99', '97'];
+const ASB_STATION = '64';
+const JUH_STATION = '49';
+
+// Wachen, die in Elbstadt je Bereich in einer Gruppe stehen.
+const EXTERNAL_KEY = 'extern';
+const EXTERNAL_STATIONS: Record<MainTab, string[]> = { fire: ['11', '31'], rescue: ['72', '74', '6', '7', JUH_STATION] };
 
 // Einheiten ohne Kartenposition; alarmierbar, aber nicht in der Übersicht
 const HIDDEN_IDS = new Set(['ASF', 'BSW', 'JA', 'FUSTW', 'TD', 'KRAN']);
@@ -25,8 +35,8 @@ const HIDDEN_IDS = new Set(['ASF', 'BSW', 'JA', 'FUSTW', 'TD', 'KRAN']);
 const ACTION_PREFIX = 'FS_LST';
 
 // Die Feuerwehrboote (Wache 0) hängen unter Wache 4
-const FIRE_ORDER = ['1', '11', '2', '3', '31', WORKS_FIRE_STATION, '4', '0'];
-const RESCUE_ORDER = ['1', 'CHRISTOPH', '2', '72', '6', '3', '5', '4', '74', '7'];
+const FIRE_ORDER = ['99', '1', '11', '2', '3', '31', WORKS_FIRE_STATION, '4', '0', EXTERNAL_KEY];
+const RESCUE_ORDER = ['97', '1', 'CHRISTOPH', '2', '72', '6', '3', '5', JUH_STATION, '4', ASB_STATION, '74', '7', EXTERNAL_KEY];
 
 const OTHER_KEY = '_other';
 
@@ -39,6 +49,11 @@ function idParts(v: Vehicle): string[] {
 }
 
 export function station(v: Vehicle): string {
+  const opta = OPTA_NAME.exec(v.name?.trim() ?? '');
+  if (opta) {
+    const number = String(Number(opta[1]));
+    return SUBMOD_RD_STATIONS[number] ?? number;
+  }
   const [first = '', type] = idParts(v);
   if (first === WORKS_FIRE_PREFIX) return WORKS_FIRE_STATION;
   return (type === 'NEF' && SUBMOD_NEF_STATIONS[first]) || (['NEF', 'RTW', 'ITW'].includes(type) && SUBMOD_RD_STATIONS[first]) || first;
@@ -102,11 +117,16 @@ export function vehicleDisplayNameForIdentifier(
 
 // Schreibweise, wo die ID der Submod vom Kürzel des Fahrzeugs abweicht.
 const OPTA_TYPE_LABELS: Record<string, string> = {
-  '2_TLF_1': 'TLF4000', KDOW: 'KdoW', PKW: 'KdoW', TMF: 'TMB',
+  '2_TLF_1': 'TLF4000', '2_WLF_K_1': 'WLF-K', KDOW: 'KdoW', ORGL: 'OrgL', TMF: 'TMB', KLB: 'MZB',
   GWAS: 'GW-AS', GWSAN: 'GW-SAN', GWW: 'GW-W', GWRH: 'GW-RH', GWL: 'GW-L',
 };
 
-// OPTA-Rufnamen der Elbstadt-Submod ("41/82-01", "VAW 48") nennen den Fahrzeugtyp nicht mehr selbst.
+// Vormerken geht nur, was frei ist; versteckte Einheiten melden keinen Status.
+export function canStage(v: Vehicle): boolean {
+  return isHiddenUnit(v) || Number(v.status) === 1 || Number(v.status) === 2;
+}
+
+// OPTA-Rufnamen der Elbstadt-Submod ("64/82-01", in V0.5.8 auch "VAW 48") nennen den Fahrzeugtyp nicht mehr selbst.
 export function optaTypeLabel(v: Vehicle): string {
   if (!/^(\d+\/\d+-\d+|VAW \d+)$/.test(v.name?.trim() ?? '')) return '';
   return OPTA_TYPE_LABELS[idOf(v)] ?? OPTA_TYPE_LABELS[typeToken(v)] ?? typeToken(v);
@@ -121,6 +141,8 @@ export function vehicleTypeLabel(v: Vehicle): string {
 }
 
 export function mainTab(v: Vehicle): MainTab {
+  // In Elbstadt besetzen die Springer der Wache 4 den GW-RH, dort zählt er zur Feuerwehr.
+  if (typeToken(v) === 'GWRH' && OPTA_NAME.test(v.name?.trim() ?? '')) return 'fire';
   if (RESCUE_TYPES.has(typeToken(v)) || RESCUE_STATIONS.has(station(v))) {
     return 'rescue';
   }
@@ -169,18 +191,21 @@ export function sortVehiclesByAlarmPriority(list: Vehicle[]): Vehicle[] {
   });
 }
 
-function stationLabel(key: string): string {
+function stationLabel(key: string, tab: MainTab): string {
+  if (key === EXTERNAL_KEY) return `${tabLabel[tab]} extern`;
   if (key === OTHER_KEY) return 'Weitere';
   if (key === '0') return 'Feuerwehrboote';
   if (key === 'CHRISTOPH') return 'Hubschrauber';
   if (key === WORKS_FIRE_STATION) return 'Betriebsfeuerwehr VAW';
-  if (['72', '74', '6', '7'].includes(key)) return `Rettungswache ${key}`;
+  if (DUTY_STATIONS.includes(key)) return 'Führungsdienst';
+  if (key === JUH_STATION) return 'Johanniter 49';
+  if (['72', '74', '6', '7', ASB_STATION].includes(key)) return `Rettungswache ${key}`;
   // Nur die Hypax-Submod hat eine Wache 5: NEF und ITW an der Hanseklinik.
   if (key === '5') return 'Notarztwache 5';
   return `Wache ${key}`;
 }
 
-export function stationGroups(vehicles: Vehicle[], tab: MainTab): StationGroup[] {
+export function stationGroups(vehicles: Vehicle[], tab: MainTab, bundleExternal = false): StationGroup[] {
   const order = tab === 'fire' ? FIRE_ORDER : RESCUE_ORDER;
   const buckets = new Map<string, Vehicle[]>();
 
@@ -190,6 +215,7 @@ export function stationGroups(vehicles: Vehicle[], tab: MainTab): StationGroup[]
     if (!/^\d+$/.test(key) && key !== 'CHRISTOPH') {
       key = OTHER_KEY;
     }
+    if (bundleExternal && EXTERNAL_STATIONS[tab].includes(key)) key = EXTERNAL_KEY;
     if (!buckets.has(key)) buckets.set(key, []);
     buckets.get(key)!.push(v);
   }
@@ -204,7 +230,7 @@ export function stationGroups(vehicles: Vehicle[], tab: MainTab): StationGroup[]
     .sort((a, b) => rank(a) - rank(b))
     .map((key) => ({
       key,
-      label: stationLabel(key),
+      label: stationLabel(key, tab),
       vehicles: sortVehiclesByAlarmPriority(buckets.get(key)!),
       tab,
     }));
@@ -216,12 +242,12 @@ export function actionUnits(vehicles: Vehicle[]): Vehicle[] {
 
 // Die vier Hauptwachen stehen nebeneinander, Anbauwachen und Boote
 // darunter im selben Strang
-const FIRE_COLUMNS = [['1', '11'], ['2'], ['3', '31', WORKS_FIRE_STATION], ['4', '0']];
+const FIRE_COLUMNS = [['99', '1', '11'], ['2', EXTERNAL_KEY], ['3', '31', WORKS_FIRE_STATION], ['4', '0']];
 // Wache 5 (Klinik) steht unter Wache 3, die Spalte ist sonst die kürzeste
-const RESCUE_COLUMNS = [['1', 'CHRISTOPH'], ['2', '72', '6'], ['3', '5'], ['4', '74', '7']];
+const RESCUE_COLUMNS = [['97', '1', 'CHRISTOPH'], ['2', '72', '6', EXTERNAL_KEY], ['3', '5', JUH_STATION], ['4', ASB_STATION, '74', '7']];
 
-export function stationColumns(vehicles: Vehicle[], tab: MainTab): StationGroup[][] {
-  const groups = stationGroups(vehicles, tab);
+export function stationColumns(vehicles: Vehicle[], tab: MainTab, bundleExternal = false): StationGroup[][] {
+  const groups = stationGroups(vehicles, tab, bundleExternal);
   const layout = tab === 'fire' ? FIRE_COLUMNS : RESCUE_COLUMNS;
   const byKey = new Map(groups.map((g) => [g.key, g]));
   const used = new Set<string>();
@@ -248,14 +274,14 @@ export function stationColumns(vehicles: Vehicle[], tab: MainTab): StationGroup[
 // Fahrzeugliste ohne Tabtrennung: je Hauptwache erst Feuerwehr, dann
 // Rettungsdienst, darunter die Anbauten wie in den einzelnen Tabs.
 const MIXED_COLUMNS: [MainTab, string][][] = [
-  [['fire', '1'], ['rescue', '1'], ['fire', '11'], ['rescue', 'CHRISTOPH']],
-  [['fire', '2'], ['rescue', '2'], ['rescue', '72'], ['rescue', '6']],
-  [['fire', '3'], ['rescue', '3'], ['fire', '31'], ['fire', WORKS_FIRE_STATION], ['rescue', '5']],
-  [['fire', '4'], ['rescue', '4'], ['fire', '0'], ['rescue', '74'], ['rescue', '7']],
+  [['fire', '99'], ['rescue', '97'], ['fire', '1'], ['rescue', '1'], ['fire', '11'], ['rescue', 'CHRISTOPH']],
+  [['fire', '2'], ['rescue', '2'], ['rescue', '72'], ['rescue', '6'], ['fire', EXTERNAL_KEY], ['rescue', EXTERNAL_KEY]],
+  [['fire', '3'], ['rescue', '3'], ['fire', '31'], ['fire', WORKS_FIRE_STATION], ['rescue', '5'], ['rescue', JUH_STATION]],
+  [['fire', '4'], ['rescue', '4'], ['rescue', ASB_STATION], ['fire', '0'], ['rescue', '74'], ['rescue', '7']],
 ];
 
-export function stationColumnsMixed(vehicles: Vehicle[]): StationGroup[][] {
-  const groups = [...stationGroups(vehicles, 'fire'), ...stationGroups(vehicles, 'rescue')];
+export function stationColumnsMixed(vehicles: Vehicle[], bundleExternal = false): StationGroup[][] {
+  const groups = [...stationGroups(vehicles, 'fire', bundleExternal), ...stationGroups(vehicles, 'rescue', bundleExternal)];
   const byKey = new Map(groups.map((g) => [`${g.tab}:${g.key}`, g]));
   const used = new Set<string>();
 
@@ -283,15 +309,17 @@ export function stationColumnsMixed(vehicles: Vehicle[]): StationGroup[][] {
 // Hubschrauber separat, versteckte Einheiten (Stadtwerke, Polizei, …)
 // ganz am Ende. Aktions-Einheiten laufen über die Aktionen-Leiste.
 const ALARM_LAYOUT: { key: string; label: string; stations: string[] }[] = [
+  { key: 'fuehrung', label: 'Führungsdienst', stations: DUTY_STATIONS },
   { key: '1', label: 'Wache 1', stations: ['1'] },
   { key: '2', label: 'Wache 2', stations: ['2'] },
   { key: '3', label: 'Wache 3', stations: ['3'] },
   { key: 'wf-vaw', label: 'Betriebsfeuerwehr VAW', stations: [WORKS_FIRE_STATION] },
   { key: '4', label: 'Wache 4', stations: ['4'] },
   { key: '5', label: 'Notarztwache 5', stations: ['5'] },
+  { key: 'asb', label: 'Rettungswache 64', stations: [ASB_STATION] },
   { key: 'boote', label: 'Feuerwehrboote', stations: ['0'] },
-  { key: 'fw-extern', label: 'Feuerwehr extern', stations: ['11', '31'] },
-  { key: 'rd-extern', label: 'Rettungsdienst extern', stations: ['72', '74', '6', '7'] },
+  { key: 'fw-extern', label: 'Feuerwehr extern', stations: EXTERNAL_STATIONS.fire },
+  { key: 'rd-extern', label: 'Rettungsdienst extern', stations: EXTERNAL_STATIONS.rescue },
   { key: 'heli', label: 'Hubschrauber', stations: ['CHRISTOPH'] },
 ];
 

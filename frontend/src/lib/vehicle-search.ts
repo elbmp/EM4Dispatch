@@ -17,8 +17,26 @@ export function searchTerms(text: string): string[] {
   return text.trim().toLocaleLowerCase('de').split(/\s+/).filter(Boolean);
 }
 
+// Die Rufnamen von Elbstadt sind reine Zahlen, dort findet die Suche das Fahrzeug auch über seine Art.
+const KIND_WORDS: Record<string, string> = {
+  KdoW: 'Kommandowagen', ELW: 'Einsatzleitwagen', OrgL: 'Organisatorischer Leiter', HLF: 'Löschfahrzeug', KLF: 'Löschfahrzeug',
+  VLF: 'Löschfahrzeug', TLF: 'Tanklöschfahrzeug', TLF4000: 'Tanklöschfahrzeug', DLK: 'Drehleiter', TMB: 'Teleskopmast', RW: 'Rüstwagen',
+  WLF: 'Wechsellader', 'WLF-K': 'Wechsellader Kran', 'GW-AS': 'Atemschutz', 'GW-SAN': 'Sanität', 'GW-W': 'Wasserrettung Taucher',
+  'GW-RH': 'Rettungshunde', 'GW-L': 'Logistik', KMB: 'Kampfmittel', FLB: 'Löschboot', MZB: 'Mehrzweckboot',
+  RTW: 'Rettungswagen', NEF: 'Notarzt', ITW: 'Intensivtransport',
+};
+
+export function vehicleKindText(vehicle: Vehicle): string {
+  const kind = optaTypeLabel(vehicle);
+  return kind ? `${kind} ${KIND_WORDS[kind] ?? ''}` : '';
+}
+
+export function vehicleSearchText(vehicle: Vehicle): string {
+  return `${vehicle.name ?? ''} ${vehicle.type ?? ''} ${vehicle.game_vehicle_id} ${vehicleKindText(vehicle)}`;
+}
+
 export function matchesTerms(vehicle: Vehicle, terms: string[]): boolean {
-  const label = `${vehicle.name ?? ''} ${vehicle.type ?? ''} ${vehicle.game_vehicle_id} ${optaTypeLabel(vehicle)}`.toLocaleLowerCase('de');
+  const label = vehicleSearchText(vehicle).toLocaleLowerCase('de');
   return terms.every((term) => label.includes(term));
 }
 

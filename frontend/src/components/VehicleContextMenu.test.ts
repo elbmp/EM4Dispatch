@@ -206,3 +206,37 @@ describe('Fahrzeugmenü', () => {
     expect(screen.queryByRole('menuitem', { name: 'Klinikzuweisung ändern' })).toBeNull();
   });
 });
+
+describe('Fahrzeugmenü von Elbstadt', () => {
+  it('merkt über das Menü vor und nimmt es wieder zurück', async () => {
+    const user = userEvent.setup();
+    app.modId = 'ELBMP';
+    app.vehicles[0] = { ...app.vehicles[0], status: 2 };
+    app.assignEvent = { id: 1000, game_event_id: '10', name: 'Wohnungsbrand', x: 0, y: 0, status: 'active', created_by: 'game' };
+    const { unmount } = render(VehicleContextMenu);
+    await user.click(screen.getByRole('menuitem', { name: 'Für Einsatz 1000 vormerken' }));
+    expect(app.dispatchVehicleIds).toEqual([1]);
+    expect(app.contextMenu).toBeNull();
+    unmount();
+
+    app.contextMenu = { x: 20, y: 20, vehicleId: 1 };
+    render(VehicleContextMenu);
+    await user.click(screen.getByRole('menuitem', { name: 'Vormerkung entfernen' }));
+    expect(app.dispatchVehicleIds).toEqual([]);
+  });
+
+  it('öffnet zum Umbuchen das Fenster mit der Suche', async () => {
+    const user = userEvent.setup();
+    app.modId = 'ELBMP';
+    app.events = [
+      { id: 1000, game_event_id: '10', name: 'Wohnungsbrand', x: 0, y: 0, status: 'active', created_by: 'game' },
+      { id: 1001, game_event_id: '11', name: 'Verkehrsunfall', x: 0, y: 0, status: 'active', created_by: 'game' },
+    ];
+    app.assignments = [{ event_id: 1000, vehicle_id: 1 }];
+    render(VehicleContextMenu);
+    await user.click(screen.getByRole('menuitem', { name: 'Anderem Einsatz zuordnen' }));
+    expect(app.reassignVehicleId).toBe(1);
+    expect(app.contextMenu).toBeNull();
+    expect(mocks.api).not.toHaveBeenCalled();
+  });
+});

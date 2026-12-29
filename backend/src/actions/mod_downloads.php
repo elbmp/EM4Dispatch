@@ -443,6 +443,42 @@ function action_mod_catalog(PDO $pdo): void {
     respond_json(200, $answer);
 }
 
+// Abschnitte aus backend/changelog.md: "## 2026-12-28 Titel", darunter der Text.
+function dispatch_changelog(string $markdown): array {
+    $entries = [];
+    foreach (array_slice(preg_split('/^## /m', $markdown), 1) as $part) {
+        [$head, $notes] = explode("\n", $part, 2) + [1 => ''];
+        if (!preg_match('/^(\d{4}-\d{2}-\d{2}) (.+)$/', trim($head), $m)) continue;
+        $entries[] = ['title' => $m[2], 'notes' => trim($notes), 'published_at' => $m[1]];
+    }
+    return $entries;
+}
+
+// Was öffentliche Kanäle von Elbstadt gebracht haben, neueste zuerst. Nach dem Wechsel der
+// ID stehen die Versionen unter zwei Mod-IDs.
+function elbstadt_changelog(PDO $pdo): array {
+    $entries = [];
+    foreach (mod_catalog($pdo, [])['mods'] as $mod) {
+        if (!in_array($mod['mod_id'], ['ELBMP', 'AUBPlus'], true)) continue;
+        foreach ($mod['channels'] as $channel) {
+            foreach ($channel['history'] as $v) {
+                if (trim($v['notes']) !== '') $entries[$v['version']] ??= $v;
+            }
+        }
+    }
+    usort($entries, static fn(array $a, array $b): int => strcmp($b['published_at'], $a['published_at']));
+    return $entries;
+}
+
+function action_changelog(PDO $pdo): void {
+    // Die Startseite von Elbstadt liegt auf einer anderen Domain und liest das im Browser.
+    header('Access-Control-Allow-Origin: *');
+    respond_json(200, [
+        'dispatch' => dispatch_changelog((string)file_get_contents(__DIR__ . '/../../changelog.md')),
+        'mod' => elbstadt_changelog($pdo),
+    ]);
+}
+
 function action_mod_manifest(PDO $pdo): void {
     mod_respond(static function () use ($pdo): void {
         if (DL_SIGNING_KEY === '') throw new ModRequestError(503, 'Der Mod-Download ist auf diesem Server nicht eingerichtet (DL_SIGNING_KEY fehlt).');

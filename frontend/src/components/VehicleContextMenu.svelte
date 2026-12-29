@@ -1,13 +1,15 @@
 <script lang="ts">
   import FaIcon from './FaIcon.svelte';
-  import { CircleCheck, Construction, Crosshair, Hospital, Route, ShieldCheck, Undo2 } from '../lib/fontawesome-icons';
+  import { Check, CircleCheck, Construction, Crosshair, Hospital, Route, ShieldCheck, Undo2 } from '../lib/fontawesome-icons';
   import { api } from '../lib/api';
-  import { isHospitalTransportUnit, mainTab } from '../lib/classify';
+  import { canStage, isHospitalTransportUnit, mainTab } from '../lib/classify';
   import { focusTrap } from '../lib/focus';
+  import { isElbstadt } from '../lib/mod-brand';
   import { refreshState } from '../lib/polling';
+  import { canReassign, reassignVehicle } from '../lib/reassign';
   import { roadLocationLabel } from '../lib/routing';
   import { canSendHome, statusDisplay } from '../lib/status';
-  import { app, assignedEventForVehicle, canWrite, closeVehicleMenu, focusVehicle, showNotice } from '../lib/state.svelte';
+  import { app, assignedEventForVehicle, canWrite, closeVehicleMenu, focusVehicle, showNotice, toggleDispatchVehicle } from '../lib/state.svelte';
   import type { IncidentLeaderRole } from '../lib/types';
   import StatusBadge from './StatusBadge.svelte';
 
@@ -26,6 +28,8 @@
     return mainTab(vehicle) === 'rescue' ? 'medical' : 'fire';
   });
   const reassignableEvents = $derived(app.events.filter((event) => event.status === 'active' && event.id !== currentEvent?.id));
+  const staged = $derived(Boolean(vehicle && app.dispatchVehicleIds.includes(vehicle.id)));
+  const canToggleStage = $derived(Boolean(isElbstadt(app.modId) && app.assignEvent && vehicle && (staged || canStage(vehicle))));
   // Status 6 vom Disponenten lässt sich zurücknehmen; Status 6 aus dem Spiel bleibt unangetastet.
   const manualUnavailable = $derived(Boolean(vehicle && Number(vehicle.unavailable_override ?? 0)));
   const gameReportsUnavailable = $derived(Boolean(vehicle && Number(vehicle.status) === 6 && !manualUnavailable));
@@ -62,6 +66,20 @@
     closeVehicleMenu();
   }
 
+  function toggleStage(): void {
+    if (vehicle) toggleDispatchVehicle(vehicle.id);
+    closeVehicleMenu();
+  }
+
+  function chooseEvent(): void {
+    if (!isElbstadt(app.modId)) {
+      choosingEvent = !choosingEvent;
+      return;
+    }
+    if (vehicle) app.reassignVehicleId = vehicle.id;
+    closeVehicleMenu();
+  }
+
   async function sendHome(): Promise<void> {
     if (!vehicle) return;
     closeVehicleMenu();
@@ -80,9 +98,7 @@
     if (!vehicle || reassigning) return;
     reassigning = true;
     try {
-      await api('events_reassign', { vehicle_id: vehicle.id, event_id: eventId });
-      const target = app.events.find((event) => event.id === eventId);
-      showNotice(`${vehicle.name || vehicle.game_vehicle_id} ist jetzt ${target?.name || `Einsatz ${eventId}`} zugeordnet`);
+      await reassignVehicle(vehicle, eventId);
       closeVehicleMenu();
       await refreshState();
     } catch (err) {
@@ -167,6 +183,12 @@
         {#if vehicleLocation}<span class="assignment">{vehicleLocation}</span>{/if}
       </span>
     </div>
+    {#if canToggleStage}
+      <button class="item" role="menuitem" onclick={toggleStage}>
+        <FaIcon icon={Check} size={14} />
+        {staged ? 'Vormerkung entfernen' : `Für Einsatz ${app.assignEvent?.id} vormerken`}
+      </button>
+    {/if}
     <button class="item" role="menuitem" onclick={focus}>
       <FaIcon icon={Crosshair} size={14} />
       Auf Karte zentrieren
@@ -183,8 +205,8 @@
         {leaderActionLabel(eligibleLeaderRole)}
       </button>
     {/if}
-    {#if Number(vehicle.status) >= 3 && Number(vehicle.status) <= 4}
-      <button class="item" role="menuitem" aria-expanded={choosingEvent} disabled={!canWrite() || !reassignableEvents.length} onclick={() => (choosingEvent = !choosingEvent)}>
+    {#if canReassign(vehicle)}
+      <button class="item" role="menuitem" aria-expanded={isElbstadt(app.modId) ? undefined : choosingEvent} disabled={!canWrite() || !reassignableEvents.length} onclick={chooseEvent}>
         <FaIcon icon={Route} size={14} />
         {currentEvent ? 'Anderem Einsatz zuordnen' : 'Einsatz zuordnen'}
       </button>

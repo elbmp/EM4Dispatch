@@ -41,8 +41,10 @@
     MONITOR_GONGS,
     MONITOR_VOICES,
     loadMonitorSoundSettings,
+    monitorCallEnabled,
     monitorVoice,
     playMonitorAlarm,
+    playMonitorCall,
     saveMonitorSoundSettings,
     stopMonitorAlarm,
     testMonitorAlarm,
@@ -90,6 +92,9 @@
   let knownStationKey = '';
   let eventTrackingInitialized = false;
   let monitorSound = $state<MonitorSoundSettings>(loadMonitorSoundSettings());
+  const callSoundOn = $derived(monitorCallEnabled(monitorSound, app.modId));
+  const soundOn = $derived(monitorSound.volume > 0 && (monitorSound.gongEnabled || monitorSound.ttsEnabled || callSoundOn));
+  let knownCalls: { stationKey: string; ids: Set<number> } | null = null;
   // Eigener Schlüssel: Monitor und Leitstelle laufen oft im selben Browser.
   const MONITOR_MAP_STYLE_STORAGE = 'monitorMapStyle';
   let monitorMapStyle = $state<MapStyle>(loadMapStyle(MONITOR_MAP_STYLE_STORAGE));
@@ -211,6 +216,17 @@
     else if (focusEventId !== null && !knownEventIds.has(focusEventId)) endEventFocus();
   });
 
+  // Nur neue Aufrufe melden. Was beim Öffnen oder beim Wechsel der Wache schon steht, bleibt still.
+  $effect(() => {
+    if (!app.stateHealthy) return;
+    const stationKey = selectedStations.join(',');
+    const called = stationVehicles.filter(isCalled);
+    const known = knownCalls?.stationKey === stationKey ? knownCalls.ids : null;
+    knownCalls = { stationKey, ids: new Set(called.map((vehicle) => vehicle.id)) };
+    if (!known) return;
+    if (called.some((vehicle) => !known.has(vehicle.id))) playMonitorCall(monitorSound, app.modId);
+  });
+
   // Am Wandmonitor klickt niemand auf "Neu laden", deshalb von selbst, sobald kein Alarm steht.
   $effect(() => {
     if (newBuild && app.stateHealthy && !setupOpen && !stationEvents.length) reloadUnattended();
@@ -218,7 +234,6 @@
 
   onMount(() => {
     const previousTitle = document.title;
-    document.title = 'Alarmmonitor · AUBLst';
     const timer = window.setInterval(() => (now = new Date()), 1000);
     return () => {
       clearInterval(timer);
@@ -226,6 +241,11 @@
       stopMonitorAlarm();
       document.title = previousTitle;
     };
+  });
+
+  // Der Mod ist erst nach dem ersten Abruf bekannt. Nach onMount, das den alten Titel aufhebt.
+  $effect(() => {
+    document.title = `Alarmmonitor · ${modBrand(app.modId).name.join('')}`;
   });
 
   function beginEventFocus(eventId: number): void {
@@ -362,7 +382,7 @@
   <main class="monitor-entry">
     <section class="entry-dialog" aria-labelledby="monitor-entry-title">
       <div class="entry-heading">
-        <img class="entry-logo" src="./aublst.png" alt="AUBLST" />
+        <img class="entry-logo" src={modBrand(app.modId).logo} alt="" />
         <div>
           <h1 id="monitor-entry-title">Alarmmonitor öffnen</h1>
           <p>Raumcode eingeben und die eigenen Wachen auswählen.</p>
@@ -437,7 +457,7 @@
     <header class="monitor-header">
       <div class="monitor-brand">
         <img src={modBrand(app.modId).logo} alt="" />
-        <div><strong>Alarmmonitor</strong><span>AUBLst | {appCommit}</span></div>
+        <div><strong>Alarmmonitor</strong><span>{modBrand(app.modId).name.join('')} | {appCommit}</span></div>
       </div>
 
       <button class="station-switch" onclick={openSetup} aria-label="Raumcode oder Wachen ändern">
@@ -453,10 +473,10 @@
       <div class="header-actions">
         <details class="sound-settings">
           <summary
-            aria-label={`Alarmton einstellen, ${monitorSound.volume > 0 && (monitorSound.gongEnabled || monitorSound.ttsEnabled) ? `${Math.round(monitorSound.volume * 100)} Prozent` : 'aus'}`}
+            aria-label={`Alarmton einstellen, ${soundOn ? `${Math.round(monitorSound.volume * 100)} Prozent` : 'aus'}`}
           >
             <FaIcon
-              icon={monitorSound.volume > 0 && (monitorSound.gongEnabled || monitorSound.ttsEnabled) ? Volume2 : VolumeX}
+              icon={soundOn ? Volume2 : VolumeX}
               size={14}
             />
             Alarmton
@@ -464,7 +484,7 @@
           <div class="sound-settings-panel">
             <div class="sound-panel-heading">
               <span><strong>Tonausgabe</strong><span>Wiedergabe auf diesem Gerät</span></span>
-              <b>{monitorSound.volume > 0 && (monitorSound.gongEnabled || monitorSound.ttsEnabled) ? 'Aktiv' : 'Aus'}</b>
+              <b>{soundOn ? 'Aktiv' : 'Aus'}</b>
             </div>
             <label class="sound-option">
               <span class="sound-option-copy">
@@ -500,6 +520,18 @@
                 aria-label="Fahrzeugansage abspielen"
                 checked={monitorSound.ttsEnabled}
                 onchange={(event) => updateMonitorSound({ ttsEnabled: event.currentTarget.checked })}
+              />
+            </label>
+            <label class="sound-option">
+              <span class="sound-option-copy">
+                <strong>Sprechaufforderung</strong>
+                <span>Kurzer Ton, sobald die Leitstelle ein Fahrzeug dieser Wache aufruft</span>
+              </span>
+              <input
+                type="checkbox"
+                aria-label="Ton bei Sprechaufforderung"
+                checked={callSoundOn}
+                onchange={(event) => updateMonitorSound({ callEnabled: event.currentTarget.checked })}
               />
             </label>
             <label class="sound-select">

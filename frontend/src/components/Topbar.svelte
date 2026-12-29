@@ -9,7 +9,7 @@
   import { configureSounds, getDefaultSoundProfile, getSoundProfileOptions, loadSoundManifest, testSound } from '../lib/sounds';
   import { modBrand } from '../lib/mod-brand';
   import { MAP_STYLE_KINDS, type MapStyleKind } from '../lib/map-style';
-  import { app, focusVehicle, openAssign, persistSoundSettings, setColorMode, setMapStyle, showNotice } from '../lib/state.svelte';
+  import { app, focusVehicle, openAssign, persistSoundSettings, setColorMode, setMapFollowsEvent, setMapStyle, showNotice } from '../lib/state.svelte';
   import { decodeEntities } from '../lib/text';
   import { userFacingError } from '../lib/user-facing-error';
   import { adapterIndicator } from '../lib/adapter-status';
@@ -183,15 +183,16 @@
   const hubStatus = $derived(hubStatusMessage([game, connection]));
   $effect(() => tellHub(hubStatus));
   $effect(() => closeAnsweredSpeechRequests(app.logs));
+  const brand = $derived(modBrand(app.modId));
   // Mod-IDs schreiben Leerzeichen als Unterstrich, angezeigt wird der Ordnername.
   const modName = $derived(app.sessionToken && app.modId ? app.modId.replaceAll('_', ' ') : null);
 </script>
 
 <header class="topbar">
   <div class="brand">
-    <img class="brand-logo" src={modBrand(app.modId).logo} alt="" />
+    <img class="brand-logo" src={brand.logo} alt="" />
     <div class="brand-copy">
-      <span class="brand-name">AUB<span class="brand-lst">LST</span></span>
+      <span class="brand-name">{brand.name[0]}<span class="brand-second">{brand.name[1]}</span></span>
       <span class="build-version" data-tooltip={versionTooltip}>{appCommit}</span>
     </div>
   </div>
@@ -338,6 +339,18 @@
           </button>
         </div>
       {/if}
+      <label class="monitor-setting map-follow">
+        <span>
+          <strong>Karte springt zum angeklickten Einsatz</strong>
+          <small>Ausgeschaltet bleibt der Kartenausschnitt stehen</small>
+        </span>
+        <input
+          type="checkbox"
+          aria-label="Karte springt zum angeklickten Einsatz"
+          checked={app.mapFollowsEvent}
+          onchange={(event) => setMapFollowsEvent(event.currentTarget.checked)}
+        />
+      </label>
 
       <div class="settings-title sound-title">Ton</div>
       <label class="sound-profile">
@@ -399,7 +412,7 @@
   .brand-logo { width: 26px; height: 26px; border-radius: 4px; }
   .brand-copy { display: flex; flex-direction: column; align-items: flex-start; gap: 1px; }
   .brand-name { font-size: 17px; font-weight: 700; letter-spacing: 0.03em; line-height: 1; }
-  .brand-lst { font-weight: 300; color: var(--text-dim); }
+  .brand-second { font-weight: 300; color: var(--text-dim); }
   .build-version { color: var(--text-dim); font-size: 9px; line-height: 1; }
   .clock, .mod-chip { display: flex; align-items: center; gap: 6px; padding: 4px 9px; border: 1px solid var(--border); border-radius: var(--radius-sm); background: var(--panel); font-variant-numeric: tabular-nums; font-weight: 600; }
   .mod-chip { font-size: 12px; white-space: nowrap; }
@@ -433,6 +446,7 @@
   .monitor-setting strong { font-size: 12px; line-height: 1.35; }
   .monitor-setting small { color: var(--text-dim); font-size: 10px; }
   .monitor-setting input { flex: 0 0 auto; }
+  .map-follow { margin-top: 10px; }
   .sound-row { display: flex; align-items: center; gap: 8px; }
   .sound-profile select, .map-style select { width: 100%; }
   .sound-toggle { min-width: 74px; }

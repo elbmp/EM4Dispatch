@@ -16,6 +16,9 @@ von SoundXPro:
 Die Datei wird lokal ausgeliefert, damit jeder Alarmmonitor denselben Klang verwendet
 und die Wiedergabe nicht von der Erreichbarkeit der Quellseite abhängt.
 
+`sprechaufforderung.wav` ist der kurze Zweiklang bei einer Sprechaufforderung,
+selbst erzeugt (1060 und 1400 Hz).
+
 ## Sprachansage
 
 `tts-konrad/` enthält vorab erzeugte Bausteine der ElevenLabs-Stimme
@@ -43,8 +46,8 @@ Fehlt einer Stimme ein Rufname, bleibt nur das betroffene Fahrzeug stumm.
 `tts-thorsten/` spricht die freie Stimme Thorsten-Voice (CC0,
 https://github.com/thorstenMueller/Thorsten-Voice) über Piper, ohne Dienst und
 ohne Schlüssel. Sie nennt die Fahrzeuge von Elbstadt nach OPTA, also
-„einundvierzig, zweiundachtzig, eins“ für 41/82-01. Die Aufnahmen der Feuerwehr
-heißen nach dem Rufnamen (`01_46_01.mp3`), weil die AUBMP dieselben IDs hat.
+„vierundsechzig, zweiundachtzig, eins“ für 64/82-01. Deren Aufnahmen
+heißen nach dem Rufnamen (`01_48_01.mp3`), weil die AUBMP dieselben IDs hat.
 Das Modell `de_DE-thorsten-high` liegt unter
 https://huggingface.co/rhasspy/piper-voices.
 

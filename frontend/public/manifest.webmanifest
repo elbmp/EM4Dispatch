@@ -1,6 +1,6 @@
 {
-  "name": "AUBLst Leitstelle",
-  "short_name": "AUBLst",
+  "name": "EM4Dispatch",
+  "short_name": "EM4Dispatch",
   "description": "Leitstellen-Oberfläche für EM4-Sitzungen",
   "start_url": "./",
   "scope": "./",
@@ -8,6 +8,6 @@
   "background_color": "#0f1012",
   "theme_color": "#151619",
   "icons": [
-    { "src": "./aublst.png", "sizes": "512x512", "type": "image/png", "purpose": "any" }
+    { "src": "./em4dispatch.png", "sizes": "512x512", "type": "image/png", "purpose": "any" }
   ]
 }

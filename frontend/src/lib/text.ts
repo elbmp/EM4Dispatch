@@ -16,3 +16,11 @@ export function decodeEntities(text: string | null | undefined): string {
       }
     });
 }
+
+export function ageText(createdAt: string | null | undefined, now = Date.now()): string {
+  if (!createdAt) return '';
+  const minutes = Math.floor(Math.max(0, now - new Date(createdAt.replace(' ', 'T')).getTime()) / 60_000);
+  if (minutes < 1) return 'gerade angelegt';
+  if (minutes < 60) return `seit ${minutes} Min.`;
+  return `seit ${Math.floor(minutes / 60)} Std. ${minutes % 60} Min.`;
+}

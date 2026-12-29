@@ -62,6 +62,7 @@
   let HospitalAssignmentComponent = $state<
     null | (typeof import('./components/HospitalAssignmentModal.svelte'))['default']
   >(null);
+  let ReassignComponent = $state<null | (typeof import('./components/ReassignModal.svelte'))['default']>(null);
   let OverviewComponent = $state<null | (typeof import('./components/SessionOverviewModal.svelte'))['default']>(null);
   let WorkspaceEditorComponent = $state<null | (typeof import('./components/WorkspaceEditorModal.svelte'))['default']>(
     null,
@@ -106,6 +107,9 @@
       void import('./components/HospitalAssignmentModal.svelte').then(
         (module) => (HospitalAssignmentComponent = module.default),
       );
+    }
+    if (app.reassignVehicleId !== null && !ReassignComponent) {
+      void import('./components/ReassignModal.svelte').then((module) => (ReassignComponent = module.default));
     }
     if (app.sessionOverviewOpen && !OverviewComponent) {
       void import('./components/SessionOverviewModal.svelte').then((module) => (OverviewComponent = module.default));
@@ -293,6 +297,10 @@
 
   {#if app.hospitalAssignmentVehicleId !== null && HospitalAssignmentComponent}
     <HospitalAssignmentComponent />
+  {/if}
+
+  {#if app.reassignVehicleId !== null && ReassignComponent}
+    <ReassignComponent />
   {/if}
 
   {#if app.confirmDialog}

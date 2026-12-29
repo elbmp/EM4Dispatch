@@ -1,0 +1,85 @@
+# Änderungen an der Leitstelle
+
+Der Hub und die Startseite von Elbstadt zeigen diese Abschnitte, ausgeliefert über
+`adapter.php/v1/changelog`. Neue Einträge kommen nach oben, mit dem Tag, an dem sie live
+gehen, und einem kurzen Titel in der Überschrift.
+
+## 2026-12-29 Rufnamen und Fahrzeugsuche
+
+### Neu
+- Elbstadt: Die Fahrzeuge sind nach ihren neuen Rufnamen gruppiert. Die Notarztwachen, der KdoW und der OrgL stehen bei ihrer neuen Nummer.
+- Die Fahrzeugsuche kennt auch die Fahrzeugart. "HLF" oder "Drehleiter" findet alle passenden Fahrzeuge.
+- In den Anzeigeeinstellungen lässt sich abschalten, dass die Karte beim Öffnen eines Einsatzes dorthin springt.
+- Der Alarmmonitor meldet eine Sprechaufforderung mit einem kurzen Ton.
+- Elbstadt: Neues Fahrzeugmenü. Ist ein Einsatz offen, merkt ein Klick auf das Fahrzeug es vor, ein zweiter nimmt es zurück. Alles Weitere steht im Menü der rechten Maustaste.
+- Elbstadt: Fahrzeuge in Status 3 und 4 lassen sich auf einen anderen Einsatz ziehen. Über die rechte Maustaste öffnet sich dafür ein Fenster mit Suche, der nächste Einsatz steht oben.
+- Elbstadt: Externe Wachen stehen je Bereich in einer Gruppe. Der GW-RH steht bei der Feuerwehr.
+- Die Leitstelle ist auch über lst.elbmp.de erreichbar und zeigt dort gleich das Zeichen von Elbstadt.
+- Oben links steht in Elbstadt "Elbstadt112". Bei allen anderen Mods heißt die Leitstelle jetzt "EM4Dispatch", mit dem Zeichen des Hubs.
+
+### Handbuch
+- Das Handbuch steht jetzt auf elbmp.de/handbuch. Alte Links führen automatisch dorthin.
+- Neue Seite "Brandmeldeanlagen": Ablauf, alle 13 Anlagen auf dem Stadtplan und Lagekarten mit den Meldern.
+- Das Handbuch sieht jetzt aus wie die Startseite. Auf schmalen Bildschirmen liegen die Seiten in einem Menü.
+- Die Suche findet auch Neuigkeiten zu Elbstadt, Hub und Leitstelle. Sie öffnet sich mit Strg+K und schlägt schon vor dem Tippen etwas vor.
+- Neu beschrieben sind der Landeplatz für den Hubschrauber, der Schaumangriff und das Verladen von Kisten.
+
+## 2026-12-28 Rufnamen der Feuerwehr
+
+### Neu
+- Elbstadt: Die Feuerwehr hat Rufnamen nach OPTA. Weil die Nummer allein nichts über das Fahrzeug sagt, steht der Typ daneben, zum Beispiel "HLF".
+
+### Behoben
+- Eigene Layouts gehen nicht mehr verloren, wenn zwei Fenster der Leitstelle offen sind.
+
+## 2026-12-27 Elbstadt und neue Ansagen
+
+### Neu
+- Der Submod heißt jetzt Elbstadt. Name, Zeichen und Begrüßung der Leitstelle richten sich danach, AUBMP bleibt wie bisher.
+- Der Rettungsdienst von Elbstadt hat Rufnamen nach OPTA, mit dem Fahrzeugtyp dahinter.
+- Alarmmonitor: In Elbstadt sagt Thorsten die Fahrzeuge an.
+
+### Verbessert
+- Desktop-Meldungen kommen, sobald die Seite nicht im Vordergrund ist. Vorher musste sie ganz verdeckt sein.
+
+### Behoben
+- Die Ansagen mit der Stimme Konrad sind wieder zu hören.
+
+## 2026-12-22 ITW ohne Notarzt
+
+### Neu
+- Der ITW der Wache 42 lässt sich mit oder ohne Notarzt alarmieren.
+- Beim Alarmieren ist vorausgewählt, was das Spiel meldet: die Besatzung des ITW und der Behälter auf dem Wechsellader.
+- Das Handbuch zum Submod ist online.
+
+### Verbessert
+- Updates der Leitstelle unterbrechen laufende Sitzungen nicht mehr.
+
+## 2026-12-17 Anrufe von Streifenwagen
+
+### Neu
+- Ruft ein Streifenwagen an, blinkt der Eintrag blau und trägt den Hinweis "Anruf". Ein Sprechwunsch blinkt weiter rot.
+
+## 2026-12-13 Karte von AUBMP
+
+### Behoben
+- Sitzungen mit AUBMP zeigen wieder die Karte von AUBMP statt der des Submods.
+
+## 2026-12-11 Funkprotokoll
+
+### Neu
+- Meldungen ohne Status haben im FMS-Protokoll ein eigenes Zeichen, zum Beispiel für Bahn, Schiff oder eine Alarmstufe.
+
+### Behoben
+- Nach einem Update lädt sich eine offene Leitstelle einmal selbst neu, wenn ihr Dateien fehlen.
+
+## 2026-12-10 Schneller alarmieren
+
+### Neu
+- Suche mit Anzahl: "2 hlf 1 dlk" merkt die nächsten zwei HLF und eine DLK vor und sagt, was fehlt.
+- Freie Fahrzeuge lassen sich aus der Liste in den Einsatz ziehen.
+- Tasten: F2 springt in die Suche, F3 alarmiert, F4 springt ins Feld für die Rückmeldung.
+
+### Verbessert
+- Suchergebnisse sind nach Fahrstrecke zum Einsatz sortiert.
+- Die Fahrzeugliste zeigt, wie lange ein Status schon gilt. Die obere Leiste zeigt, wie viele Sprechwünsche warten.

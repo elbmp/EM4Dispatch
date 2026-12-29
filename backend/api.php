@@ -88,6 +88,7 @@ const ACTIONS = [
     'admin_session_delete'   => 'action_admin_session_delete',
     'mod_catalog'            => 'action_mod_catalog',
     'mod_manifest'           => 'action_mod_manifest',
+    'changelog'              => 'action_changelog',
     'mod_upload_start'       => 'action_mod_upload_start',
     'mod_upload_chunk'       => 'action_mod_upload_chunk',
     'mod_upload_complete'    => 'action_mod_upload_complete',

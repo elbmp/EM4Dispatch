@@ -412,10 +412,8 @@ und die verbleibenden Schritte stehen in
 
 ### Handbuch
 
-Das Handbuch zu Elbstadt liegt unter `frontend/public/handbuch/` und läuft
-unter `/handbuch/`. Texte stehen in `index.html`, Wachen, Fahrzeuge, Material
-und die Versionsnummer in `daten.js`. Inhaltsverzeichnis, Suche und Links an
-den Überschriften entstehen daraus von selbst.
+Das Handbuch zu Elbstadt steht auf <https://elbmp.de/handbuch/>. `/handbuch/`
+leitet dorthin weiter.
 
 ### Manuelles Plesk-Release
 

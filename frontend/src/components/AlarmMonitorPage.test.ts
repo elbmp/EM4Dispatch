@@ -6,6 +6,8 @@ import { app, resetSessionData } from '../lib/state.svelte';
 import AlarmMonitorPage from './AlarmMonitorPage.svelte';
 
 const mocks = vi.hoisted(() => ({ switchSession: vi.fn(), reloadUnattended: vi.fn() }));
+const playMonitorCall = vi.hoisted(() => vi.fn());
+vi.mock('../lib/alarm-monitor-sound', async (original) => ({ ...(await original<object>()), playMonitorCall }));
 vi.mock('../lib/polling', () => ({ switchSession: mocks.switchSession }));
 vi.mock('../lib/new-build', () => ({ reloadUnattended: mocks.reloadUnattended }));
 
@@ -123,6 +125,34 @@ describe('Spieler-Alarmmonitor', () => {
     expect(screen.getByText('1-ELW-1').closest('.vehicle-row')?.classList.contains('status-j-call')).toBe(false);
   });
 
+  it('meldet nur neue Sprechaufforderungen der gewählten Wache', async () => {
+    history.replaceState(null, '', '/?view=monitor&wache=1');
+    app.sessionToken = '758c';
+    app.stateHealthy = true;
+    app.lastSuccessfulSync = Date.now();
+    app.vehicles = ['1_HLF_1', '1_DLK_1', '2_DLK_1'].map((game_vehicle_id, index) => ({
+      id: index + 1, game_vehicle_id, name: game_vehicle_id.replaceAll('_', '-'), type: 'HLF', modes: null, x: 0, y: 0, status: 3, assigned_player_id: null,
+    }));
+    const called = (id: number, entity_id: string) => ({
+      id, type: 'vehicle' as const, entity_id, event_id: null, message: 'Sprechwunsch', long_message: 'Sprechwunsch', state: 'active' as const, acknowledged: 1, updated_at: '2026-09-06 10:00:00',
+    });
+    playMonitorCall.mockClear();
+    app.speechRequests = [called(7, '1_HLF_1')];
+    render(AlarmMonitorPage);
+    await tick();
+    expect(playMonitorCall).not.toHaveBeenCalled();
+
+    app.speechRequests = [called(7, '1_HLF_1'), called(8, '1_DLK_1'), called(9, '2_DLK_1')];
+    await tick();
+    expect(playMonitorCall).toHaveBeenCalledTimes(1);
+
+    app.speechRequests = [];
+    await tick();
+    app.speechRequests = [called(10, '1_DLK_1')];
+    await tick();
+    expect(playMonitorCall).toHaveBeenCalledTimes(2);
+  });
+
   it('zeigt nur Alarmierungen und Fahrzeuge der gewählten Wache', () => {
     history.replaceState(null, '', '/?view=monitor&wache=1');
     app.sessionToken = '758c';
@@ -168,7 +198,7 @@ describe('Spieler-Alarmmonitor', () => {
 
     render(AlarmMonitorPage);
 
-    expect(screen.getByText(/^AUBLst \| /)).toBeTruthy();
+    expect(screen.getByText(/^EM4Dispatch \| /)).toBeTruthy();
     expect(screen.getByRole('heading', { name: 'Wohnungsbrand' })).toBeTruthy();
     expect(screen.getByText('Einsatz 47')).toBeTruthy();
     expect(screen.getAllByText('1-HLF-1').length).toBeGreaterThan(0);
@@ -253,6 +283,7 @@ describe('Spieler-Alarmmonitor', () => {
     expect(screen.getByText('Tonausgabe')).toBeTruthy();
     expect(screen.getByLabelText('Gong abspielen')).toBeTruthy();
     expect(screen.getByLabelText('Fahrzeugansage abspielen')).toBeTruthy();
+    expect(screen.getByLabelText('Ton bei Sprechaufforderung')).toBeTruthy();
     expect(screen.getByLabelText('Stimme')).toBeTruthy();
     expect(screen.getByRole('option', { name: 'Stimme Marvin' })).toBeTruthy();
     expect(screen.getByLabelText('Lautstärke')).toBeTruthy();
