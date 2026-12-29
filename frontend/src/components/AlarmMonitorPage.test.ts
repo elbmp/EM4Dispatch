@@ -145,7 +145,6 @@ describe('Spieler-Alarmmonitor', () => {
     app.speechRequests = [called(7, '1_HLF_1'), called(8, '1_DLK_1'), called(9, '2_DLK_1')];
     await tick();
     expect(playMonitorCall).toHaveBeenCalledTimes(1);
-    expect(playMonitorCall.mock.calls[0][0]).toEqual({ gameVehicleId: '1_DLK_1', displayName: '1-DLK-1' });
 
     app.speechRequests = [];
     await tick();
@@ -284,7 +283,7 @@ describe('Spieler-Alarmmonitor', () => {
     expect(screen.getByText('Tonausgabe')).toBeTruthy();
     expect(screen.getByLabelText('Gong abspielen')).toBeTruthy();
     expect(screen.getByLabelText('Fahrzeugansage abspielen')).toBeTruthy();
-    expect(screen.getByLabelText('Sprechaufforderung ansagen')).toBeTruthy();
+    expect(screen.getByLabelText('Ton bei Sprechaufforderung')).toBeTruthy();
     expect(screen.getByLabelText('Stimme')).toBeTruthy();
     expect(screen.getByRole('option', { name: 'Stimme Marvin' })).toBeTruthy();
     expect(screen.getByLabelText('Lautstärke')).toBeTruthy();

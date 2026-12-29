@@ -16,7 +16,7 @@ von SoundXPro:
 Die Datei wird lokal ausgeliefert, damit jeder Alarmmonitor denselben Klang verwendet
 und die Wiedergabe nicht von der Erreichbarkeit der Quellseite abhängt.
 
-`sprechaufforderung.wav` ist der kurze Zweiklang vor einer Sprechaufforderung,
+`sprechaufforderung.wav` ist der kurze Zweiklang bei einer Sprechaufforderung,
 selbst erzeugt (1060 und 1400 Hz).
 
 ## Sprachansage
@@ -50,9 +50,6 @@ ohne Schlüssel. Sie nennt die Fahrzeuge von Elbstadt nach OPTA, also
 heißen nach dem Rufnamen (`01_48_01.mp3`), weil die AUBMP dieselben IDs hat.
 Das Modell `de_DE-thorsten-high` liegt unter
 https://huggingface.co/rhasspy/piper-voices.
-
-`tts-thorsten/call.mp3` sagt „Sprechaufforderung für“. Konrad und Marvin haben diese
-Aufnahme nicht, dort folgt der Rufname direkt auf den Ton.
 
 ## Frühere Vorschläge
 

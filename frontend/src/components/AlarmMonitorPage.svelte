@@ -224,14 +224,7 @@
     const known = knownCalls?.stationKey === stationKey ? knownCalls.ids : null;
     knownCalls = { stationKey, ids: new Set(called.map((vehicle) => vehicle.id)) };
     if (!known) return;
-    for (const vehicle of called) {
-      if (known.has(vehicle.id)) continue;
-      playMonitorCall(
-        { gameVehicleId: vehicle.game_vehicle_id, displayName: vehicleDisplayName(vehicle) },
-        monitorSound,
-        app.modId,
-      );
-    }
+    if (called.some((vehicle) => !known.has(vehicle.id))) playMonitorCall(monitorSound, app.modId);
   });
 
   // Am Wandmonitor klickt niemand auf "Neu laden", deshalb von selbst, sobald kein Alarm steht.
@@ -528,11 +521,11 @@
             <label class="sound-option">
               <span class="sound-option-copy">
                 <strong>Sprechaufforderung</strong>
-                <span>Ton und Rufname, sobald die Leitstelle ein Fahrzeug dieser Wache aufruft</span>
+                <span>Kurzer Ton, sobald die Leitstelle ein Fahrzeug dieser Wache aufruft</span>
               </span>
               <input
                 type="checkbox"
-                aria-label="Sprechaufforderung ansagen"
+                aria-label="Ton bei Sprechaufforderung"
                 checked={callSoundOn}
                 onchange={(event) => updateMonitorSound({ callEnabled: event.currentTarget.checked })}
               />
@@ -541,7 +534,7 @@
               <span>Stimme</span>
               <select
                 value={monitorVoice(monitorSound, app.modId)}
-                disabled={!monitorSound.ttsEnabled && !callSoundOn}
+                disabled={!monitorSound.ttsEnabled}
                 onchange={(event) => updateMonitorSound({ voice: event.currentTarget.value as MonitorSoundSettings['voice'] })}
               >
                 {#each MONITOR_VOICES as voice (voice.id)}

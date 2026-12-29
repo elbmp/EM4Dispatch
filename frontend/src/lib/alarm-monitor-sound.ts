@@ -84,8 +84,6 @@ export const MONITOR_VOICES: ReadonlyArray<{
   label: string;
   root: string;
   extension: string;
-  /** Ansage „Sprechaufforderung für“ vor dem Rufnamen, hat bisher nur Thorsten */
-  callIntro?: string;
   callsigns: ReadonlySet<string>;
 }> = [
   {
@@ -107,7 +105,6 @@ export const MONITOR_VOICES: ReadonlyArray<{
     label: 'Stimme Thorsten',
     root: './sounds/monitor/tts-thorsten',
     extension: 'mp3',
-    callIntro: './sounds/monitor/tts-thorsten/call.mp3',
     callsigns: new Set([...AUBMP_MONITOR_CALLSIGNS, ...SUBMOD_MONITOR_CALLSIGNS, ...THORSTEN_MONITOR_CALLSIGNS, ...THORSTEN_OPTA_CALLSIGNS]),
   },
 ];
@@ -276,18 +273,11 @@ export function playMonitorAlarm(
   return true;
 }
 
-/** Sprechaufforderung: Ton und Rufname. Läuft gerade ein Alarm, wartet sie auf dessen Ende. */
-export function playMonitorCall(
-  vehicle: MonitorAnnouncementVehicle,
-  settings: MonitorSoundSettings,
-  modId: string | null,
-): boolean {
+/** Kurzer Ton zur Sprechaufforderung, ohne Ansage. Läuft gerade ein Alarm, wartet er auf dessen Ende. */
+export function playMonitorCall(settings: MonitorSoundSettings, modId: string | null): boolean {
   if (settings.volume <= 0 || !monitorCallEnabled(settings, modId)) return false;
-  const voice = voiceById(monitorVoice(settings, modId));
-  const callsign = monitorVehicleSpeechSources(vehicle.gameVehicleId, voice.id, vehicle.displayName);
-  const sources = [CALL_TONE, ...(callsign.length && voice.callIntro ? [voice.callIntro] : []), ...callsign];
   const token = playbackToken;
-  playing = playing.then(() => playSources(sources, settings.volume, token));
+  playing = playing.then(() => playSources([CALL_TONE], settings.volume, token));
   return true;
 }
 

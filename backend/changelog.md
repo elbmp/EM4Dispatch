@@ -10,7 +10,7 @@ gehen, und einem kurzen Titel in der Überschrift.
 - Elbstadt: Die Fahrzeuge sind nach ihren neuen Rufnamen gruppiert. Die Notarztwachen, der KdoW und der OrgL stehen bei ihrer neuen Nummer.
 - Die Fahrzeugsuche kennt auch die Fahrzeugart. "HLF" oder "Drehleiter" findet alle passenden Fahrzeuge.
 - In den Anzeigeeinstellungen lässt sich abschalten, dass die Karte beim Öffnen eines Einsatzes dorthin springt.
-- Der Alarmmonitor meldet eine Sprechaufforderung mit einem kurzen Ton und nennt das Fahrzeug.
+- Der Alarmmonitor meldet eine Sprechaufforderung mit einem kurzen Ton.
 
 ### Handbuch
 - Das Handbuch steht jetzt auf elbmp.de/handbuch. Alte Links führen automatisch dorthin.
