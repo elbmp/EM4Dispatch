@@ -70,8 +70,8 @@ const THORSTEN_OPTA_CALLSIGNS = [
 ];
 
 // Vorab aufgenommene Fahrzeugansagen. Konrad ist die ElevenLabs-Stimme Konrad Fichte
-// aus scripts/generate-monitor-tts.py (mp3), Marvin eine eigene Aufnahme (m4a).
-// Thorsten kommt aus demselben Skript und spricht die Rufnamen von Elbstadt nach OPTA.
+// (mp3), Marvin eine eigene Aufnahme (m4a). Thorsten kommt aus Piper und
+// spricht die Rufnamen von Elbstadt nach OPTA.
 export const MONITOR_VOICES: ReadonlyArray<{
   id: MonitorVoiceId;
   label: string;
