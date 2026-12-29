@@ -44,6 +44,8 @@
     toggleDispatchVehicle,
   } from '../lib/state.svelte';
   import { decodeEntities } from '../lib/text';
+  import { acceptsReassign, canReassign, dropReassign, startReassignDrag } from '../lib/reassign';
+  import { isElbstadt } from '../lib/mod-brand';
   import { VEHICLE_DRAG_TYPE, matchesTerms, parseCountQuery, pickByCount, searchTerms } from '../lib/vehicle-search';
   import { canSendHome, cancelPending } from '../lib/status';
   import type { EventFeedback, HospitalReservation, StateResponse, Vehicle } from '../lib/types';
@@ -372,6 +374,10 @@
   }
 
   function onDragOver(event: DragEvent): void {
+    if (currentEvent && acceptsReassign(event)) {
+      dropActive = true;
+      return;
+    }
     if (!currentEvent || !event.dataTransfer?.types.includes(VEHICLE_DRAG_TYPE)) return;
     event.preventDefault();
     event.dataTransfer.dropEffect = 'copy';
@@ -385,6 +391,10 @@
 
   function onDrop(event: DragEvent): void {
     dropActive = false;
+    if (currentEvent && acceptsReassign(event)) {
+      void dropReassign(event, currentEvent.id);
+      return;
+    }
     const id = Number(event.dataTransfer?.getData(VEHICLE_DRAG_TYPE));
     const vehicle = availableVehicles.find((item) => item.id === id);
     if (!vehicle) return;
@@ -698,6 +708,8 @@
               class="vehicle-row assigned"
               class:previous={previouslyAssigned}
               role="group"
+              draggable={isElbstadt(app.modId) && !previouslyAssigned && canReassign(vehicle) ? 'true' : undefined}
+              ondragstart={(event) => startReassignDrag(event, vehicle)}
               aria-label={`${displayName(vehicle)}${destination ? `, Ziel ${destination}` : ''}`}
               oncontextmenu={(event) => {
                 if (previouslyAssigned) return;

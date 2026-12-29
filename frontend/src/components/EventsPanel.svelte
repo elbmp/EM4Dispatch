@@ -6,6 +6,8 @@
   import { eventCategory, type EventCategory } from '../lib/classify';
   import { refreshState } from '../lib/polling';
   import { app, askConfirm, canWrite, openAssign, setHighlightedEvent, showNotice } from '../lib/state.svelte';
+  import { acceptsReassign, dropReassign } from '../lib/reassign';
+  import { ageText } from '../lib/text';
   import type { EventItem } from '../lib/types';
   import { EVENTS_FILTERS, type EventsFilter } from '../lib/workspaces';
   import EmptyState from './EmptyState.svelte';
@@ -33,6 +35,7 @@
   let tableView = $state(localStorage.getItem('eventsView') === 'table');
   let now = $state(Date.now());
   let finishing = $state<Set<number>>(new Set());
+  let dropEventId = $state<number | null>(null);
 
   $effect(() => {
     const timer = setInterval(() => (now = Date.now()), 30_000);
@@ -79,15 +82,6 @@
       next.delete(ev.id);
       finishing = next;
     }
-  }
-
-  function ageText(ev: EventItem): string {
-    if (!ev.created_at) return '';
-    const elapsed = Math.max(0, now - new Date(ev.created_at.replace(' ', 'T')).getTime());
-    const minutes = Math.floor(elapsed / 60_000);
-    if (minutes < 1) return 'gerade angelegt';
-    if (minutes < 60) return `seit ${minutes} Min.`;
-    return `seit ${Math.floor(minutes / 60)} Std. ${minutes % 60} Min.`;
   }
 
   function assignedCount(id: number): number {
@@ -141,8 +135,8 @@
       {@const Icon = isControlRoomEvent ? RadioTower : categoryIcon[cat]}
       {@const iconTitle = isControlRoomEvent ? 'Leitstellen-Einsatz' : categoryTitle[cat]}
       {@const isAvailableInGame = !isControlRoomEvent || (ev.game_event_id !== null && String(ev.game_event_id).trim() !== '')}
-      {@const age = ageText(ev)}
-      <div class="row {cat}" role="group" class:control-room={isControlRoomEvent} class:highlighted={app.highlightedEventId === ev.id} class:open={app.assignEvent?.id === ev.id} onmouseenter={() => setHighlightedEvent(ev.id)} onmouseleave={() => setHighlightedEvent(null)}>
+      {@const age = ageText(ev.created_at, now)}
+      <div class="row {cat}" role="group" class:control-room={isControlRoomEvent} class:highlighted={app.highlightedEventId === ev.id} class:open={app.assignEvent?.id === ev.id} class:drop={dropEventId === ev.id} onmouseenter={() => setHighlightedEvent(ev.id)} onmouseleave={() => setHighlightedEvent(null)} ondragover={(e) => { if (acceptsReassign(e)) dropEventId = ev.id; }} ondragleave={(e) => { if (!(e.relatedTarget instanceof Node && e.currentTarget.contains(e.relatedTarget))) dropEventId = null; }} ondrop={(e) => { dropEventId = null; void dropReassign(e, ev.id); }}>
         <button class="event-open" onclick={() => openAssign(ev)}>
           {#if tableView}<span class="cell-id">{ev.id}</span>{/if}
           <span class="cat {cat}" class:control-room={isControlRoomEvent} data-tooltip={iconTitle} aria-label={iconTitle}><FaIcon icon={Icon} size={tableView ? 14 : 16} /></span>
@@ -221,6 +215,7 @@
   .row.water { border-left-color: var(--water); }
   .row.medical { border-left-color: var(--good); }
   .row.control-room { border-left-color: var(--accent); }
+  .row.drop { outline: 2px dashed var(--accent); outline-offset: -2px; }
   .row.open { border-color: var(--accent); background: var(--row-selected); box-shadow: inset 3px 0 0 var(--accent); }
 
   .table { padding: 0; }

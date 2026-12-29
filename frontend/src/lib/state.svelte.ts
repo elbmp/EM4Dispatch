@@ -83,6 +83,7 @@ export const app = $state({
   actionsOpen: false,
   sessionOverviewOpen: false,
   hospitalAssignmentVehicleId: null as number | null,
+  reassignVehicleId: null as number | null,
   soundEnabled: true,
   soundVolume: 0.7,
   soundProfile: 'standard',
@@ -311,6 +312,7 @@ export function resetSessionData(): void {
   app.actionsOpen = false;
   app.sessionOverviewOpen = false;
   app.hospitalAssignmentVehicleId = null;
+  app.reassignVehicleId = null;
   app.mapContentRect = null;
   pendingSyncedEvent = null;
 }

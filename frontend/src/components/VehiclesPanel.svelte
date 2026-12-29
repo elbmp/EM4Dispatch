@@ -4,8 +4,9 @@
   import { Check, Hospital, Play, Plus, Search, TrafficCone, TriangleAlert, Undo2 } from '../lib/fontawesome-icons';
   import { api } from '../lib/api';
   import { isElbstadt } from '../lib/mod-brand';
-  import { actionUnits, hasLoeschzug, isHiddenUnit, isHospitalTransportUnit, loeschzugFor, stationColumns, stationColumnsMixed, stationGroups, tabLabel, vehicleDisplayName, vehicleTypeLabel, type MainTab, type StationGroup } from '../lib/classify';
+  import { actionUnits, canStage, hasLoeschzug, isHospitalTransportUnit, loeschzugFor, stationColumns, stationColumnsMixed, stationGroups, tabLabel, vehicleDisplayName, vehicleTypeLabel, type MainTab, type StationGroup } from '../lib/classify';
   import { refreshState } from '../lib/polling';
+  import { canReassign, startReassignDrag } from '../lib/reassign';
   import { roadLocationLabel } from '../lib/routing';
   import { getSoundAlertConfig } from '../lib/sounds';
   import { app, canWrite, focusVehicle, openVehicleMenu, setDispatchVehicleIds, setHighlightedVehicle, toggleDispatchVehicle } from '../lib/state.svelte';
@@ -32,7 +33,8 @@
     const terms = searchTerms(query);
     return terms.length ? app.vehicles.filter((v) => matchesTerms(v, terms)) : app.vehicles;
   });
-  const columns = $derived(mixed ? stationColumnsMixed(filteredVehicles) : stationColumns(filteredVehicles, effectiveTab));
+  const elbstadt = $derived(isElbstadt(app.modId));
+  const columns = $derived(mixed ? stationColumnsMixed(filteredVehicles, elbstadt) : stationColumns(filteredVehicles, effectiveTab, elbstadt));
   const actions = $derived(actionUnits(app.vehicles));
   const hasVehicles = $derived(columns.some((col) => col.length));
   const fireStations = $derived(new Map(stationGroups(app.vehicles, 'fire').map((group) => [group.key, group])));
@@ -64,10 +66,6 @@
 
   function displayName(v: Vehicle): string {
     return vehicleDisplayName(v);
-  }
-
-  function canStage(v: Vehicle): boolean {
-    return isHiddenUnit(v) || Number(v.status) === 1 || Number(v.status) === 2;
   }
 
   function zugFor(group: StationGroup): Vehicle[] {
@@ -109,7 +107,21 @@
     return `${label} seit ${minutes < 60 ? `${minutes} Min.` : `${Math.floor(minutes / 60)} Std. ${minutes % 60} Min.`}`;
   }
 
+  // In Elbstadt merkt ein Klick auf die Zeile vor, solange ein Einsatz offen ist.
+  function clickStages(v: Vehicle): boolean {
+    return elbstadt && Boolean(app.assignEvent) && (canStage(v) || app.dispatchVehicleIds.includes(v.id));
+  }
+
+  function activate(v: Vehicle): void {
+    if (clickStages(v)) toggleDispatchVehicle(v.id);
+    else focusVehicle(v);
+  }
+
   function onDragStart(e: DragEvent, v: Vehicle): void {
+    if (elbstadt && canReassign(v)) {
+      startReassignDrag(e, v);
+      return;
+    }
     e.dataTransfer?.setData(VEHICLE_DRAG_TYPE, String(v.id));
     if (e.dataTransfer) e.dataTransfer.effectAllowed = 'copy';
   }
@@ -137,7 +149,7 @@
   function onRowKey(e: KeyboardEvent, v: Vehicle): void {
     if (e.key === 'Enter') {
       e.preventDefault();
-      focusVehicle(v);
+      activate(v);
     } else if (e.key === 'ContextMenu' || (e.shiftKey && e.key === 'F10')) {
       e.preventDefault();
       openMenuForElement(v, e.currentTarget as HTMLElement);
@@ -153,7 +165,7 @@
   const calledIds = $derived(calledVehicleIds(app.logs, app.vehicles));
 </script>
 
-<section class="panel">
+<section class="panel" class:elbstadt>
   <div class="panel-header">
     <h2>Fahrzeuge</h2>
     <span class="spacer"></span>
@@ -229,16 +241,18 @@
                     Zugalarm
                   </button>
                 {/if}
-                <span class="count">{g.vehicles.length}</span>
+                <span class="count">{elbstadt ? `${g.vehicles.filter(canStage).length} frei` : g.vehicles.length}</span>
               </div>
               <div class="vehicle-list" role="list">
                 {#each g.vehicles as v (v.id)}
                   {@const reservation = reservationFor(v)}
-                  {@const draggable = Boolean(app.assignEvent) && canStage(v) && !app.dispatchVehicleIds.includes(v.id)}
+                  {@const staged = app.dispatchVehicleIds.includes(v.id)}
+                  {@const draggable = (Boolean(app.assignEvent) && canStage(v) && !staged) || (elbstadt && canWrite() && canReassign(v))}
                   <div
                     class="row"
                     class:highlighted={app.highlightedVehicleId === v.id}
-                    class:staged={app.dispatchVehicleIds.includes(v.id)}
+                    class:staged
+                    class:away={!canStage(v)}
                     role="listitem"
                     draggable={draggable ? 'true' : undefined}
                     ondragstart={(e) => onDragStart(e, v)}
@@ -253,12 +267,13 @@
                         openVehicleMenu(v.id, e.clientX, e.clientY);
                       }}
                       onkeydown={(e) => onRowKey(e, v)}
-                      onclick={() => focusVehicle(v)}
-                      aria-label={`${displayName(v)}, Status ${v.status}, auf Karte zeigen`}
+                      onclick={() => activate(v)}
+                      aria-pressed={clickStages(v) ? staged : undefined}
+                      aria-label={`${displayName(v)}${elbstadt ? ` ${vehicleTypeLabel(v)}` : ''}, Status ${v.status}, ${clickStages(v) ? `für Einsatz ${app.assignEvent?.id} vormerken` : 'auf Karte zeigen'}`}
                     >
                       <StatusBadge value={v.status} alarmFrom={v.alarm_from_status} called={calledIds.has(v.id)} title={statusTitle(v)} />
                       <span class="vehicle-label" data-tooltip={rowTitle(v, reservation)}>
-                        <span class="name">{displayName(v)}{#if isElbstadt(app.modId) && vehicleTypeLabel(v)}<small>{vehicleTypeLabel(v)}</small>{/if}</span>
+                        <span class="name">{displayName(v)}{#if elbstadt && vehicleTypeLabel(v)}<small>{vehicleTypeLabel(v)}</small>{/if}</span>
                         {#if reservation}
                           <span class="destination" class:intensive={reservation.bed_type === 'icu'}>→ {reservation.hospital_name || 'Klinik'}{reservation.bed_type === 'icu' ? ' · Intensiv' : ''}</span>
                         {/if}
@@ -280,7 +295,7 @@
                         <FaIcon icon={Undo2} size={14} />
                       </button>
                     {/if}
-                    {#if app.assignEvent && (canStage(v) || app.dispatchVehicleIds.includes(v.id))}
+                    {#if !elbstadt && app.assignEvent && (canStage(v) || staged)}
                       <button
                         class="ghost row-action dispatch-action"
                         class:selected={app.dispatchVehicleIds.includes(v.id)}
@@ -497,6 +512,15 @@
     border-color: var(--attention-border);
     color: var(--attention-text);
   }
+
+  .elbstadt .group { border: 1px solid var(--border); border-radius: var(--radius); }
+  .elbstadt .group-header { margin: 0; border-width: 0 0 1px; border-radius: var(--radius) var(--radius) 0 0; font-size: 12px; letter-spacing: 0; text-transform: none; }
+  .elbstadt .group-header .count { padding: 0; border: 0; background: none; font-weight: 400; }
+  .elbstadt .columns { grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); }
+  .elbstadt .vehicle-main .name { font-variant-numeric: tabular-nums; }
+  .elbstadt .vehicle-main .name small { font-size: 12px; }
+  .elbstadt .away .name { color: var(--text-dim); }
+  .elbstadt .row.staged { border-color: transparent; background: color-mix(in srgb, var(--accent) 9%, transparent); box-shadow: inset 2px 0 0 var(--accent); }
 
   @media (max-width: 700px) {
     .vehicle-search { order: 4; width: 100%; }

@@ -11,6 +11,10 @@ gehen, und einem kurzen Titel in der Überschrift.
 - Die Fahrzeugsuche kennt auch die Fahrzeugart. "HLF" oder "Drehleiter" findet alle passenden Fahrzeuge.
 - In den Anzeigeeinstellungen lässt sich abschalten, dass die Karte beim Öffnen eines Einsatzes dorthin springt.
 - Der Alarmmonitor meldet eine Sprechaufforderung mit einem kurzen Ton.
+- Elbstadt: Neues Fahrzeugmenü. Ist ein Einsatz offen, merkt ein Klick auf das Fahrzeug es vor, ein zweiter nimmt es zurück. Alles Weitere steht im Menü der rechten Maustaste.
+- Elbstadt: Fahrzeuge in Status 3 und 4 lassen sich auf einen anderen Einsatz ziehen. Über die rechte Maustaste öffnet sich dafür ein Fenster mit Suche, der nächste Einsatz steht oben.
+- Elbstadt: Externe Wachen stehen je Bereich in einer Gruppe.
+- Die Leitstelle ist auch über lst.elbmp.de erreichbar und zeigt dort gleich das Zeichen von Elbstadt.
 
 ### Handbuch
 - Das Handbuch steht jetzt auf elbmp.de/handbuch. Alte Links führen automatisch dorthin.

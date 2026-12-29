@@ -664,6 +664,16 @@ describe('Aktueller Einsatz', () => {
       app.vehicles = [free(1, '1-HLF-1', 'HLF', 4000), free(2, '2-HLF-1', 'HLF', 150), free(3, '1-DLK-1', 'DLK', 900), free(4, '4-RTW-B', 'RTW', 600)];
     });
 
+    it('bucht ein gezogenes Fahrzeug von einem anderen Einsatz hierher um', async () => {
+      app.vehicles[0] = { ...app.vehicles[0], status: 4 };
+      app.assignments = [{ event_id: 77, vehicle_id: 1 }];
+      const { container } = render(CurrentEventPanel);
+      const dataTransfer = { types: ['application/x-aublst-reassign'], getData: () => '1', dropEffect: '' };
+      await fireEvent.drop(container.querySelector('section')!, { dataTransfer });
+      await waitFor(() => expect(mocks.api).toHaveBeenCalledWith('events_reassign', { vehicle_id: 1, event_id: app.assignEvent!.id }));
+      expect(app.dispatchVehicleIds).toEqual([]);
+    });
+
     it('sortiert Treffer nach Entfernung und merkt mit Enter das nächste vor', async () => {
       render(CurrentEventPanel);
       const search = screen.getByLabelText('Fahrzeug suchen und vormerken');

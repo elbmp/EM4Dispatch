@@ -176,3 +176,80 @@ describe('Statusbadge mit Spielstatus und Sprechaufforderung', () => {
     expect(free?.querySelector('.status-badge')?.getAttribute('aria-label')).toBe('Einsatzbereit Wache seit 25 Min.');
   });
 });
+
+describe('Fahrzeugmenü von Elbstadt', () => {
+  const event = { id: 9, game_event_id: '9', name: 'Brand', x: 0, y: 0, status: 'active' as const, created_by: 'game' as const };
+  const fleet = () => [
+    { ...fireVehicle(1, 1, 'HLF', 2), name: '01/48-01' },
+    { ...fireVehicle(2, 1, 'DLK', 4), name: '01/30-01' },
+    { ...fireVehicle(3, 11, 'HLF', 2), name: '11/48-01' },
+    { ...fireVehicle(4, 31, 'HLF', 2), name: '31/48-01' },
+  ];
+
+  it('merkt mit einem Klick auf die Zeile vor und nimmt es mit dem nächsten zurück', async () => {
+    const user = userEvent.setup();
+    app.modId = 'ELBMP';
+    app.vehicles = fleet();
+    app.assignEvent = event;
+    const { container } = render(VehiclesPanel);
+    const row = screen.getByRole('button', { name: '01/48-01 HLF, Status 2, für Einsatz 9 vormerken' });
+
+    await user.click(row);
+    expect(app.dispatchVehicleIds).toEqual([1]);
+    await waitFor(() => expect(row.getAttribute('aria-pressed')).toBe('true'));
+    expect(row.closest('.row')?.textContent).not.toMatch(/vorgemerkt/i);
+    await user.click(row);
+    expect(app.dispatchVehicleIds).toEqual([]);
+    expect(container.querySelector('.dispatch-action')).toBeNull();
+  });
+
+  it('zeigt gebundene Fahrzeuge und ohne offenen Einsatz jedes auf der Karte', async () => {
+    const user = userEvent.setup();
+    app.modId = 'ELBMP';
+    app.vehicles = fleet();
+    app.assignEvent = event;
+    render(VehiclesPanel);
+    await user.click(screen.getByRole('button', { name: '01/30-01 DLK, Status 4, auf Karte zeigen' }));
+    expect(app.dispatchVehicleIds).toEqual([]);
+    expect(app.highlightedVehicleId).toBe(2);
+
+    app.assignEvent = null;
+    await user.click(await screen.findByRole('button', { name: '01/48-01 HLF, Status 2, auf Karte zeigen' }));
+    expect(app.dispatchVehicleIds).toEqual([]);
+  });
+
+  it('behält die Tabs, fasst externe Wachen zusammen und zählt freie Fahrzeuge', () => {
+    app.modId = 'ELBMP';
+    app.vehicles = fleet();
+    render(VehiclesPanel);
+    expect(screen.getAllByRole('tab')).toHaveLength(2);
+    const headers = [...document.querySelectorAll('.group-header')].map((header) => header.textContent?.replace(/\s+/g, ' ').trim());
+    expect(headers).toEqual(['Wache 1 1 frei', 'Feuerwehr extern 2 frei']);
+  });
+
+  it('lässt Fahrzeuge in Status 3 und 4 auch ohne offenen Einsatz ziehen', () => {
+    app.modId = 'ELBMP';
+    app.sessionToken = 'demo';
+    app.stateHealthy = true;
+    app.connected = true;
+    app.lastSuccessfulSync = Date.now();
+    app.vehicles = fleet();
+    render(VehiclesPanel);
+    expect(screen.getByText('01/30-01').closest('.row')?.getAttribute('draggable')).toBe('true');
+    expect(screen.getByText('01/48-01').closest('.row')?.getAttribute('draggable')).toBeNull();
+  });
+
+  it('lässt die AUBMP, wie sie war', async () => {
+    const user = userEvent.setup();
+    app.modId = 'AUBMP';
+    app.vehicles = fleet().map((v) => ({ ...v, name: v.game_vehicle_id }));
+    app.assignEvent = event;
+    const { container } = render(VehiclesPanel);
+    await user.click(screen.getByRole('button', { name: '1_HLF_1, Status 2, auf Karte zeigen' }));
+    expect(app.dispatchVehicleIds).toEqual([]);
+    expect(container.querySelectorAll('.dispatch-action')).toHaveLength(3);
+    expect(container.querySelector('.elbstadt')).toBeNull();
+    expect([...container.querySelectorAll('.group-header .count')].map((count) => count.textContent)).toEqual(['2', '1', '1']);
+    expect(screen.getByText('1_DLK_2').closest('.row')?.getAttribute('draggable')).toBeNull();
+  });
+});

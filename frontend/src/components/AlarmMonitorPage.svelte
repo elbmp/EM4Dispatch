@@ -378,7 +378,7 @@
   <main class="monitor-entry">
     <section class="entry-dialog" aria-labelledby="monitor-entry-title">
       <div class="entry-heading">
-        <img class="entry-logo" src="./aublst.png" alt="AUBLST" />
+        <img class="entry-logo" src={modBrand(app.modId).logo} alt="" />
         <div>
           <h1 id="monitor-entry-title">Alarmmonitor öffnen</h1>
           <p>Raumcode eingeben und die eigenen Wachen auswählen.</p>
