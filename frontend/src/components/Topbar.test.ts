@@ -56,13 +56,14 @@ afterEach(() => cleanup());
 
 describe('Kopfzeile', () => {
   it.each([
-    ['ELBMP', './elbstadt.png'],
-    ['AUBMP', './aublst.png'],
-    [null, './aublst.png'],
-  ])('zeigt bei Mod %s das passende Zeichen', (modId, logo) => {
+    ['ELBMP', './elbstadt.png', 'Elbstadt112'],
+    ['AUBMP', './em4dispatch.png', 'EM4Dispatch'],
+    [null, './em4dispatch.png', 'EM4Dispatch'],
+  ])('zeigt bei Mod %s das passende Zeichen und den Namen', (modId, logo, name) => {
     app.modId = modId;
     const { container } = render(Topbar, { onResetLayout: vi.fn(), onOpenWorkspaceEditor: vi.fn(), workspaceName: 'Standard' });
     expect(container.querySelector('.brand-logo')?.getAttribute('src')).toBe(logo);
+    expect(container.querySelector('.brand-name')?.textContent).toBe(name);
   });
 
   it('zeigt, zu welchem Mod die Sitzung gehört', () => {

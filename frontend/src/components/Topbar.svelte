@@ -183,15 +183,16 @@
   const hubStatus = $derived(hubStatusMessage([game, connection]));
   $effect(() => tellHub(hubStatus));
   $effect(() => closeAnsweredSpeechRequests(app.logs));
+  const brand = $derived(modBrand(app.modId));
   // Mod-IDs schreiben Leerzeichen als Unterstrich, angezeigt wird der Ordnername.
   const modName = $derived(app.sessionToken && app.modId ? app.modId.replaceAll('_', ' ') : null);
 </script>
 
 <header class="topbar">
   <div class="brand">
-    <img class="brand-logo" src={modBrand(app.modId).logo} alt="" />
+    <img class="brand-logo" src={brand.logo} alt="" />
     <div class="brand-copy">
-      <span class="brand-name">AUB<span class="brand-lst">LST</span></span>
+      <span class="brand-name">{brand.name[0]}<span class="brand-second">{brand.name[1]}</span></span>
       <span class="build-version" data-tooltip={versionTooltip}>{appCommit}</span>
     </div>
   </div>
@@ -411,7 +412,7 @@
   .brand-logo { width: 26px; height: 26px; border-radius: 4px; }
   .brand-copy { display: flex; flex-direction: column; align-items: flex-start; gap: 1px; }
   .brand-name { font-size: 17px; font-weight: 700; letter-spacing: 0.03em; line-height: 1; }
-  .brand-lst { font-weight: 300; color: var(--text-dim); }
+  .brand-second { font-weight: 300; color: var(--text-dim); }
   .build-version { color: var(--text-dim); font-size: 9px; line-height: 1; }
   .clock, .mod-chip { display: flex; align-items: center; gap: 6px; padding: 4px 9px; border: 1px solid var(--border); border-radius: var(--radius-sm); background: var(--panel); font-variant-numeric: tabular-nums; font-weight: 600; }
   .mod-chip { font-size: 12px; white-space: nowrap; }

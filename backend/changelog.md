@@ -15,6 +15,7 @@ gehen, und einem kurzen Titel in der Überschrift.
 - Elbstadt: Fahrzeuge in Status 3 und 4 lassen sich auf einen anderen Einsatz ziehen. Über die rechte Maustaste öffnet sich dafür ein Fenster mit Suche, der nächste Einsatz steht oben.
 - Elbstadt: Externe Wachen stehen je Bereich in einer Gruppe. Der GW-RH steht bei der Feuerwehr.
 - Die Leitstelle ist auch über lst.elbmp.de erreichbar und zeigt dort gleich das Zeichen von Elbstadt.
+- Oben links steht in Elbstadt "Elbstadt112". Bei allen anderen Mods heißt die Leitstelle jetzt "EM4Dispatch", mit dem Zeichen des Hubs.
 
 ### Handbuch
 - Das Handbuch steht jetzt auf elbmp.de/handbuch. Alte Links führen automatisch dorthin.

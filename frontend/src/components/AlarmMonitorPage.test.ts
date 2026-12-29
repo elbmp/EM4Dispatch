@@ -198,7 +198,7 @@ describe('Spieler-Alarmmonitor', () => {
 
     render(AlarmMonitorPage);
 
-    expect(screen.getByText(/^AUBLst \| /)).toBeTruthy();
+    expect(screen.getByText(/^EM4Dispatch \| /)).toBeTruthy();
     expect(screen.getByRole('heading', { name: 'Wohnungsbrand' })).toBeTruthy();
     expect(screen.getByText('Einsatz 47')).toBeTruthy();
     expect(screen.getAllByText('1-HLF-1').length).toBeGreaterThan(0);

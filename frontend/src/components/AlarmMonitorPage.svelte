@@ -234,7 +234,6 @@
 
   onMount(() => {
     const previousTitle = document.title;
-    document.title = 'Alarmmonitor · AUBLst';
     const timer = window.setInterval(() => (now = new Date()), 1000);
     return () => {
       clearInterval(timer);
@@ -242,6 +241,11 @@
       stopMonitorAlarm();
       document.title = previousTitle;
     };
+  });
+
+  // Der Mod ist erst nach dem ersten Abruf bekannt. Nach onMount, das den alten Titel aufhebt.
+  $effect(() => {
+    document.title = `Alarmmonitor · ${modBrand(app.modId).name.join('')}`;
   });
 
   function beginEventFocus(eventId: number): void {
@@ -453,7 +457,7 @@
     <header class="monitor-header">
       <div class="monitor-brand">
         <img src={modBrand(app.modId).logo} alt="" />
-        <div><strong>Alarmmonitor</strong><span>AUBLst | {appCommit}</span></div>
+        <div><strong>Alarmmonitor</strong><span>{modBrand(app.modId).name.join('')} | {appCommit}</span></div>
       </div>
 
       <button class="station-switch" onclick={openSetup} aria-label="Raumcode oder Wachen ändern">
