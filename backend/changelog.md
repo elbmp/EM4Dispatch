@@ -4,6 +4,16 @@ Der Hub und die Startseite von Elbstadt zeigen diese Abschnitte, ausgeliefert ü
 `adapter.php/v1/changelog`. Neue Einträge kommen nach oben, mit dem Tag, an dem sie live
 gehen, und einem kurzen Titel in der Überschrift.
 
+## 2026-12-30 Kampfmittelräumdienst und Stadtplan
+
+### Neu
+- Elbstadt: Der Kampfmittelräumdienst gehört ab der nächsten Version der Mod zur Polizei. Er lässt sich wie der Streifenwagen alarmieren, einen Status meldet er nicht.
+- Elbstadt: VLF 01/49-01 und KdoW 99/01-01 haben ihr Bild. Die Stimme Thorsten sagt beide an.
+- Elbstadt: Busbahnhof, Tankstelle und die Betriebsfeuerwehr stehen auf dem Stadtplan.
+
+### Behoben
+- Elbstadt: Auch die Stadtpläne und Einsatzpläne zeigen jetzt die heutige Wache 2, die Nummern 41 und 42 und die D. Hansen Klinik.
+
 ## 2026-12-29 Rufnamen und Fahrzeugsuche
 
 ### Neu

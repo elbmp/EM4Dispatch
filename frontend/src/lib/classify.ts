@@ -29,7 +29,7 @@ const EXTERNAL_KEY = 'extern';
 const EXTERNAL_STATIONS: Record<MainTab, string[]> = { fire: ['11', '31'], rescue: ['72', '74', '6', '7', JUH_STATION] };
 
 // Einheiten ohne Kartenposition; alarmierbar, aber nicht in der Übersicht
-const HIDDEN_IDS = new Set(['ASF', 'BSW', 'JA', 'FUSTW', 'TD', 'KRAN']);
+const HIDDEN_IDS = new Set(['ASF', 'BSW', 'JA', 'FUSTW', 'KMB', 'TD', 'KRAN']);
 
 // Pseudo-Einheiten, deren Alarmierung eine Aktion auslöst (Sperrungen usw.)
 const ACTION_PREFIX = 'FS_LST';

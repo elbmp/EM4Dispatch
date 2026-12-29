@@ -43,7 +43,7 @@ describe('Fahrzeuggruppierung', () => {
   });
 
   it.each([
-    ['1_HLF_2', '01/46-02', 'HLF'], ['2_TLF_1', '02/25-01', 'TLF4000'], ['11_TLF_1', '11/25-01', 'TLF'], ['3_TMF_1', '03/36-01', 'TMB'],
+    ['1_HLF_2', '01/46-02', 'HLF'], ['1_VLF_1', '01/49-01', 'VLF'], ['2_TLF_1', '02/25-01', 'TLF4000'], ['11_TLF_1', '11/25-01', 'TLF'], ['3_TMF_1', '03/36-01', 'TMB'],
     ['4_GWRH_1', '04/77-01', 'GW-RH'], ['2_WLF_K_1', '02/67-01', 'WLF-K'],
     ['VA99_PKW_1', '93/19-01', 'PKW'], ['VA99_KLF_1', 'VAW 48', 'KLF'], ['VA99_KLF_1', '93/49-01', 'KLF'], ['0_KLB_1', '03/77-02', 'MZB'], ['4_ORGL_1', '97/08-01', 'OrgL'],
   ])('nennt bei %s (%s) den Typ %s', (game_vehicle_id, name, type) => {
@@ -109,6 +109,14 @@ describe('Fahrzeuggruppierung', () => {
     expect(alarmVehicleCount(police, '2')).toBe(2);
     expect(alarmVehicleCount(asf, 'Masterlift')).toBe(1);
     expect(alarmVehicleCount(utilities)).toBe(1);
+  });
+
+  it('führt den KMB der Polizei nur im Alarm, den KMB der Feuerwehr weiter in der Übersicht', () => {
+    const police = { ...vehicle(1, 'KMB'), game_vehicle_id: 'KMB', name: 'Kampfmittelräumdienst' };
+    const fire = { ...vehicle(2, 'KMB'), game_vehicle_id: '4_KMB_1', name: '4-KMB-1' };
+    expect(isHiddenUnit(police)).toBe(true);
+    expect(isHiddenUnit(fire)).toBe(false);
+    expect(alarmGroups([police, fire]).at(-1)?.vehicles).toEqual([police]);
   });
 
   it('führt den GW-RH nur in Elbstadt bei der Feuerwehr', () => {
@@ -416,6 +424,8 @@ describe('AUBMP-Einsatzkatalog', () => {
     ['Unklares Infektionsgeschehen', 'medical'],
     ['Baugeruest Eingestuerzt', 'thl'],
     ['Notfallverlegung', 'medical'],
+    ['Notfallverlegung ohne Notarzt', 'medical'],
+    ['Notfallverlegung mit Notarzt', 'medical'],
     ['Anforderung Drehleiter', 'thl'],
     ['Klimaanlage in Reisebus kaputt', 'medical'],
     ['Hoehenrettung', 'thl'],
