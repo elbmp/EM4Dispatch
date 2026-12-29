@@ -15,6 +15,8 @@ for (const [eingabe, treffer] of [
   ['Höhenretung', 'Höhenrettung im Hafen'],
   ['hoehenrettung', 'Höhenrettung im Hafen'],
   ['Alarmmonitro', 'Alarmmonitor'],
+  ['bma', 'Brandmeldeanlagen'],
+  ['cinemax', 'Cinemaxx'],
 ]) {
   test(`Handbuch-Suche findet ${treffer} mit "${eingabe}"`, async ({ page }) => {
     await page.locator('#suche').fill(eingabe);
@@ -133,6 +135,23 @@ test('Handbuch zeigt Wachen und Werkzeuge als eigene Seiten', async ({ page }) =
   await expect(page.locator('#vorwort')).toBeVisible();
   await expect(page.locator('#wache-4')).toBeHidden();
   await expect.poll(() => page.evaluate(() => scrollY)).toBe(vorher);
+});
+
+test('Handbuch führt von der Übersicht der Brandmeldeanlagen zur Lagekarte', async ({ page }) => {
+  await page.goto('/handbuch/index.html#brandmeldeanlagen');
+  await expect(page.locator('#bma-karte a')).toHaveCount(13);
+  await page.locator('#bma-liste').getByRole('link', { name: 'Aerofuel' }).click();
+  await expect(page.locator('#bma-aerofuel')).toBeInViewport();
+  // Every line of the table needs its detectors, and every plan its picture.
+  expect(await page.locator('.linien td:last-child').evaluateAll((alle) => alle.filter((z) => !z.textContent).length)).toBe(0);
+  const bilder = page.locator('.lageplaene img');
+  await expect(bilder).toHaveCount(10);
+  for (const b of await bilder.all()) {
+    await b.scrollIntoViewIfNeeded();
+    await expect.poll(() => b.evaluate((i) => (i as HTMLImageElement).naturalWidth)).toBeGreaterThan(0);
+  }
+  await page.locator('[data-gross="BMA-Aerofuel-Halle-1"]').click();
+  await expect(page.locator('#gross h2')).toHaveText('Aerofuel, Halle 1');
 });
 
 test('Springer-Rechner lässt die Besatzung des VLF wählen', async ({ page }) => {

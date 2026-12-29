@@ -124,3 +124,64 @@ const WACHEN = [
 // Knöpfe unter "Ausrüstung finden", so geschrieben wie bei den Besonderheiten, ohne die Zahl davor.
 const MATERIAL = ['Atemschutzgeräte', 'CSA Form II', 'CSA Form III', 'l Wasser', 'l Schaummittel', 'Sack Bindemittel', 'Sprungpolster', 'Tierrettungsbox', 'Rettungsplattform',
   'Unterbaumaterial', 'Eingleiswerkzeug', 'Kaminkehrerwerkzeug', 'Behandlungsplatz (BHP)', 'Spineboards', 'Kran', 'Wasser aus offenem Gewässer', 'Gewässer-Ölsperre', 'Infektionstransport'];
+
+// Brandmeldeanlagen: Linien und Melder wie in Scripts/bml_spots.py der Mod, x und y wie bei den Wachen. Plan: [Bild, Titel, Breite, Höhe]. Linie: [Bereich, Orte der Melder].
+const BMA = [
+  { name: 'Atlas Cargo', x: 60.3, y: 28.0, text: 'Die BMZ hängt an der Westseite von Halle 1. Beide Hallen gehören zur selben Anlage.',
+    plaene: [['BMA-Atlas-Cargo-Halle-1', 'Atlas Cargo, Halle 1', 1200, 775], ['BMA-Atlas-Cargo-Halle-2', 'Atlas Cargo, Halle 2', 1200, 706]],
+    linien: [
+      ['Halle 1 West', ['Maschine', 'Südtor']],
+      ['Halle 1 Ost', ['Kistenlager', 'Regale']],
+      ['Halle 2 Süd', ['Westseite', 'Maschine']],
+      ['Halle 2 Nord', ['Eingang', 'Kistenlager']],
+      ['Handmelder Halle 1', ['Nordtor', 'Südtor']],
+      ['Handmelder Halle 2', ['Eingang']]] },
+  { name: 'Opernhaus', x: 58.8, y: 52.3, text: 'Die BMZ hängt im Süden am Vorbau, östlich vom Haupteingang.',
+    plaene: [['BMA-Opernhaus', 'Opernhaus', 1400, 1311]],
+    linien: [
+      ['Zuschauerraum', ['hintere Reihen', 'vordere Reihen']],
+      ['Bühne', ['Nordseite', 'Südseite']],
+      ['Foyer', ['Eingang', 'Westseite']],
+      ['Handmelder', ['Haupteingang']]] },
+  { name: 'Cinemaxx', x: 86.9, y: 77.4, text: 'Die BMZ hängt an der Nordseite, der Handmelder ein Stück östlich davon am Haupteingang.',
+    plaene: [['BMA-Cinemaxx', 'Cinemaxx', 1397, 1400]],
+    linien: [
+      ['Foyer', ['Theke', 'Westseite']],
+      ['Saal 1', ['hintere Reihen', 'vordere Reihen']],
+      ['Saal 2', ['vordere Reihen', 'hintere Reihen']],
+      ['Saal 3', ['vordere Reihen', 'hintere Reihen']],
+      ['Bistro', ['Westseite', 'Ostseite']],
+      ['Handmelder', ['Haupteingang']]] },
+  { name: 'U-Bahnhof Altenburger Straße', x: 40.6, y: 12.2, text: 'Die BMZ steht oben neben der Treppe. Einen Handmelder gibt es hier nicht.',
+    plaene: [['BMA-U-Bahnhof', 'U-Bahnhof Altenburger Straße', 492, 1400]],
+    linien: [
+      ['Bahnsteig Süd', ['Treppe', 'Sitzbänke']],
+      ['Bahnsteig Nord', ['Sitzbänke', 'Bahnsteigende']],
+      ['Gleis Ost', ['Zugmitte', 'Zugspitze']]] },
+  { name: 'Aerofuel', x: 93.9, y: 50.4, text: 'Die BMZ hängt an Halle 2 neben dem Eingang. Halle 1 steht weiter südlich.',
+    plaene: [['BMA-Aerofuel-Halle-1', 'Aerofuel, Halle 1', 1200, 777], ['BMA-Aerofuel-Halle-2', 'Aerofuel, Halle 2', 961, 1200]],
+    linien: [
+      ['Halle 1 West', ['Steuerung', 'Südtor']],
+      ['Halle 1 Ost', ['Gefahrstofflager', 'Nordtor']],
+      ['Halle 2 Nordwest', ['Westseite', 'Behälter']],
+      ['Halle 2 Nordost', ['Mitte', 'Kessel']],
+      ['Halle 2 Süd', ['Steuerung', 'Eingang']],
+      ['Handmelder Halle 1', ['Nordtor', 'Südtor']],
+      ['Handmelder Halle 2', ['Eingang']]] },
+  { name: 'Hauptbahnhof', x: 20.9, y: 39.1, text: 'Die BMZ hängt am Bahnhofsgebäude, nordöstlich der drei Läden.',
+    plaene: [['BMA-Hauptbahnhof-Reisezentrum', 'Hauptbahnhof, Reisezentrum', 898, 900], ['BMA-Hauptbahnhof-Bistro', 'Hauptbahnhof, Bistro', 899, 900], ['BMA-Hauptbahnhof-Laden', 'Hauptbahnhof, Laden', 886, 899]],
+    linien: [
+      ['Reisezentrum', ['Mitte', 'Schalter']],
+      ['Bistro', ['Gastraum', 'Theke']],
+      ['Laden', ['Kasse', 'Regale']],
+      ['Handmelder Reisezentrum', ['Eingang']],
+      ['Handmelder Bistro', ['Eingang']],
+      ['Handmelder Laden', ['Eingang']]] },
+  { name: 'Schloss', x: 51.5, y: 57.4 },
+  { name: 'Rathaus', x: 45.1, y: 74.2 },
+  { name: 'Hellweg', x: 36.0, y: 91.1 },
+  { name: 'Stadion Elbpark', x: 11.4, y: 83.0 },
+  { name: 'Sixteen Tons Entertainment', x: 25.7, y: 52.6 },
+  { name: 'Containerterminal', x: 78.9, y: 14.9 },
+  { name: 'Gasterminal', x: 85.0, y: 12.8 },
+];
