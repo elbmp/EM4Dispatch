@@ -747,7 +747,8 @@ function markiere(id) {
   }
 }
 const beobachter = new IntersectionObserver((es) => {
-  const e = es.find((x) => x.isIntersecting); if (e) markiere(e.target.matches('.titelseite') ? 'vorwort' : e.target.id);
+  // A late entry can still name the page that was just left.
+  const e = es.find((x) => x.isIntersecting && !x.target.hasAttribute('data-weg')); if (e) markiere(e.target.matches('.titelseite') ? 'vorwort' : e.target.id);
 }, { rootMargin: '-20% 0px -75%' });
 document.querySelectorAll('.titelseite, main > section').forEach((s) => beobachter.observe(s));
 
