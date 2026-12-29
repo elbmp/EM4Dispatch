@@ -16,6 +16,9 @@ von SoundXPro:
 Die Datei wird lokal ausgeliefert, damit jeder Alarmmonitor denselben Klang verwendet
 und die Wiedergabe nicht von der Erreichbarkeit der Quellseite abhängt.
 
+`sprechaufforderung.wav` ist der kurze Zweiklang vor einer Sprechaufforderung,
+selbst erzeugt (1060 und 1400 Hz).
+
 ## Sprachansage
 
 `tts-konrad/` enthält vorab erzeugte Bausteine der ElevenLabs-Stimme
@@ -52,6 +55,9 @@ Neu erzeugen:
     python scripts/generate-monitor-tts.py --voice thorsten --model de_DE-thorsten-high.onnx
 
 Das Modell liegt unter https://huggingface.co/rhasspy/piper-voices.
+
+`tts-thorsten/call.mp3` sagt „Sprechaufforderung für“. Konrad und Marvin haben diese
+Aufnahme nicht, dort folgt der Rufname direkt auf den Ton.
 
 ## Frühere Vorschläge
 

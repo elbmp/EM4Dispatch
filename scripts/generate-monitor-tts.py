@@ -158,6 +158,8 @@ def callsign_text(identifier: str, opta: bool = False) -> str:
 
 def fragments(callsigns: tuple[str, ...], opta: bool) -> dict[str, str]:
     result = {"intro.mp3": "Einsatz für:"}
+    if opta:
+        result["call.mp3"] = "Sprechaufforderung für:"
     result.update({
         f"callsigns/{identifier.lower()}.mp3": callsign_text(identifier, opta)
         for identifier in callsigns

@@ -1,10 +1,13 @@
-import { describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 import {
   DEFAULT_MONITOR_SOUND_SETTINGS,
   loadMonitorSoundSettings,
   MONITOR_GONGS,
   monitorAnnouncementSources,
+  monitorCallEnabled,
   monitorVehicleSpeechSources,
+  playMonitorAlarm,
+  playMonitorCall,
 } from './alarm-monitor-sound';
 
 describe('Alarmmonitor-Ton', () => {
@@ -114,6 +117,7 @@ describe('Alarmmonitor-Stimme', () => {
     const files = Object.keys(import.meta.glob('/public/sounds/monitor/tts-*/**/*.{mp3,m4a}'));
     const missing = MONITOR_VOICES.flatMap((voice) => [
       `${voice.root}/intro.${voice.extension}`,
+      ...(voice.callIntro ? [voice.callIntro] : []),
       ...[...voice.callsigns].flatMap((callsign) => monitorVehicleSpeechSources(callsign, voice.id)),
     ]).filter((source) => !files.includes(source.replace('.', '/public')));
     expect(missing).toEqual([]);
@@ -170,5 +174,43 @@ describe('Alarmmonitor-Stimme', () => {
     expect(loadMonitorSoundSettings({ getItem: () => JSON.stringify({ voice: 'konrad', version: 2 }) }).voice).toBeNull();
     expect(loadMonitorSoundSettings({ getItem: () => JSON.stringify({ voice: 'marvin', version: 2 }) }).voice).toBe('marvin');
     expect(loadMonitorSoundSettings({ getItem: () => JSON.stringify({ voice: 'konrad', version: 3 }) }).voice).toBe('konrad');
+  });
+});
+
+describe('Sprechaufforderung', () => {
+  const vehicle = { gameVehicleId: '1_HLF_1', displayName: '01/48-01' };
+
+  afterEach(() => vi.unstubAllGlobals());
+
+  function stubAudio(): { played: string[]; end: () => Promise<void> } {
+    const played: string[] = [];
+    let ended = () => {};
+    vi.stubGlobal('Audio', class {
+      constructor(source: string) { played.push(source.replace('./sounds/monitor/', '')); }
+      addEventListener(name: string, listener: () => void) { if (name === 'ended') ended = listener; }
+      removeEventListener() {}
+      pause() {}
+      play() { return Promise.resolve(); }
+    });
+    return { played, end: async () => { ended(); await new Promise((resolve) => setTimeout(resolve)); } };
+  }
+
+  it('ist ohne eigene Wahl nur in Elbstadt an', () => {
+    expect(monitorCallEnabled(DEFAULT_MONITOR_SOUND_SETTINGS, 'AUBPlus')).toBe(true);
+    expect(monitorCallEnabled(DEFAULT_MONITOR_SOUND_SETTINGS, 'AUBMP')).toBe(false);
+    expect(monitorCallEnabled({ ...DEFAULT_MONITOR_SOUND_SETTINGS, callEnabled: true }, 'AUBMP')).toBe(true);
+    expect(loadMonitorSoundSettings({ getItem: () => JSON.stringify({ callEnabled: false, version: 3 }) }).callEnabled).toBe(false);
+  });
+
+  it('wartet auf den laufenden Alarm und nennt dann das Fahrzeug', async () => {
+    const audio = stubAudio();
+    playMonitorAlarm([], DEFAULT_MONITOR_SOUND_SETTINGS, 'ELBMP');
+    playMonitorCall(vehicle, DEFAULT_MONITOR_SOUND_SETTINGS, 'ELBMP');
+    await new Promise((resolve) => setTimeout(resolve));
+    expect(audio.played).toEqual(['gong-stuttgart.wav']);
+    for (let step = 0; step < 4; step += 1) await audio.end();
+    expect(audio.played).toEqual([
+      'gong-stuttgart.wav', 'sprechaufforderung.wav', 'tts-thorsten/call.mp3', 'tts-thorsten/callsigns/01_48_01.mp3',
+    ]);
   });
 });

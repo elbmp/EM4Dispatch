@@ -6,6 +6,8 @@ export type MonitorVoiceId = 'konrad' | 'marvin' | 'thorsten';
 export interface MonitorSoundSettings {
   gongEnabled: boolean;
   ttsEnabled: boolean;
+  /** Ton und Rufname bei einer Sprechaufforderung. null: noch nicht gewählt, siehe monitorCallEnabled */
+  callEnabled: boolean | null;
   gong: MonitorGongId;
   /** null, solange niemand gewählt hat: dann entscheidet die Mod, siehe monitorVoice */
   voice: MonitorVoiceId | null;
@@ -82,6 +84,8 @@ export const MONITOR_VOICES: ReadonlyArray<{
   label: string;
   root: string;
   extension: string;
+  /** Ansage „Sprechaufforderung für“ vor dem Rufnamen, hat bisher nur Thorsten */
+  callIntro?: string;
   callsigns: ReadonlySet<string>;
 }> = [
   {
@@ -103,6 +107,7 @@ export const MONITOR_VOICES: ReadonlyArray<{
     label: 'Stimme Thorsten',
     root: './sounds/monitor/tts-thorsten',
     extension: 'mp3',
+    callIntro: './sounds/monitor/tts-thorsten/call.mp3',
     callsigns: new Set([...AUBMP_MONITOR_CALLSIGNS, ...SUBMOD_MONITOR_CALLSIGNS, ...THORSTEN_MONITOR_CALLSIGNS, ...THORSTEN_OPTA_CALLSIGNS]),
   },
 ];
@@ -110,11 +115,13 @@ export const MONITOR_VOICES: ReadonlyArray<{
 export const DEFAULT_MONITOR_SOUND_SETTINGS: MonitorSoundSettings = {
   gongEnabled: true,
   ttsEnabled: false,
+  callEnabled: null,
   gong: 'stuttgart',
   voice: null,
   volume: 0.7,
 };
 
+const CALL_TONE = './sounds/monitor/sprechaufforderung.wav';
 const SETTINGS_KEY = 'alarmMonitorSound';
 const SETTINGS_VERSION = 3;
 
@@ -122,6 +129,7 @@ const SETTINGS_VERSION = 3;
 let activeAudio: HTMLAudioElement | null = null;
 let finishActiveAudio: ((played: boolean) => void) | null = null;
 let playbackToken = 0;
+let playing: Promise<void> = Promise.resolve();
 
 function clampVolume(value: unknown): number {
   const parsed = Number(value);
@@ -139,6 +147,11 @@ function isVoice(value: unknown): value is MonitorVoiceId {
 /** Die gewählte Stimme, ohne Wahl Thorsten in Elbstadt und Konrad überall sonst. */
 export function monitorVoice(settings: MonitorSoundSettings, modId: string | null): MonitorVoiceId {
   return settings.voice ?? (isElbstadt(modId) ? 'thorsten' : 'konrad');
+}
+
+/** Ohne eigene Wahl meldet nur Elbstadt die Sprechaufforderung, andere Mods bleiben wie gewohnt still. */
+export function monitorCallEnabled(settings: MonitorSoundSettings, modId: string | null): boolean {
+  return settings.callEnabled ?? isElbstadt(modId);
 }
 
 function voiceById(id: MonitorVoiceId) {
@@ -159,6 +172,7 @@ export function loadMonitorSoundSettings(storage: Pick<Storage, 'getItem'> = loc
     return {
       gongEnabled: saved.gongEnabled !== false,
       ttsEnabled: saved.ttsEnabled === true,
+      callEnabled: typeof saved.callEnabled === 'boolean' ? saved.callEnabled : null,
       gong: savedGong,
       voice: chosenVoice ? saved.voice! : null,
       volume: clampVolume(saved.volume),
@@ -258,7 +272,22 @@ export function playMonitorAlarm(
   const speechSources = settings.ttsEnabled ? monitorAnnouncementSources(vehicles, monitorVoice(settings, modId)) : [];
   const sources = [...(gongSource ? [gongSource] : []), ...speechSources];
   if (settings.volume <= 0 || !sources.length) return false;
-  void playSources(sources, settings.volume, token);
+  playing = playSources(sources, settings.volume, token);
+  return true;
+}
+
+/** Sprechaufforderung: Ton und Rufname. Läuft gerade ein Alarm, wartet sie auf dessen Ende. */
+export function playMonitorCall(
+  vehicle: MonitorAnnouncementVehicle,
+  settings: MonitorSoundSettings,
+  modId: string | null,
+): boolean {
+  if (settings.volume <= 0 || !monitorCallEnabled(settings, modId)) return false;
+  const voice = voiceById(monitorVoice(settings, modId));
+  const callsign = monitorVehicleSpeechSources(vehicle.gameVehicleId, voice.id, vehicle.displayName);
+  const sources = [CALL_TONE, ...(callsign.length && voice.callIntro ? [voice.callIntro] : []), ...callsign];
+  const token = playbackToken;
+  playing = playing.then(() => playSources(sources, settings.volume, token));
   return true;
 }
 
