@@ -1,4 +1,4 @@
-# AUBLst
+# EM4Dispatch
 
 Web-Leitstelle für Spiele: Das Spiel meldet Fahrzeuge, Einsätze, Krankenhäuser
 und Funkmeldungen an den Server, ein Disponent alarmiert im Browser Fahrzeuge
@@ -6,8 +6,10 @@ und schickt die Befehle zurück ins Spiel. Änderungen werden über Server-Sent
 Events gemeldet; regelmäßige HTTP-Abgleiche bleiben als Rückfall aktiv. Dafür
 ist kein Websocket-Server nötig.
 
-Hervorgegangen aus [Floko122/EMDispatch](https://github.com/Floko122/EMDispatch) –
-danke an Floko122 für die Grundlage.
+EM4Dispatch baut auf [EMDispatch](https://github.com/Floko122/EMDispatch) von
+[Floko122](https://github.com/Floko122) auf. Von dort stammen die erste
+Leitstelle und die Schnittstelle zum Spiel. Danke dafür! Wer Floko unterstützen
+möchte, kann das auf [Ko-fi](https://ko-fi.com/Floko122) tun.
 
 ## Aufbau
 
@@ -434,6 +436,10 @@ Produktionskonfiguration auf Plesk bleibt beim Hochladen damit erhalten.
 
 ## Credits
 
+- Originalprojekt: [EMDispatch](https://github.com/Floko122/EMDispatch) von
+  [Floko122](https://github.com/Floko122), Apache 2.0
+- Hub: [EM4DispatchHub](https://github.com/itshypax/EM4DispatchHub), hervorgegangen
+  aus dem [EMLstAdapter](https://github.com/Floko122/EMLstAdapter) von Floko122
 - Kartenbild: Antonym (Discord: `@ant_0nym`)
 - Fahrzeugbilder: offizielles Auenburg-Handbuch
 - Fahrzeugbilder der AUBMP Hypax Submod: aus ihren Spielmodellen gerendert
@@ -441,4 +447,4 @@ Produktionskonfiguration auf Plesk bleibt beim Hochladen damit erhalten.
 
 ## Lizenz
 
-Siehe [LICENSE](LICENSE).
+Apache 2.0 wie das Originalprojekt, siehe [LICENSE](LICENSE).
