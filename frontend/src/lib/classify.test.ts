@@ -111,6 +111,12 @@ describe('Fahrzeuggruppierung', () => {
     expect(alarmVehicleCount(utilities)).toBe(1);
   });
 
+  it('führt den GW-RH nur in Elbstadt bei der Feuerwehr', () => {
+    const gwrh = { ...vehicle(1, 'GWRH'), game_vehicle_id: '4_GWRH_1' };
+    expect(mainTab({ ...gwrh, name: '04/59-01' })).toBe('fire');
+    expect(mainTab({ ...gwrh, name: '4-GWRH-1' })).toBe('rescue');
+  });
+
   it('versteckt den Stadtwerke-Kran wie die Stadtwerke', () => {
     expect(isHiddenUnit({ game_vehicle_id: 'Kran' })).toBe(true);
     expect(isHiddenUnit({ game_vehicle_id: '2_KRAN_1' })).toBe(false);

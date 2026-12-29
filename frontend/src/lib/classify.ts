@@ -141,6 +141,8 @@ export function vehicleTypeLabel(v: Vehicle): string {
 }
 
 export function mainTab(v: Vehicle): MainTab {
+  // In Elbstadt besetzen die Springer der Wache 4 den GW-RH, dort zählt er zur Feuerwehr.
+  if (typeToken(v) === 'GWRH' && OPTA_NAME.test(v.name?.trim() ?? '')) return 'fire';
   if (RESCUE_TYPES.has(typeToken(v)) || RESCUE_STATIONS.has(station(v))) {
     return 'rescue';
   }

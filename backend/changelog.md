@@ -13,7 +13,7 @@ gehen, und einem kurzen Titel in der Überschrift.
 - Der Alarmmonitor meldet eine Sprechaufforderung mit einem kurzen Ton.
 - Elbstadt: Neues Fahrzeugmenü. Ist ein Einsatz offen, merkt ein Klick auf das Fahrzeug es vor, ein zweiter nimmt es zurück. Alles Weitere steht im Menü der rechten Maustaste.
 - Elbstadt: Fahrzeuge in Status 3 und 4 lassen sich auf einen anderen Einsatz ziehen. Über die rechte Maustaste öffnet sich dafür ein Fenster mit Suche, der nächste Einsatz steht oben.
-- Elbstadt: Externe Wachen stehen je Bereich in einer Gruppe.
+- Elbstadt: Externe Wachen stehen je Bereich in einer Gruppe. Der GW-RH steht bei der Feuerwehr.
 - Die Leitstelle ist auch über lst.elbmp.de erreichbar und zeigt dort gleich das Zeichen von Elbstadt.
 
 ### Handbuch
