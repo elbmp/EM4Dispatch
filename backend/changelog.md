@@ -13,7 +13,8 @@ gehen, und einem kurzen Titel in der Überschrift.
 - Der Alarmmonitor meldet eine Sprechaufforderung mit einem kurzen Ton und nennt das Fahrzeug.
 
 ### Handbuch
-- Die Suche findet auch Neuigkeiten zu Elbstadt, Hub und Leitstelle.
+- Das Handbuch sieht jetzt aus wie die Startseite. Auf schmalen Bildschirmen liegen die Seiten in einem Menü.
+- Die Suche findet auch Neuigkeiten zu Elbstadt, Hub und Leitstelle. Sie öffnet sich mit Strg+K und schlägt schon vor dem Tippen etwas vor.
 - Neu beschrieben sind der Landeplatz für den Hubschrauber, der Schaumangriff und das Verladen von Kisten.
 
 ## 2026-12-28 Rufnamen der Feuerwehr

@@ -1,4 +1,11 @@
-import { expect, test } from '@playwright/test';
+import { expect, test, type Page } from '@playwright/test';
+
+const funde = (page: Page) => page.locator('.sf-funde');
+async function suche(page: Page, eingabe: string) {
+  const fenster = page.getByRole('dialog', { name: 'Suche' });
+  if (!(await fenster.isVisible())) await page.getByRole('button', { name: 'Suche' }).click();
+  await fenster.getByRole('textbox').fill(eingabe);
+}
 
 test.beforeEach(async ({ page }) => {
   await page.route('https://api.github.com/**', (route) => route.fulfill({ json: [] }));
@@ -19,34 +26,34 @@ for (const [eingabe, treffer] of [
   ['Alarmmonitro', 'Alarmmonitor'],
 ]) {
   test(`Handbuch-Suche findet ${treffer} mit "${eingabe}"`, async ({ page }) => {
-    await page.locator('#suche').fill(eingabe);
-    await expect(page.locator('#treffer b').filter({ hasText: new RegExp(`^${treffer}$`) })).toBeVisible();
+    await suche(page, eingabe);
+    await expect(funde(page).locator('b').filter({ hasText: new RegExp(`^${treffer}$`) })).toBeVisible();
   });
 }
 
 test('Handbuch-Suche verwechselt kurze Rufnamen nicht', async ({ page }) => {
-  await page.locator('#suche').fill('xyz');
-  await expect(page.locator('#treffer')).toHaveText('Nichts gefunden.');
-  await page.locator('#suche').fill('rth');
-  await expect(page.locator('#treffer')).not.toContainText('RTW');
+  await suche(page, 'xyz');
+  await expect(funde(page)).toHaveText('Nichts gefunden.');
+  await suche(page, 'rth');
+  await expect(funde(page)).not.toContainText('RTW');
 });
 
 test('Handbuch-Suche zeigt Treffer im Titel zuerst', async ({ page }) => {
-  await page.locator('#suche').fill('rwt');
-  await expect(page.locator('#treffer b').first()).toHaveText('01/83-01');
-  await page.locator('#suche').fill('wache 4');
-  await page.locator('#treffer button').first().click();
+  await suche(page, 'rwt');
+  await expect(funde(page).locator('b').first()).toHaveText('01/83-01');
+  await suche(page, 'wache 4');
+  await funde(page).locator('a').first().click();
   await expect(page).toHaveURL(/#wache-4$/);
   await expect(page.locator('#wache-4 h1')).toBeInViewport();
 });
 
 test('Handbuch-Suche findet auch Neuigkeiten, trotz Tippfehler', async ({ page }) => {
-  await page.locator('#suche').fill('kachelofnansicht');
-  const fund = page.locator('#treffer a');
+  await suche(page, 'kachelofnansicht');
+  const fund = funde(page).locator('a');
   await expect(fund.locator('b')).toHaveText('Neue <b>Kacheln</b>');
   await expect(fund.locator('span')).toHaveText('Leitstelle, 28. Dezember 2026. Die Kachelofenansicht ist da');
   await expect(fund).toHaveAttribute('href', 'https://elbmp.de/neuigkeiten.html#leitstelle-2026-12-28');
-  await page.locator('#suche').press('ArrowDown');
+  await page.keyboard.press('ArrowDown');
   await expect(fund).toBeFocused();
 });
 
@@ -64,7 +71,7 @@ test('Handbuch-Überschriften haben eindeutige, funktionierende Links', async ({
 test('Handbuch merkt sich die dunkle Ansicht', async ({ page }) => {
   const hintergrund = () => page.evaluate(() => getComputedStyle(document.body).backgroundColor);
   const hell = await hintergrund();
-  await page.locator('#farbe').click();
+  await page.getByRole('button', { name: 'Dunkle Ansicht' }).click();
   await expect.poll(hintergrund).not.toBe(hell);
   await page.reload();
   await expect.poll(hintergrund).not.toBe(hell);
@@ -158,21 +165,26 @@ test('Handbuch zeigt Feuerwachen rot und Rettungswachen blau, in der Liste und a
   }
 });
 
-test('Handbuch glättet die Welle beim Scrollen zur Linie unter dem Kopf', async ({ page }) => {
-  const hub = () => page.locator('#elbe .wasser').evaluate((e) => Number(e.getAttribute('d')!.match(/11\.5 ([\d.]+) 19/)![1]));
-  const scrolle = (y: number) => page.evaluate((top) => scrollTo({ top, behavior: 'instant' }), y);
-  expect(await hub()).toBe(5);
-  await scrolle(130);
-  await expect.poll(hub).toBeLessThan(5);
-  expect(await hub()).toBeGreaterThan(0);
-  await scrolle(900);
-  await expect.poll(hub).toBe(0);
-  const kopf = (await page.locator('.kopf').boundingBox())!, linie = (await page.locator('#fluss').boundingBox())!;
-  expect(linie.y + linie.height / 2 - 4.5).toBeCloseTo(kopf.y + kopf.height, 0);
-  await scrolle(0);
-  await expect.poll(hub).toBe(5);
-  await page.goto('/handbuch/index.html#wache-4');
-  await expect.poll(hub).toBe(0);
+test('Handbuch-Suche schlägt etwas vor, bevor jemand tippt, und schließt mit Escape', async ({ page }) => {
+  await page.keyboard.press('Control+k');
+  await expect(funde(page).locator('b')).toHaveText(['Installation mit dem Hub', 'Neue Namen', 'Neue <b>Kacheln</b>']);
+  await funde(page).locator('a').first().click();
+  await expect(page).toHaveURL(/#installation$/);
+  await suche(page, 'springer');
+  await page.keyboard.press('Escape');
+  await expect(page.locator('.suchfenster')).toBeHidden();
+});
+
+test('Handbuch klappt die Seiten auf dem Handy in ein Menü', async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 640 });
+  const menue = page.getByRole('button', { name: 'Menü' }), ziel = page.getByRole('link', { name: 'Neuigkeiten' });
+  await expect(ziel).toBeHidden();
+  await menue.click();
+  await expect(ziel).toBeVisible();
+  await expect(menue).toHaveAttribute('aria-expanded', 'true');
+  await page.keyboard.press('Escape');
+  await expect(ziel).toBeHidden();
+  expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)).toBe(0);
 });
 
 test('Handbuch bestätigt das Kopieren eines Links mit einem Häkchen', async ({ page, context }) => {

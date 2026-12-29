@@ -61,16 +61,68 @@ const Suche = (() => {
     return punkte.map((z) => [wert(z), z]).sort((a, b) => a[0] - b[0])[0]?.[1] ?? '';
   }
 
-  /** Arrow keys walk from the field through the hits and back, Enter in the field takes the first one. */
-  function tasten(feld, liste) {
-    const weiter = (e) => {
-      const ziele = [feld, ...liste.querySelectorAll('a, button')], i = ziele.indexOf(document.activeElement);
-      if (e.key === 'Enter' && i === 0 && !liste.hidden) { e.preventDefault(); ziele[1]?.click(); }
-      const n = { ArrowDown: i + 1, ArrowUp: i - 1 }[e.key];
-      if (n === undefined) return;
-      e.preventDefault(); ziele[Math.max(0, Math.min(n, ziele.length - 1))].focus();
-    };
-    feld.addEventListener('keydown', weiter); liste.addEventListener('keydown', weiter);
+  // The window is the same on every page. Its colours come from the page's own variables.
+  const STIL = `
+.suchfenster { width: min(680px, 100vw - 24px); max-width: none; max-height: min(720px, 100dvh - 24px); margin: max(12px, 9vh) auto auto; padding: 0; border: 1px solid var(--linie); border-radius: 14px; color: var(--text); background: var(--grund); overflow: hidden; box-shadow: 0 24px 70px rgb(0 0 0 / .35); }
+.suchfenster[open] { display: flex; flex-direction: column; } .suchfenster::backdrop { background: rgb(9 20 30 / .6); }
+.sf-feld { display: flex; align-items: center; gap: 12px; padding: 10px 10px 10px 18px; } .sf-feld svg { width: 17px; height: 17px; flex: none; fill: var(--leise); }
+.sf-feld input { flex: 1; min-width: 0; font: inherit; font-size: 18px; color: inherit; background: none; border: 0; outline: 0; padding: 8px 0; } .sf-feld input::placeholder { color: var(--leise); opacity: 1; }
+.sf-feld button { font: inherit; font-size: 15px; color: var(--leise); background: none; border: 0; border-radius: 8px; padding: 8px 12px; cursor: pointer; transition: background-color 160ms ease; }
+.sf-funde { flex: 0 1 auto; height: 0; overflow-y: auto; overscroll-behavior: contain; } .sf-innen { padding: 6px 10px 12px; border-top: 1px solid var(--linie); } .sf-innen:empty { display: none; }
+.suchfenster h2 { margin: 0; font-size: 15px; line-height: 1.5; font-weight: 700; letter-spacing: 0; color: var(--leise); padding: 12px 10px 4px; } .suchfenster p { margin: 0; font-size: 16px; color: var(--leise); padding: 10px; }
+.sf-funde a { display: flex; align-items: center; gap: 14px; color: inherit; text-decoration: none; padding: 9px 10px; border-radius: 8px; transition: background-color 120ms ease; } .sf-funde a:focus-visible { background: var(--kachel); outline-offset: -3px; }
+.sf-funde a > div { min-width: 0; } .sf-funde img { width: 72px; height: 40px; object-fit: contain; flex: none; } .sf-funde b { font-size: 16.5px; } .sf-funde small { font-size: 14px; color: var(--leise); }
+.sf-funde span { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; font-size: 15px; line-height: 1.45; color: var(--leise); }
+.sf-funde::-webkit-scrollbar-track { background: none; }
+@media (hover: hover) and (pointer: fine) { .sf-funde a:hover, .sf-feld button:hover { background: var(--kachel); } }
+.suchfenster, .suchfenster::backdrop { opacity: 0; transition: opacity 160ms ease, transform 160ms ease, display 160ms allow-discrete, overlay 160ms allow-discrete; }
+.suchfenster[open], .suchfenster[open]::backdrop { opacity: 1; transition-duration: 220ms; transition-timing-function: cubic-bezier(.23, 1, .32, 1); }
+@starting-style { .suchfenster[open], .suchfenster[open]::backdrop { opacity: 0; } }
+@media (prefers-reduced-motion: no-preference) { .suchfenster { transform: translateY(-10px) scale(.985); } .suchfenster[open] { transform: none; } @starting-style { .suchfenster[open] { transform: translateY(-14px) scale(.97); } } .sf-funde { transition: height 220ms cubic-bezier(.23, 1, .32, 1); } }`;
+
+  // Offered before anybody has typed: what new players look up first, and the two latest entries of the news.
+  const VORSCHLAEGE = ['installation', 'neue-namen'];
+  let quellen, fenster, feld, funde, innen, handbuch = [], news = [];
+  function suchen() {
+    const gesucht = norm(feld.value), leer = !gesucht.length;
+    const { n, treffer } = leer ? { n: 0, treffer: [...VORSCHLAEGE.map((z) => handbuch.find((e) => e.ziel === z)).filter(Boolean), ...news.slice(0, 2)] } : beste(gesucht, [...handbuch, ...news]);
+    const alt = treffer.filter((e) => !e.q), neu = treffer.filter((e) => e.q);
+    const zeigeAuf = (href, bild, name, typ, ort) => `<a href="${href}">${bild ? `<img src="${quellen.bilder}${bild}.webp" alt="">` : ''}<div><b>${name}</b>${typ ? ` <small>${typ}</small>` : ''}<span>${ort}</span></div></a>`;
+    const teile = [
+      alt.length && `<h2>${leer ? 'Zum Einstieg' : 'Handbuch'}</h2>` + alt.map((e) => zeigeAuf(`${quellen.handbuchSeite}#${e.ziel}`, e.bild, e.name, e.typ, e.ort)).join(''),
+      neu.length && `<h2>${leer ? 'Zuletzt geändert' : 'Neuigkeiten'}</h2>` + neu.map((e) => zeigeAuf(`${quellen.neuesSeite}#${encodeURIComponent(anker(e))}`, '', sicher(titel(e)), '', `${datum(e)}. ${sicher(zeile(gesucht, e))}`)).join(''),
+    ];
+    if (fenster.vorn === 'neues') teile.reverse();
+    innen.innerHTML = (leer ? '' : !treffer.length ? '<p>Nichts gefunden.</p>' : n ? '<p>Kein genauer Treffer. Ähnlich geschrieben:</p>' : '') + teile.filter(Boolean).join('');
+    funde.scrollTop = 0;
+    funde.style.height = `${Math.min(innen.offsetHeight, fenster.open ? parseFloat(getComputedStyle(fenster).maxHeight) - feld.parentElement.offsetHeight : 0)}px`;
   }
-  return { ascii, norm, sicher, beste, NAME, titel, anker, datum, neues, suchbar, zeile, tasten };
+  // Arrow keys walk from the field through the hits and back, Enter in the field takes the first one.
+  function tasten(e) {
+    const ziele = [feld, ...funde.querySelectorAll('a')], i = ziele.indexOf(document.activeElement), n = { ArrowDown: i + 1, ArrowUp: i - 1 }[e.key];
+    if (e.key === 'Enter' && i === 0) { e.preventDefault(); ziele[1]?.click(); }
+    if (n === undefined || i < 0) return;
+    e.preventDefault(); ziele[Math.max(0, Math.min(n, ziele.length - 1))].focus();
+  }
+  function baue() {
+    fenster = document.createElement('dialog'); fenster.className = 'suchfenster'; fenster.setAttribute('aria-label', 'Suche');
+    fenster.innerHTML = `<style>${STIL}</style><div class="sf-feld"><svg viewBox="0 0 512 512" aria-hidden="true"><path d="M416 208c0 45.9-14.9 88.3-40 122.7L502.6 457.4c12.5 12.5 12.5 32.8 0 45.3s-32.8 12.5-45.3 0L330.7 376C296.3 401.1 253.9 416 208 416 93.1 416 0 322.9 0 208S93.1 0 208 0 416 93.1 416 208zM208 352a144 144 0 1 0 0-288 144 144 0 1 0 0 288z"/></svg><input type="text" enterkeyhint="search" placeholder="Handbuch und Neuigkeiten durchsuchen" aria-label="Handbuch und Neuigkeiten durchsuchen" autocomplete="off" autofocus><button type="button">Schließen</button></div><div class="sf-funde" role="status"><div class="sf-innen"></div></div>`;
+    document.body.append(fenster);
+    feld = fenster.querySelector('input'); funde = fenster.querySelector('.sf-funde'); innen = fenster.querySelector('.sf-innen');
+    feld.addEventListener('input', suchen); fenster.addEventListener('keydown', tasten);
+    fenster.addEventListener('click', (e) => { if (e.target === fenster || e.target.closest('.sf-feld button, .sf-funde a')) fenster.close(); });
+    // The data only loads now, news from the servers replace the ones the page carries.
+    Promise.all([quellen.handbuch(), quellen.stand()]).then(([h, stand]) => { handbuch = h; news = stand.map(suchbar).sort((a, b) => b.am.localeCompare(a.am)); suchen(); return neues(stand); }).then((l) => { news = l.map(suchbar); suchen(); });
+  }
+  function oeffne(worte = '', vorn = quellen.vorn) {
+    if (!fenster) baue();
+    fenster.vorn = vorn; feld.value = worte; fenster.showModal(); suchen();
+  }
+  /** Once per page: where the handbook and the news come from (`handbuch`, `stand`) and where their pages and pictures are. */
+  function richteEin(q) {
+    quellen = q;
+    document.addEventListener('click', (e) => { if (e.target.closest('[data-suche]')) oeffne(); });
+    document.addEventListener('keydown', (e) => { if ((e.ctrlKey || e.metaKey) && e.key === 'k' && !fenster?.open) { e.preventDefault(); oeffne(); } });
+  }
+  return { ascii, norm, titel, anker, datum, neues, oeffne, richteEin };
 })();
