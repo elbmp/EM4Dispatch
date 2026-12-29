@@ -174,3 +174,28 @@ test('Handbuch bestätigt das Kopieren eines Links mit einem Häkchen', async ({
   await expect(meldung).toBeHidden();
   await expect(marke).not.toHaveClass(/kopiert/);
 });
+
+test('Handbuch lädt einmal zum Discord ein und merkt sich die Antwort', async ({ page }) => {
+  await page.clock.install();
+  await page.reload();
+  const einladung = page.getByRole('status', { name: 'Einladung zum Discord' });
+  await page.clock.runFor(20_000);
+  await expect(einladung).toHaveCount(0);
+  await page.clock.runFor(10_000);
+  await expect(einladung.getByRole('link', { name: 'Beitreten' })).toHaveAttribute('href', /^https:\/\/discord\.gg\//);
+  await einladung.getByRole('button', { name: 'Schließen' }).click();
+  await page.clock.runFor(1_000);
+  await expect(einladung).toHaveCount(0);
+  await page.reload();
+  await page.clock.runFor(60_000);
+  await expect(einladung).toHaveCount(0);
+
+  await page.clock.setSystemTime(Date.now() + 15 * 864e5);
+  await page.reload();
+  await page.clock.runFor(30_000);
+  await einladung.getByRole('button', { name: 'Bin schon dabei' }).click();
+  await page.clock.setSystemTime(Date.now() + 400 * 864e5);
+  await page.reload();
+  await page.clock.runFor(60_000);
+  await expect(einladung).toHaveCount(0);
+});

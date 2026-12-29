@@ -4,14 +4,14 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Handbuch Elbstadt für Emergency 4</title>
-<meta name="description" content="Handbuch zur Submod Elbstadt: Wachen, Fahrzeuge mit Ausrüstung, Springer und Alarmstufe, Rettungsdienst, Hub und Web-Leitstelle.">
+<meta name="description" content="Handbuch zur Elbstadt Modifikation: Wachen, Fahrzeuge mit Ausrüstung, Springer und Alarmstufe, Rettungsdienst, Hub und Web-Leitstelle.">
 <link rel="canonical" href="https://elbmp.de/handbuch/">
 <meta name="theme-color" content="#102b44">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Elbstadt">
 <meta property="og:locale" content="de_DE">
 <meta property="og:title" content="Handbuch Elbstadt für Emergency 4">
-<meta property="og:description" content="Handbuch zur Submod Elbstadt: Wachen, Fahrzeuge mit Ausrüstung, Springer und Alarmstufe, Rettungsdienst, Hub und Web-Leitstelle.">
+<meta property="og:description" content="Handbuch zur Elbstadt Modifikation: Wachen, Fahrzeuge mit Ausrüstung, Springer und Alarmstufe, Rettungsdienst, Hub und Web-Leitstelle.">
 <meta property="og:url" content="https://elbmp.de/handbuch/">
 <meta property="og:image" content="https://elbmp.de/handbuch/bilder/og-handbuch.jpg">
 <meta property="og:image:width" content="1200">
@@ -71,7 +71,7 @@ button { font: inherit; color: inherit; cursor: pointer; }
 .treffer p { margin: 8px 12px; color: var(--leise); font-size: 15px; }
 
 .rahmen { display: grid; grid-template-columns: 264px minmax(0, 1fr); }
-.inhalt { position: sticky; top: 73px; align-self: start; max-height: calc(100vh - 73px); overflow: auto; scrollbar-width: thin; padding: 20px 8px 24px 24px; font-size: 14px; }
+.inhalt { position: sticky; top: 73px; align-self: start; max-height: calc(100vh - 73px); overflow: auto; padding: 20px 8px 24px 24px; font-size: 14px; }
 .inhalt ul { list-style: none; margin: 0; padding: 0; }
 .inhalt p { margin: 14px 0 2px; padding: 0 10px; font-weight: 600; color: var(--leise); } .inhalt summary + p { margin-top: 0; }
 .inhalt a { display: flex; align-items: center; gap: 10px; padding: 3px 10px; line-height: 20px; color: var(--text); text-decoration: none; border-radius: var(--ecke); }
@@ -299,6 +299,9 @@ input[type=checkbox]:checked { background: var(--rotgrund); border-color: var(--
   h2, h1 { break-after: avoid; } .paar { break-inside: avoid; }
 }
   b[data-typ]::after { content: ' ' attr(data-typ); font-size: .8em; font-weight: 400; }
+::-webkit-scrollbar { width: 14px; height: 14px; } ::-webkit-scrollbar-track { background: var(--flaeche); } .inhalt::-webkit-scrollbar-track { background: none; }
+::-webkit-scrollbar-thumb { border: 4px solid transparent; border-radius: 9px; background: color-mix(in srgb, var(--leise) 62%, transparent) padding-box; } ::-webkit-scrollbar-thumb:hover { background-color: var(--rotgrund); }
+@supports not selector(::-webkit-scrollbar) { html { scrollbar-color: var(--leise) var(--flaeche); } .inhalt { scrollbar-width: thin; } }
 </style>
 </head>
 <body>
@@ -319,7 +322,7 @@ input[type=checkbox]:checked { background: var(--rotgrund); border-color: var(--
     <img src="bilder/feuerwehr-logo-weiss.svg" alt="Feuerwehr Elbstadt">
     <div>
       <h1>Handbuch</h1>
-      <p>Submod für Emergency 4</p>
+      <p>Modifikation für Emergency 4</p>
       <p class="stand" id="stand"></p>
     </div>
   </div>
@@ -345,7 +348,7 @@ input[type=checkbox]:checked { background: var(--rotgrund); border-color: var(--
   <main>
     <section id="vorwort">
       <h1>Vorwort</h1>
-      <p>Elbstadt ist eine Submod für die Auenburg-Modifikation (AUBMP V1.1) von OG Experience und läuft nur zusammen mit ihr. Sie bringt eine eigene Web-Leitstelle mit Alarmmonitor mit, dazu neue Wachen und Fahrzeuge, einen organisatorischen Leiter Rettungsdienst und den Hub, der alles installiert und aktuell hält.</p>
+      <p>Elbstadt ist eine Modifikation, die auf der Auenburg-Modifikation (AUBMP V1.1) von OG Experience aufbaut und nur zusammen mit ihr läuft. Sie bringt eine eigene Web-Leitstelle mit Alarmmonitor mit, dazu neue Wachen und Fahrzeuge, einen organisatorischen Leiter Rettungsdienst und den Hub, der alles installiert und aktuell hält.</p>
       <p>Dieses Handbuch beschreibt nur, was neu oder anders ist. Alles Übrige steht im Handbuch der Auenburg-Modifikation und gilt weiter. Auch die Alarmierung funktioniert wie gewohnt: ohne Leitstelle über die Gruppen 1 bis 6, mit Leitstelle alarmiert der Disponent und jeder Spieler sieht seine Einsätze in Gruppe 6.</p>
       <p id="versionstext"></p>
       <h2>Neue Namen</h2>
@@ -366,7 +369,7 @@ input[type=checkbox]:checked { background: var(--rotgrund); border-color: var(--
 
     <section id="installation">
       <h1>Installation mit dem Hub</h1>
-      <p>Installiert und aktualisiert wird die Submod über den EM4 Dispatch Hub. Er stellt auch die Verbindung zwischen Spiel und Leitstelle her. Der Hub ist eine einzelne Datei, <code>EM4DispatchHub.exe</code>, und muss selbst nicht installiert werden.</p>
+      <p>Installiert und aktualisiert wird Elbstadt über den EM4 Dispatch Hub. Er stellt auch die Verbindung zwischen Spiel und Leitstelle her. Der Hub ist eine einzelne Datei, <code>EM4DispatchHub.exe</code>, und muss selbst nicht installiert werden.</p>
       <ol>
         <li>Zuerst die Auenburg-Modifikation V1.1 installieren, wie es in ihrem Handbuch steht. Im Ordner <code>Mods</code> muss danach der Ordner <code>AUBMP</code> liegen.</li>
         <li><code>EM4DispatchHub.exe</code> von <a href="https://github.com/itshypax/EM4DispatchHub/releases/latest">github.com/itshypax/EM4DispatchHub</a> laden und starten. Der Hub sucht den Spielordner selbst. Findet er ihn nicht, lässt er sich von Hand auswählen.</li>
@@ -379,7 +382,7 @@ input[type=checkbox]:checked { background: var(--rotgrund); border-color: var(--
         <thead><tr><th>Seite</th><th>Was dort geht</th></tr></thead>
         <tbody>
           <tr><td>Leitstelle</td><td>Code für die Web-Leitstelle anfordern, auf Wunsch mit PIN, Link kopieren oder im Browser öffnen</td></tr>
-          <tr><td>Elbstadt</td><td>Die Submod installieren, aktualisieren und reparieren, den Kanal wählen und die Änderungen aller Versionen lesen</td></tr>
+          <tr><td>Elbstadt</td><td>Elbstadt installieren, aktualisieren und reparieren, den Kanal wählen und die Änderungen aller Versionen lesen</td></tr>
           <tr><td>Spiel</td><td>Auflösung, Grafik und Ton aus der <code>em4.cfg</code> ändern, solange das Spiel geschlossen ist. Außerdem steht hier, ob Speicher-Patch und GUI eingerichtet sind.</td></tr>
           <tr><td>Neuigkeiten</td><td>Änderungen der letzten Versionen</td></tr>
         </tbody>
@@ -516,7 +519,7 @@ input[type=checkbox]:checked { background: var(--rotgrund); border-color: var(--
       </div>
       <h2>Hubschrauber</h2>
       <p>Christoph Elbstadt an der Uniklinik startet 90 bis 149 Sekunden nach dem Alarm und fliegt nur zwischen 8 und 18 Uhr. Christoph 112 kommt von außerhalb. Bei Unwetter bleiben beide am Boden, und die Leitstelle gibt eine laufende Alarmierung wieder frei.</p>
-      <p>Wird ein Hubschrauber im Spiel mit gedrückter Strg-Taste alarmiert, erscheint am Ziel ein runder Landeplatz mit einem H. Dort landet er selbst, statt über der Einsatzstelle zu schweben. Der Landeplatz lässt sich anwählen und verschieben oder entfernen. Stehen Fahrzeuge oder Personen darauf, wartet der Hubschrauber in der Luft, bis der Platz frei ist. Ohne Landeplatz schwebt er wie bisher, und der Befehl „Landen“ setzt den Landeplatz auch noch im Anflug.</p>
+      <p>Wird ein Hubschrauber im Spiel mit gedrückter Strg-Taste alarmiert, erscheint am Ziel ein gestrichelter Kreis mit einem H als Landeplatz. Dort landet er selbst, statt über der Einsatzstelle zu schweben. Der Landeplatz lässt sich anwählen, verschieben, drehen und entfernen. Gedreht wird er wie der Parkmarker der Fahrzeuge, der Pfeil über dem H zeigt, wohin die Nase des Hubschraubers steht. Stehen Fahrzeuge oder Personen darauf, wartet der Hubschrauber in der Luft, bis der Platz frei ist. Beim Aufsetzen verschwindet der Landeplatz. Ohne Landeplatz schwebt er wie bisher, und der Befehl „Landen“ setzt den Landeplatz auch noch im Anflug.</p>
     </section>
 
     <section id="funktionen">
@@ -529,6 +532,8 @@ input[type=checkbox]:checked { background: var(--rotgrund); border-color: var(--
       <p>Streifenwagen haben mit Leitstelle einen eigenen Knopf mit Telefonhörer (blaue 5). Damit rufen sie an, und in der Leitstelle steht „Anruf“ statt eines Sprechwunschs. Alle anderen Fahrzeuge nutzen weiter Status 5. Ist es dringend, senden sie Status 0, der in der Leitstelle hervorgehoben wird.</p>
       <h2>Wasserversorgung</h2>
       <p>Der erste B-Schlauch zwischen Hydrant und Fahrzeug kostet nichts. Jeder weitere nimmt 10 % der Wassermenge weg. Überflurhydranten liefern mehr als Unterflurhydranten.</p>
+      <h2>Schaumangriff</h2>
+      <p>Der D-Dienst kann neben dem Schnellangriff auch einen Schaumangriff anordnen. Ein Feuerwehrmann holt das Schaumrohr und schließt es am eigenen Fahrzeug an, der Maschinist startet die Pumpe. Danach das Ziel mit dem Schaumrohr anklicken. Das geht bei jedem Löschfahrzeug mit Schaummittel im Tank, je Fahrzeug mit einem Schaumrohr.</p>
       <h2>Rettungsleitern am Kai</h2>
       <p>Im Hafen gibt es vier feste Leitern an der Kaimauer. Taucher und Strömungsretter steigen darüber ins Wasser und wieder heraus, auch mit einer geretteten Person.</p>
       <h2>Sprungpolster</h2>
@@ -568,6 +573,7 @@ input[type=checkbox]:checked { background: var(--rotgrund); border-color: var(--
       <table class="liste">
         <thead><tr><th>Aktion</th><th>Ergebnis</th></tr></thead>
         <tbody>
+          <tr><td>Klick auf einen Einsatz</td><td>Einsatz öffnen, die Karte springt dorthin. Das Springen lässt sich in den Einstellungen unter „Darstellung“ ausschalten.</td></tr>
           <tr><td>Rechtsklick auf die Karte</td><td>Einsatz an dieser Stelle anlegen</td></tr>
           <tr><td>Rechtsklick auf ein Fahrzeug</td><td>Auf der Karte zeigen, Klinik zuweisen, einrücken lassen, außer Dienst nehmen (Status 6)</td></tr>
           <tr><td>Besatzung wählen</td><td>VLF mit oder ohne Springer, RW mit oder ohne Angriffstrupp, GW-W mit oder ohne Taucher. Mit sind es vier Kräfte, ohne zwei. Der 04/87-01 fährt mit oder ohne Notarzt.</td></tr>
@@ -581,7 +587,7 @@ input[type=checkbox]:checked { background: var(--rotgrund); border-color: var(--
         <thead><tr><th>Anzeige am Fahrzeug</th><th>Bedeutung</th></tr></thead>
         <tbody>
           <tr><td>2C</td><td>Alarmiert, davor stand das Fahrzeug im Status 2</td></tr>
-          <tr><td>3J</td><td>Sprechaufforderung: Die Leitstelle hat den Sprechwunsch angenommen</td></tr>
+          <tr><td>3J</td><td>Sprechaufforderung: Die Leitstelle hat den Sprechwunsch angenommen. Ein kurzer Ton und die Ansage des Rufnamens melden sie, abschalten lässt sich das unter „Alarmton“.</td></tr>
           <tr><td>Name einer Klinik</td><td>Von der Leitstelle zugewiesenes Ziel</td></tr>
         </tbody>
       </table>
@@ -605,7 +611,7 @@ input[type=checkbox]:checked { background: var(--rotgrund); border-color: var(--
 
     <section id="mitwirkende">
       <h1>Mitwirkende</h1>
-      <p>Elbstadt ist ein Submod von Hypax. Mitgebaut haben Muffin, Sylti, Antonym, Mirco und Mööö, viele Modelle stammen aus der Auenburg- und der Fuchsburg-Modifikation sowie von BFEMP und BFERF.</p>
+      <p>Elbstadt ist eine Modifikation von Hypax. Mitgebaut haben Muffin, Sylti, Antonym, Mirco und Mööö, viele Modelle stammen aus der Auenburg- und der Fuchsburg-Modifikation sowie von BFEMP und BFERF.</p>
       <p>Wer was gemacht hat, dazu alle Autoren der Modelle, Töne und Schriften, steht auf der Seite <a href="https://elbmp.de/credits.html">Credits</a>.</p>
     </section>
   </main>
@@ -971,5 +977,6 @@ function lage() {
 }
 $('lage').oninput = lage; lage();
 </script>
+<script src="discord.js"></script>
 </body>
 </html>
