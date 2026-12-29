@@ -43,9 +43,9 @@ describe('Fahrzeuggruppierung', () => {
   });
 
   it.each([
-    ['1_HLF_2', '01/46-02', 'HLF'], ['2_TLF_1', '02/24-01', 'TLF4000'], ['11_TLF_1', '11/24-01', 'TLF'], ['3_TMF_1', '03/36-01', 'TMB'],
+    ['1_HLF_2', '01/46-02', 'HLF'], ['2_TLF_1', '02/25-01', 'TLF4000'], ['11_TLF_1', '11/25-01', 'TLF'], ['3_TMF_1', '03/36-01', 'TMB'],
     ['4_GWRH_1', '04/77-01', 'GW-RH'], ['2_WLF_K_1', '02/67-01', 'WLF-K'],
-    ['VA99_PKW_1', '93/19-01', 'PKW'], ['VA99_KLF_1', 'VAW 48', 'KLF'], ['0_KLB_1', '03/77-02', 'MZB'], ['4_ORGL_1', '97/08-01', 'OrgL'],
+    ['VA99_PKW_1', '93/19-01', 'PKW'], ['VA99_KLF_1', 'VAW 48', 'KLF'], ['VA99_KLF_1', '93/49-01', 'KLF'], ['0_KLB_1', '03/77-02', 'MZB'], ['4_ORGL_1', '97/08-01', 'OrgL'],
   ])('nennt bei %s (%s) den Typ %s', (game_vehicle_id, name, type) => {
     expect(vehicleTypeLabel({ ...vehicle(1, 'HLF'), game_vehicle_id, name, type: '200' })).toBe(type);
   });
@@ -259,14 +259,14 @@ describe('Fahrzeugliste ohne Tabtrennung', () => {
 
   it('gruppiert Elbstadt nach der Nummer im Rufnamen, alte Rufnamen nach der ID', () => {
     const fleet = ([
-      ['1_KDOW_1', '99/04-01'], ['1_HLF_1', '01/48-01'], ['21_NEF_1', '02/82-01'], ['0_FLB_1', '03/77-01'], ['VA99_KLF_1', '93/41-01'],
+      ['1_KDOW_1', '99/03-01'], ['1_HLF_1', '01/48-01'], ['21_NEF_1', '02/82-01'], ['0_FLB_1', '03/77-01'], ['VA99_KLF_1', '93/49-01'],
       ['7_RTW_1', '49/83-01'], ['4_ORGL_1', '97/08-01'], ['42_ITW_1', '04/87-01'], ['41_NEF_1', '64/82-01'], ['7_NEF_1', '07/82-01'],
     ] as const).map(([id, name], index) => ({ ...unit(index + 1, id), name }));
     const labels = stationColumnsMixed(fleet).map((column) => column.map((group) => `${group.label}: ${group.vehicles.map((v) => v.name)}`));
     expect(labels).toEqual([
-      ['Führungsdienst: 99/04-01', 'Führungsdienst: 97/08-01', 'Wache 1: 01/48-01'],
+      ['Führungsdienst: 99/03-01', 'Führungsdienst: 97/08-01', 'Wache 1: 01/48-01'],
       ['Wache 2: 02/82-01'],
-      ['Wache 3: 03/77-01', 'Betriebsfeuerwehr VAW: 93/41-01', 'Johanniter 49: 49/83-01'],
+      ['Wache 3: 03/77-01', 'Betriebsfeuerwehr VAW: 93/49-01', 'Johanniter 49: 49/83-01'],
       ['Wache 4: 04/87-01', 'Rettungswache 64: 64/82-01', 'Rettungswache 7: 07/82-01'],
     ]);
     const bundled = stationColumns([...fleet, { ...unit(20, '11_HLF_1'), name: '11/48-01' }], 'rescue', true).map((column) => column.map((group) => `${group.label}: ${group.vehicles.map((v) => v.name)}`));
