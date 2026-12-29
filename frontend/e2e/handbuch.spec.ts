@@ -190,6 +190,16 @@ test('Handbuch-Suche schlägt etwas vor, bevor jemand tippt, und schließt mit E
   await funde(page).locator('a').first().click();
   await expect(page).toHaveURL(/#installation$/);
   await suche(page, 'springer');
+  await page.waitForTimeout(400);
+  // The window keeps its height while it fades out.
+  const hoehen = await page.locator('.suchfenster').evaluate(async (d: HTMLDialogElement) => {
+    const vorher = d.offsetHeight;
+    d.close();
+    await new Promise(requestAnimationFrame);
+    return [vorher, d.offsetHeight || vorher];
+  });
+  expect(hoehen[1]).toBe(hoehen[0]);
+  await suche(page, 'springer');
   await page.keyboard.press('Escape');
   await expect(page.locator('.suchfenster')).toBeHidden();
 });

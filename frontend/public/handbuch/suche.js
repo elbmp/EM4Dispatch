@@ -62,9 +62,10 @@ const Suche = (() => {
   }
 
   // The window is the same on every page. Its colours come from the page's own variables.
+  // Position and column also hold without `open` or `:modal`, the window is still visible while it fades out.
   const STIL = `
-.suchfenster { width: min(680px, 100vw - 24px); max-width: none; max-height: min(720px, 100dvh - 24px); margin: max(12px, 9vh) auto auto; padding: 0; border: 1px solid var(--linie); border-radius: 14px; color: var(--text); background: var(--grund); overflow: hidden; box-shadow: 0 24px 70px rgb(0 0 0 / .35); }
-.suchfenster[open] { display: flex; flex-direction: column; } .suchfenster::backdrop { background: rgb(9 20 30 / .6); }
+.suchfenster { position: fixed; inset: 0; flex-direction: column; width: min(680px, 100vw - 24px); max-width: none; max-height: min(720px, 100dvh - 24px); margin: max(12px, 9vh) auto auto; padding: 0; border: 1px solid var(--linie); border-radius: 14px; color: var(--text); background: var(--grund); overflow: hidden; box-shadow: 0 24px 70px rgb(0 0 0 / .35); }
+.suchfenster[open] { display: flex; } .suchfenster::backdrop { background: rgb(9 20 30 / .6); }
 .sf-feld { display: flex; align-items: center; gap: 12px; padding: 10px 10px 10px 18px; } .sf-feld svg { width: 17px; height: 17px; flex: none; fill: var(--leise); }
 .sf-feld input { flex: 1; min-width: 0; font: inherit; font-size: 18px; color: inherit; background: none; border: 0; outline: 0; padding: 8px 0; } .sf-feld input::placeholder { color: var(--leise); opacity: 1; }
 .sf-feld button { font: inherit; font-size: 15px; color: var(--leise); background: none; border: 0; border-radius: 8px; padding: 8px 12px; cursor: pointer; transition: background-color 160ms ease; }
