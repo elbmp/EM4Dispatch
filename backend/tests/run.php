@@ -937,6 +937,30 @@ test_case('Adapter-API v1: Mod-Routen lesen Platzhalter aus dem Pfad', static fu
     expect_same(404, adapter_route('POST', '/v1/mods/a%2Fb/versions/1/manifest')[0]);
 });
 
+test_case('Changelog: jeder Abschnitt der Datei hat Datum, Titel und Text, neueste zuerst', static function (): void {
+    expect_same(['changelog', false, []], adapter_route('GET', '/v1/changelog'));
+    $md = (string)file_get_contents(__DIR__ . '/../changelog.md');
+    $entries = dispatch_changelog($md);
+    expect_same(preg_match_all('/^## /m', $md), count($entries), 'Überschrift ohne Datum oder Titel');
+    $days = array_column($entries, 'published_at');
+    $sorted = $days;
+    rsort($sorted);
+    expect_same($sorted, $days);
+    foreach ($entries as $e) expect_true(str_contains($e['notes'], '- '), $e['title']);
+    expect_same(
+        [['title' => 'Neu', 'notes' => "### Neu\n- A", 'published_at' => '2026-12-28']],
+        dispatch_changelog("# Kopf\r\nText\r\n\r\n## 2026-12-28 Neu\r\n\r\n### Neu\n- A\r\n")
+    );
+});
+
+test_case('Changelog: private Kanäle und andere Mods bleiben draußen', static function (): void {
+    $pdo = mod_test_db();
+    expect_same([], elbstadt_changelog($pdo));
+    $pdo->exec("UPDATE mod_channels SET mod_id = 'AUBPlus'");
+    $pdo->exec("UPDATE mod_versions SET mod_id = 'AUBPlus'");
+    expect_same(['1.1', '1.0'], array_column(elbstadt_changelog($pdo), 'version'));
+});
+
 test_case('Mod-Download: Pfade aus dem Manifest bleiben im Mod-Ordner', static function (): void {
     foreach (['Save/a.sav', 'Units/Fahrzeuge/RTW.e4p', 'Ä Ö/ß.txt', '4_LST/AUBMP.cfg'] as $ok) {
         expect_true(mod_path_valid($ok), "$ok sollte gültig sein");

@@ -294,6 +294,38 @@ paths:
                 type: object
                 properties:
                   ok: { type: boolean }
+  /v1/changelog:
+    get:
+      summary: Änderungen an Leitstelle und Elbstadt
+      description: |
+        Für den Hub und die Startseite, von jeder Domain lesbar. `dispatch` kommt aus
+        backend/changelog.md, `mod` aus den öffentlichen Kanälen. Neueste zuerst.
+      security: []
+      responses:
+        "200":
+          description: Änderungen
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  dispatch:
+                    type: array
+                    items:
+                      type: object
+                      properties:
+                        title: { type: string }
+                        notes: { type: string, description: Kleines Markdown wie bei den Versionshinweisen }
+                        published_at: { type: string, format: date }
+                  mod:
+                    type: array
+                    items:
+                      type: object
+                      properties:
+                        version: { type: string }
+                        notes: { type: string }
+                        published_at: { type: string }
+                        channel: { type: string }
   /v1/mods/catalog:
     post:
       summary: Mods und Kanäle für den Hub

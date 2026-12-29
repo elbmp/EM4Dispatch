@@ -16,6 +16,7 @@ const ADAPTER_ROUTES = [
     // Mod-Download für den Hub, ohne Sitzung.
     'POST /v1/mods/catalog' => ['mod_catalog', false],
     'POST /v1/mods/{mod_id}/versions/{version}/manifest' => ['mod_manifest', false],
+    'GET /v1/changelog' => ['changelog', false],
     // Anmeldung des Hubs mit Discord, ohne Sitzung.
     'POST /v1/hub/login' => ['hub_login', false],
     'POST /v1/hub/logout' => ['hub_logout', false],
