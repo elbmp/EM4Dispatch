@@ -5,3 +5,9 @@ RewriteEngine On
 RewriteRule ^index\.php$ - [L]
 RewriteRule ^([0-9a-f]{64})$ index.php?h=$1 [QSA,L]
 RewriteRule ^ - [R=404,L]
+
+# Modelle, Karte und DDS schrumpfen gepackt auf einen Bruchteil. Der Hub kann gzip seit 2.0.
+# XSENDFILE steht davor, sonst packt DEFLATE die leere Antwort von index.php statt der Datei.
+<IfModule mod_deflate.c>
+    SetOutputFilter XSENDFILE;DEFLATE
+</IfModule>
