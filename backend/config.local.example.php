@@ -29,6 +29,7 @@ define('DISCORD_GUILD_ID', '');
 // Rolle, die Hub-Nutzer bekommen. Leer: keine Hub-Rolle.
 define('DISCORD_HUB_ROLE_ID', '');
 // Rückleitung der Anmeldung, z. B. https://game.aublst.de/backend/discord.php/callback.
+// Weitere Domains mit Komma dahinter; jede muss auch in der Discord-App eingetragen sein.
 define('DISCORD_REDIRECT_URI', '');
 // Wer diese Rolle hat, ist Betreiber und kommt in die Zentrale. Leer: nur die IDs darunter.
 define('DISCORD_ADMIN_ROLE_ID', '');

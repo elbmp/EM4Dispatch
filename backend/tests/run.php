@@ -1096,8 +1096,11 @@ function mod_test_db(): PDO {
         created_at TEXT DEFAULT CURRENT_TIMESTAMP, last_used_at TEXT)');
     $pdo->exec('CREATE TABLE mod_versions (id INTEGER PRIMARY KEY, channel_id INT, mod_id TEXT, version TEXT, folder TEXT, base_folder TEXT, base_label TEXT,
         notes TEXT, manifest BLOB, mod_hashes TEXT, file_count INT, total_bytes INT, download_bytes INT, status TEXT, created_at TEXT DEFAULT CURRENT_TIMESTAMP,
-        published_at TEXT, discord_error TEXT, UNIQUE (channel_id, version))');
-    $pdo->exec('CREATE TABLE mod_files (sha256 TEXT PRIMARY KEY, size INT, created_at TEXT)');
+        published_at TEXT, discord_error TEXT, internal_note TEXT, publish_at TEXT, publish_quiet INT DEFAULT 0, standalone INT DEFAULT 0, base_bytes INT,
+        UNIQUE (channel_id, version))');
+    $pdo->exec('CREATE TABLE mod_files (sha256 TEXT PRIMARY KEY, size INT, created_at TEXT, packed_bytes INT)');
+    $pdo->exec('CREATE TABLE mod_installs (day TEXT, mod_id TEXT, version TEXT, channel TEXT, kind TEXT, installs INT, PRIMARY KEY (day, mod_id, version, channel, kind))');
+    $pdo->exec('CREATE TABLE hub_releases (version TEXT PRIMARY KEY, published_at TEXT, downloads INT, fetched_at TEXT)');
     $pdo->exec('CREATE TABLE mod_uploads (sha256 TEXT PRIMARY KEY, size INT, chunk_size INT, received TEXT, created_at TEXT, updated_at TEXT)');
     $pdo->exec("INSERT INTO mods VALUES ('SUB', 'Hypax Submod')");
     $pdo->exec("INSERT INTO mod_channels (id, mod_id, name, is_public, discord_role_id) VALUES (1, 'SUB', 'Stabil', 1, NULL), (2, 'SUB', 'Test', 0, '777'), (3, 'SUB', 'Leer', 0, NULL)");
@@ -1187,7 +1190,7 @@ test_case('Mod-Download: cleanup löscht nur Dateien ohne Version und alte Uploa
             $sha = str_repeat((string)$digit, 64);
             mkdir(dirname(mod_store_path($store, $sha)), 0775, true);
             file_put_contents(mod_store_path($store, $sha), 'x');
-            $pdo->prepare('INSERT INTO mod_files VALUES (?, 1, ?)')->execute([$sha, $created]);
+            $pdo->prepare('INSERT INTO mod_files (sha256, size, created_at) VALUES (?, 1, ?)')->execute([$sha, $created]);
         }
         $stale = str_repeat('7', 64);
         mkdir(mod_upload_dir($store, $stale), 0775, true);
@@ -1271,6 +1274,172 @@ test_case('Mod-Verwaltung: Befördern veröffentlicht dieselbe Version in einem 
     // Hinweise gelten für die Version in beiden Kanälen.
     mod_version_set_notes($pdo, 4, 'Neu');
     expect_same(['Neu', 'Neu'], $pdo->query("SELECT notes FROM mod_versions WHERE version = '1.3-test' ORDER BY id")->fetchAll(PDO::FETCH_COLUMN));
+});
+
+// Eine Datei je Eintrag: Pfad => [Inhalt, Herkunft].
+function mod_test_files(PDO $pdo, int $id, array $files): void {
+    $list = [];
+    foreach ($files as $path => [$text, $origin]) $list[] = ['path' => $path, 'size' => strlen($text), 'sha256' => hash('sha256', $text), 'origin' => $origin];
+    $manifest = ['folder' => 'Sub', 'base' => ['folder' => 'AUBMP', 'label' => '2.1', 'files' => []], 'files' => $list, 'keep' => []];
+    $pdo->prepare('UPDATE mod_versions SET manifest = ?, mod_hashes = ? WHERE id = ?')
+        ->execute([gzencode(json_encode($manifest)), implode(',', array_keys(mod_manifest_mod_hashes($manifest))), $id]);
+}
+
+function mod_test_file(PDO $pdo, string $text): void {
+    $pdo->prepare('INSERT INTO mod_files (sha256, size, created_at) VALUES (?, ?, ?)')->execute([hash('sha256', $text), strlen($text), '2026-11-01 00:00:00']);
+}
+
+test_case('Mod-Verwaltung: Detail vergleicht mit der Version davor', static function (): void {
+    $pdo = mod_test_db();
+    mod_test_files($pdo, 1, ['Units/A.e4p' => ['alt', 'mod'], 'Units/b.e4p' => ['gleich', 'mod'], 'weg.txt' => ['weg', 'mod']]);
+    mod_test_files($pdo, 2, ['units/a.e4p' => ['neuer', 'mod'], 'Units/b.e4p' => ['gleich', 'mod'], 'neu.txt' => ['frisch', 'mod']]);
+    foreach (['alt', 'gleich', 'weg', 'neuer', 'frisch'] as $text) mod_test_file($pdo, $text);
+    $pdo->exec("INSERT INTO mod_installs VALUES ('2026-12-01', 'SUB', '1.1', 'Stabil', 'new', 3), ('2026-12-02', 'SUB', '1.1', 'Stabil', 'update', 4)");
+
+    $detail = mod_version_detail($pdo, 2);
+    expect_same(['id' => 1, 'version' => '1.0', 'channel' => 'Stabil'], $detail['compared_with']);
+    expect_same([['path' => 'units/a.e4p', 'size' => 5, 'old_size' => 3]], $detail['files']['changed'], 'Groß- und Kleinschreibung zählt nicht');
+    expect_same(['neu.txt'], array_column($detail['files']['added'], 'path'));
+    expect_same(['weg.txt'], array_column($detail['files']['removed'], 'path'));
+    expect_same(['new' => 3, 'update' => 4], $detail['installs']);
+    expect_same(11, $detail['own_bytes'], 'gleich gehört auch zu 1.0');
+    expect_same(17, $detail['stored_bytes']);
+    expect_same(null, mod_version_detail($pdo, 1)['files'], 'Vor der ersten Version war nichts');
+    expect_same('1.1', mod_version_detail($pdo, 1, 2)['compared_with']['version'], 'Frei gewählt');
+    expect_mod_error(404, static fn() => mod_version_detail($pdo, 99));
+});
+
+test_case('Mod-Verwaltung: Entwurf ändern, planen und still veröffentlichen', static function (): void {
+    $pdo = mod_test_db();
+    $now = new DateTimeImmutable('2026-12-30 12:00:00', app_time_zone());
+    $row = static fn(int $id): array => $pdo->query("SELECT * FROM mod_versions WHERE id = $id")->fetch();
+
+    mod_version_update($pdo, ['version_id' => 3, 'version' => '1.9', 'publish_at' => '2026-12-31T05:00', 'publish_quiet' => true, 'internal_note' => ' erst nach dem Test '], $now);
+    expect_same(['1.9', '2026-12-31 05:00:00', 'erst nach dem Test'], [$row(3)['version'], $row(3)['publish_at'], $row(3)['internal_note']]);
+    expect_mod_error(409, static fn() => mod_version_update($pdo, ['version_id' => 3, 'version' => '1.0'], $now), 'gibt es schon');
+    expect_mod_error(400, static fn() => mod_version_update($pdo, ['version_id' => 3, 'publish_at' => '2026-12-30T11:59'], $now), 'Vergangenheit');
+    expect_mod_error(400, static fn() => mod_version_update($pdo, ['version_id' => 3, 'publish_at' => '2026-02-31T10:00'], $now), 'ungültig');
+    expect_mod_error(409, static fn() => mod_version_update($pdo, ['version_id' => 2, 'version' => '2.0'], $now), 'nur bei einem Entwurf');
+    mod_version_update($pdo, ['version_id' => 2, 'internal_note' => 'geht immer'], $now);
+
+    $sent = [];
+    $post = static function (array $message) use (&$sent): ?string {
+        $sent[] = $message;
+        return null;
+    };
+    expect_same(0, publish_due_versions($pdo, $now, $post));
+    expect_same(1, publish_due_versions($pdo, $now->modify('+18 hours'), $post));
+    expect_same(['published', null], [$row(3)['status'], $row(3)['publish_at']]);
+    expect_same([], $sent, 'Still heißt ohne Discord');
+    expect_same(0, publish_due_versions($pdo, $now->modify('+19 hours'), $post));
+    $pdo->exec("UPDATE mod_versions SET status = 'withdrawn' WHERE id = 3");
+    mod_version_copy($pdo, 4, 1, $post, true);
+    expect_same([], $sent);
+});
+
+test_case('Mod-Verwaltung: ohne AUBMP erst, wenn dessen Dateien auf dem Server liegen', static function (): void {
+    $pdo = mod_test_db();
+    mod_test_files($pdo, 2, ['eigen.txt' => ['eigen', 'mod'], 'karte.e4m' => ['aus aubmp', 'base']]);
+    mod_test_file($pdo, 'eigen');
+    $now = new DateTimeImmutable();
+    expect_mod_error(409, static fn() => mod_version_update($pdo, ['version_id' => 2, 'standalone' => true], $now), '1 Dateien aus AUBMP');
+    expect_same(null, mod_catalog($pdo, [])['mods'][0]['channels'][0]['version']['standalone_bytes']);
+
+    mod_test_file($pdo, 'aus aubmp');
+    mod_version_update($pdo, ['version_id' => 2, 'standalone' => true], $now);
+    expect_same(5 + 9, mod_catalog($pdo, [])['mods'][0]['channels'][0]['version']['standalone_bytes']);
+    $row = mod_version_row($pdo, 2);
+    expect_true(str_contains((string)$row['mod_hashes'], hash('sha256', 'aus aubmp')), 'Sonst räumt der Server sie weg');
+
+    $links = static fn(bool $standalone): array => array_map(static fn(array $f): bool => isset($f['url']),
+        mod_manifest_with_links(mod_version_manifest($row), 'https://dl.test', 'k', 1, $standalone)['files']);
+    expect_same([true, false], $links(false), 'Ohne Freigabe kein Link auf eine Datei aus AUBMP');
+    expect_same([true, true], $links(true));
+    mod_version_update($pdo, ['version_id' => 2, 'standalone' => false], $now);
+    expect_same(null, mod_catalog($pdo, [])['mods'][0]['channels'][0]['version']['standalone_bytes']);
+});
+
+test_case('Mod-Download: Zähler je Tag und die Downloads des Hubs von GitHub', static function (): void {
+    $pdo = mod_test_db();
+    $pdo->exec('CREATE TABLE stat_sessions (session_id INT, mod_id TEXT, started_at TEXT)');
+    $pdo->exec('CREATE TABLE stat_events (event_id INT, session_id INT, created_at TEXT)');
+    $pdo->exec('CREATE TABLE stat_alarms (alarm_id INT, session_id INT, created_at TEXT)');
+    $pdo->exec("INSERT INTO stat_sessions VALUES (1, 'AUBPlus', '2026-12-29 20:00:00'), (2, 'AUBMP', '2026-12-29 20:00:00')");
+    $pdo->exec("INSERT INTO stat_events VALUES (1, 1, '2026-12-29 21:00:00'), (2, 2, '2026-12-29 21:00:00'), (3, 1, '2026-10-01 21:00:00')");
+    $pdo->exec("INSERT INTO stat_alarms VALUES (1, 1, '2026-12-29 21:00:00'), (2, 2, '2026-12-29 21:00:00')");
+    // 23:30 UTC ist in Berlin schon der nächste Tag.
+    $now = new DateTimeImmutable('2026-12-29 23:30:00', new DateTimeZone('UTC'));
+    foreach (['new', 'update', 'update'] as $kind) mod_install_record($pdo, 'AUBPlus', '0.7.0', 'Testing', $kind, $now);
+    mod_install_record($pdo, 'AUBPlus', '0.6.0', 'Testing', 'new', $now->modify('-20 days'));
+
+    $calls = 0;
+    $http = static function () use (&$calls): array {
+        $calls++;
+        return ['status' => 200, 'body' => [['tag_name' => 'v2.16.4', 'published_at' => '2026-12-29T23:30:00Z', 'assets' => [['download_count' => 3], ['download_count' => 2]]],
+            ['tag_name' => 'v3.0.0', 'draft' => true, 'published_at' => null]]];
+    };
+    refresh_hub_releases($pdo, $now, $http);
+    refresh_hub_releases($pdo, $now->modify('+5 minutes'), $http);
+    expect_same(1, $calls, 'GitHub höchstens einmal je Stunde');
+    refresh_hub_releases($pdo, $now->modify('+2 hours'), $http);
+
+    $week = mod_install_summary($pdo, 7, $now);
+    expect_same(['2026-12-24', '2026-12-30', '2026-12-10'], [$week['start'], $week['end'], $week['since']]);
+    expect_same([1, 2], array_column($week['installs'], 'count'));
+    expect_same(['new' => 0, 'update' => 0], $week['previous']);
+    expect_same([['version' => '2.16.4', 'published_at' => '2026-12-30 00:30:00', 'downloads' => 5]], $week['hub']);
+
+    $public = public_stats($pdo, $now);
+    expect_same(['mod' => 4, 'hub' => 5], $public['downloads']);
+    expect_same(30, count($public['days']));
+    expect_same(['day' => '2026-12-29', 'events' => 1], $public['days'][28], 'Nur Runden mit Elbstadt');
+    expect_same([1, 1], [$public['rounds'], $public['alarms']]);
+});
+
+test_case('Mod-Download: Aufräumjob packt den Speicher und verliert dabei nichts', static function (): void {
+    $pdo = mod_test_db();
+    $store = mod_test_store();
+    try {
+        $put = static function (string $text, string $sha) use ($pdo, $store): string {
+            mod_ensure_dir(dirname(mod_store_path($store, $sha)));
+            file_put_contents(mod_store_path($store, $sha), $text);
+            $pdo->prepare('INSERT INTO mod_files (sha256, size) VALUES (?, ?)')->execute([$sha, strlen($text)]);
+            return $sha;
+        };
+        $text = str_repeat('v 1.0 2.0', 5000);
+        $good = $put($text, hash('sha256', $text));
+        $empty = $put('', hash('sha256', ''));
+        $broken = $put('kaputt', str_repeat('a', 64));
+
+        expect_same(0, pack_mod_store($pdo, $store), 'Erst wenn dl/index.php gepackte Dateien kennt');
+        touch(mod_store_pack_marker($store));
+        $log = ini_set('error_log', $store . '/log');
+        try {
+            expect_same(2, pack_mod_store($pdo, $store));
+        } finally {
+            ini_set('error_log', (string)$log);
+        }
+        expect_true(!is_file(mod_store_path($store, $good)));
+        expect_same($text, gzdecode((string)file_get_contents(mod_store_packed_path($store, $good))));
+        expect_same('', gzdecode((string)file_get_contents(mod_store_packed_path($store, $empty))));
+        expect_true(is_file(mod_store_path($store, $broken)) && !is_file(mod_store_packed_path($store, $broken)), 'Stimmt der Hash nicht, bleibt das Original');
+        expect_same(filesize(mod_store_packed_path($store, $good)), (int)$pdo->query("SELECT packed_bytes FROM mod_files WHERE sha256 = '$good'")->fetchColumn());
+
+        // Abbruch zwischen Umbenennen und Eintragen: der nächste Lauf trägt nach.
+        $pdo->exec("UPDATE mod_files SET packed_bytes = NULL WHERE sha256 = '$good'");
+        $pdo->exec("DELETE FROM mod_files WHERE sha256 = '" . str_repeat('a', 64) . "'");
+        expect_same(1, pack_mod_store($pdo, $store));
+    } finally {
+        mod_test_remove($store);
+    }
+});
+
+test_case('Discord: die Rückleitung richtet sich nach der aufgerufenen Domain', static function (): void {
+    $both = 'https://game.aublst.de/backend/discord.php/callback, https://elbmp.de/backend/discord.php/callback';
+    expect_same('https://elbmp.de/backend/discord.php/callback', discord_redirect_uri($both, 'elbmp.de'));
+    expect_same('https://game.aublst.de/backend/discord.php/callback', discord_redirect_uri($both, 'fremd.test'), 'Ein fremder Host bekommt die erste');
+    expect_same('https://x.test/cb', discord_redirect_uri('https://x.test/cb', 'elbmp.de:443'));
+    expect_same('', discord_redirect_uri('', 'elbmp.de'));
 });
 
 test_case('Mod-Verwaltung: Hinweise nachträglich ändern', static function (): void {

@@ -375,6 +375,10 @@ paths:
                                   file_count: { type: integer }
                                   total_bytes: { type: integer }
                                   download_bytes: { type: integer }
+                                  standalone_bytes:
+                                    type: integer
+                                    nullable: true
+                                    description: Download ohne AUBMP; null, solange die Version nur mit AUBMP geht.
                   unknown_codes:
                     type: array
                     description: Mitgeschickte Codes, die zu keinem Kanal passen
@@ -389,6 +393,7 @@ paths:
       description: |
         Jede Datei mit Herkunft mod trägt einen signierten Link auf dl.aublst.de,
         gültig bis links_expire_at. Bei privaten Kanälen muss einer der Codes passen.
+        Geht die Version auch ohne AUBMP, haben auch die Dateien mit Herkunft base einen Link.
       security: []
       parameters:
         - { name: mod_id, in: path, required: true, schema: { type: string } }
@@ -419,6 +424,31 @@ paths:
                       links_expire_at: { type: integer }
         "404": { $ref: "#/components/responses/Error" }
         "503": { $ref: "#/components/responses/Error" }
+  /v1/mods/{mod_id}/versions/{version}/installed:
+    post:
+      summary: Fertige Installation zählen
+      description: |
+        Der Hub meldet das einmal nach einer Installation oder einem Update, nicht nach einer
+        Reparatur. Gespeichert wird nur die Summe je Tag, Version und Kanal.
+      security: []
+      parameters:
+        - { name: mod_id, in: path, required: true, schema: { type: string } }
+        - { name: version, in: path, required: true, schema: { type: string } }
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [kind]
+              properties:
+                kind: { type: string, enum: [new, update] }
+                channel: { type: string }
+                codes: { type: array, maxItems: 20, items: { type: string } }
+                login: { type: string, pattern: "^[0-9a-f]{64}$", description: Hub-Login-Token }
+      responses:
+        "200": { description: Gezählt }
+        "400": { $ref: "#/components/responses/Error" }
+        "404": { $ref: "#/components/responses/Error" }
   /v1/uploads:
     post:
       summary: Hashliste abgleichen und Uploads beginnen

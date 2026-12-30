@@ -58,8 +58,8 @@ describe('Statistik der Zentrale', () => {
     const s = summary();
     s.sessions.push({ mod: '', started_at: '2026-12-05 09:00:00', minutes: 5, players: 0, events: 0 });
     expect(statisticsMods(s).map((mod) => [mod.id, mod.label, mod.color])).toEqual([
-      ['AUBMP', 'AUBMP', '#4c8dff'],
-      ['AUBPlus', 'Auenburg+', '#c98024'],
+      ['AUBMP', 'AUBMP', 'var(--chart-1)'],
+      ['AUBPlus', 'Auenburg+', 'var(--chart-2)'],
       ['', 'Ohne Mod', '#9a9da4'],
     ]);
   });

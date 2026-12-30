@@ -15,7 +15,7 @@ function actionOf(call: unknown[]): string {
 
 beforeEach(() => {
   sessionStorage.clear();
-  location.hash = '';
+  location.hash = '#mods';
   fetchMock.mockReset();
   fetchMock.mockImplementation((url: string) =>
     Promise.resolve(
@@ -147,6 +147,6 @@ describe('Zentrale', () => {
     render(AdminPage);
 
     await screen.findByText('Noch keine Sitzung erfasst');
-    expect(screen.getByRole('button', { name: 'Statistik' }).classList.contains('active')).toBe(true);
+    expect(screen.getByRole('button', { name: 'Statistik' }).getAttribute('aria-current')).toBe('page');
   });
 });

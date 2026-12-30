@@ -3,6 +3,16 @@ declare(strict_types=1);
 
 const DISCORD_API = 'https://discord.com/api/v10';
 
+// DISCORD_REDIRECT_URI darf mehrere Adressen nennen, mit Komma getrennt. Es gilt die mit dem
+// Host der Anfrage, sonst die erste: das Cookie der Verwaltung gehört zu genau einem Host.
+function discord_redirect_uri(string $configured, string $host): string {
+    $uris = array_values(array_filter(array_map('trim', explode(',', $configured))));
+    foreach ($uris as $uri) {
+        if (strcasecmp((string)parse_url($uri, PHP_URL_HOST), explode(':', $host)[0]) === 0) return $uri;
+    }
+    return $uris[0] ?? '';
+}
+
 function discord_config(): array {
     return [
         'client_id' => DISCORD_CLIENT_ID,
@@ -10,7 +20,7 @@ function discord_config(): array {
         'bot_token' => DISCORD_BOT_TOKEN,
         'guild_id' => DISCORD_GUILD_ID,
         'hub_role_id' => DISCORD_HUB_ROLE_ID,
-        'redirect_uri' => DISCORD_REDIRECT_URI,
+        'redirect_uri' => discord_redirect_uri(DISCORD_REDIRECT_URI, (string)($_SERVER['HTTP_HOST'] ?? '')),
         'admin_role_id' => DISCORD_ADMIN_ROLE_ID,
         'admin_user_ids' => array_values(array_filter(array_map('trim', explode(',', DISCORD_ADMIN_USER_IDS)), 'ctype_digit')),
     ];

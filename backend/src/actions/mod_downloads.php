@@ -3,12 +3,14 @@ declare(strict_types=1);
 
 require_once __DIR__ . '/../mod_link.php';
 require_once __DIR__ . '/hub_login.php';
+require_once __DIR__ . '/mod_version_edit.php';
+require_once __DIR__ . '/mod_installs.php';
 
 // Mod-Download für den EM4 Dispatch Hub. Eine Version besteht aus dem Zielmanifest
 // (alle Dateien des Mod-Ordners mit Herkunft "base" oder "mod"), der Hashliste
 // des AUBMP, gegen das gebaut wurde, und den Versionshinweisen. Auf dem Server
-// liegen nur die Dateien mit Herkunft "mod", inhaltsadressiert unter ihrem
-// SHA-256. Hochgeladen wird mit EM4DispatchHub.exe --publish und Betreiberschlüssel.
+// liegen die Dateien mit Herkunft "mod", auf Wunsch auch die aus AUBMP, inhaltsadressiert
+// unter ihrem SHA-256. Hochgeladen wird mit EM4DispatchHub.exe --publish und Betreiberschlüssel.
 
 const MOD_CHUNK_BYTES = 50 * 1024 * 1024;
 const MOD_LINK_SECONDS = 2 * 3600;
@@ -139,11 +141,12 @@ function mod_manifest_mod_hashes(array $manifest): array {
     return $hashes;
 }
 
-// Das Manifest für den Hub: jede Mod-Datei mit signiertem Link.
-function mod_manifest_with_links(array $manifest, string $base_url, string $key, int $now): array {
+// Das Manifest für den Hub: jede Mod-Datei mit signiertem Link. Mit $standalone auch die
+// Dateien aus AUBMP, die der Hub nur lädt, wenn er sie beim Spieler nicht findet.
+function mod_manifest_with_links(array $manifest, string $base_url, string $key, int $now, bool $standalone = false): array {
     $expires = $now + MOD_LINK_SECONDS;
     foreach ($manifest['files'] as &$file) {
-        if ($file['origin'] === 'mod') $file['url'] = mod_link_url($base_url, $file['sha256'], $expires, $key);
+        if ($standalone || $file['origin'] === 'mod') $file['url'] = mod_link_url($base_url, $file['sha256'], $expires, $key);
     }
     unset($file);
     $manifest['links_expire_at'] = $expires;
@@ -234,12 +237,6 @@ function mod_assemble_upload(string $store, string $sha256, int $size, int $chun
 
 // ---------------------------------------------------------------- Datenbank
 
-function mod_file_known(PDO $pdo, string $store, string $sha256): bool {
-    $stmt = $pdo->prepare('SELECT 1 FROM mod_files WHERE sha256 = ?');
-    $stmt->execute([$sha256]);
-    return (bool)$stmt->fetchColumn() && is_file(mod_store_path($store, $sha256));
-}
-
 function mod_missing_files(PDO $pdo, array $hashes): array {
     $missing = [];
     foreach (array_chunk(array_keys($hashes), 500) as $chunk) {
@@ -316,7 +313,7 @@ function mod_catalog(PDO $pdo, array $codes, array $roles = []): array {
         FROM mod_channels c LEFT JOIN mods m ON m.mod_id = c.mod_id
         WHERE $where ORDER BY c.mod_id, c.is_public DESC, c.name");
     $stmt->execute([...$code_channels, ...$roles]);
-    $latest = $pdo->prepare("SELECT version, folder, base_folder, base_label, notes, published_at, file_count, total_bytes, download_bytes
+    $latest = $pdo->prepare("SELECT version, folder, base_folder, base_label, notes, published_at, file_count, total_bytes, download_bytes, standalone, base_bytes
         FROM mod_versions WHERE channel_id = ? AND status = 'published'
         ORDER BY published_at DESC, id DESC");
     $of_mod = $pdo->prepare("SELECT v.version, v.notes, v.published_at, c.name AS channel
@@ -346,6 +343,8 @@ function mod_catalog(PDO $pdo, array $codes, array $roles = []): array {
                 'file_count' => (int)$version['file_count'],
                 'total_bytes' => (int)$version['total_bytes'],
                 'download_bytes' => (int)$version['download_bytes'],
+                // Download ohne AUBMP; null, solange die Version nur mit AUBMP geht.
+                'standalone_bytes' => $version['standalone'] ? (int)$version['download_bytes'] + (int)$version['base_bytes'] : null,
             ],
             'versions' => array_map('strval', array_column($published, 'version')),
             'history' => mod_channel_history((string)$channel['name'], (string)$version['version'], $of_mod->fetchAll(PDO::FETCH_ASSOC)),
@@ -398,10 +397,54 @@ function cleanup_mod_store(PDO $pdo, string $store, DateTimeImmutable $now): int
     foreach ($stmt->fetchAll(PDO::FETCH_COLUMN) as $sha) {
         if (isset($referenced[$sha])) continue;
         @unlink(mod_store_path($store, (string)$sha));
+        @unlink(mod_store_packed_path($store, (string)$sha));
         $pdo->prepare('DELETE FROM mod_files WHERE sha256 = ?')->execute([$sha]);
         $removed++;
     }
     return $removed;
+}
+
+const MOD_PACK_SECONDS = 90;
+
+// Packt Dateien im Speicher, die noch ungepackt liegen. Das Original geht erst weg, wenn die
+// gepackte Fassung wieder denselben SHA-256 ergibt. $seconds begrenzt einen Lauf des Aufräumjobs.
+function pack_mod_store(PDO $pdo, string $store, int $seconds = MOD_PACK_SECONDS): int {
+    if (!is_file(mod_store_pack_marker($store))) return 0;
+    $until = microtime(true) + $seconds;
+    $done = $pdo->prepare('UPDATE mod_files SET packed_bytes = ? WHERE sha256 = ?');
+    $packed = 0;
+    foreach ($pdo->query('SELECT sha256 FROM mod_files WHERE packed_bytes IS NULL')->fetchAll(PDO::FETCH_COLUMN) as $sha) {
+        if (microtime(true) >= $until) break;
+        $source = mod_store_path($store, (string)$sha);
+        $target = mod_store_packed_path($store, (string)$sha);
+        if (is_file($source)) {
+            $temp = $target . '.' . bin2hex(random_bytes(4)) . '.tmp';
+            if (!mod_pack_file($source, $temp, (string)$sha) || !rename($temp, $target)) {
+                @unlink($temp);
+                error_log("[aublst] $sha ließ sich nicht packen");
+                continue;
+            }
+        } elseif (!is_file($target)) {
+            continue;
+        }
+        $done->execute([filesize($target), $sha]);
+        @unlink($source);
+        $packed++;
+    }
+    return $packed;
+}
+
+function mod_pack_file(string $source, string $target, string $sha256): bool {
+    $in = @fopen($source, 'rb');
+    $out = @gzopen($target, 'wb6');
+    if ($in === false || $out === false) return false;
+    $complete = true;
+    while ($complete && !feof($in)) {
+        $data = (string)fread($in, 1024 * 1024);
+        $complete = gzwrite($out, $data) === strlen($data);
+    }
+    fclose($in);
+    return gzclose($out) && $complete && hash_equals($sha256, (string)@hash_file('sha256', 'compress.zlib://' . $target));
 }
 
 // ---------------------------------------------------------------- Actions
@@ -485,7 +528,7 @@ function action_mod_manifest(PDO $pdo): void {
         $row = mod_published_version($pdo, mod_path_param('mod_id'), mod_path_param('version'), mod_request_codes(), mod_request_login($pdo)['roles']);
         if (!$row) throw new ModRequestError(404, 'Diese Version gibt es nicht oder der Zugangscode fehlt.');
         $manifest = json_decode((string)gzdecode((string)$row['manifest']), true);
-        $manifest = mod_manifest_with_links($manifest, DL_BASE_URL, DL_SIGNING_KEY, time());
+        $manifest = mod_manifest_with_links($manifest, DL_BASE_URL, DL_SIGNING_KEY, time(), (bool)$row['standalone']);
         respond_json(200, [
             'mod_id' => (string)$row['mod_id'],
             'version' => (string)$row['version'],
@@ -642,6 +685,8 @@ function action_mod_version_create(PDO $pdo): void {
                 array_sum(array_column($manifest['files'], 'size')),
                 array_sum($hashes),
             ]);
+        // Hat der Hub die Dateien aus AUBMP mit hochgeladen, bleiben sie erhalten. Freigegeben wird in der Verwaltung.
+        mod_version_attach_base($pdo, (int)$pdo->lastInsertId());
         $pdo->commit();
         respond_json(200, ['ok' => true, 'mod_id' => $mod_id, 'version' => $version, 'channel' => $channel, 'status' => 'draft']);
     });
@@ -783,15 +828,15 @@ function mod_discord_post(array $message): ?string {
 // Hub und Zentrale veröffentlichen beide hierüber. Gemeldet wird nur beim ersten
 // Veröffentlichen, nicht nach Zurückziehen. Ein Discord-Fehler hält die
 // Veröffentlichung nicht auf, er kommt zurück und bleibt an der Version stehen.
-function mod_publish_version(PDO $pdo, int $id, ?callable $post = null): ?string {
-    $first = $pdo->prepare("UPDATE mod_versions SET status = 'published', published_at = CURRENT_TIMESTAMP
+function mod_publish_version(PDO $pdo, int $id, ?callable $post = null, bool $quiet = false): ?string {
+    $first = $pdo->prepare("UPDATE mod_versions SET status = 'published', published_at = CURRENT_TIMESTAMP, publish_at = NULL
         WHERE id = ? AND published_at IS NULL");
     $first->execute([$id]);
     if ($first->rowCount() === 0) {
         $pdo->prepare("UPDATE mod_versions SET status = 'published' WHERE id = ?")->execute([$id]);
         return null;
     }
-    return mod_announce_version($pdo, $id, $post);
+    return $quiet ? null : mod_announce_version($pdo, $id, $post);
 }
 
 function mod_announce_version(PDO $pdo, int $id, ?callable $post = null): ?string {
@@ -813,7 +858,8 @@ function mod_announce_version(PDO $pdo, int $id, ?callable $post = null): ?strin
 function mod_admin_releases(PDO $pdo): array {
     $channels = $pdo->query('SELECT id, mod_id, name, is_public, discord_role_id, created_at
         FROM mod_channels ORDER BY mod_id, is_public DESC, name')->fetchAll(PDO::FETCH_ASSOC);
-    $versions = $pdo->query('SELECT id, channel_id, version, base_label, notes, status, file_count, total_bytes, download_bytes, created_at, published_at, discord_error
+    $versions = $pdo->query('SELECT id, channel_id, version, base_label, notes, status, file_count, total_bytes, download_bytes, created_at, published_at, discord_error,
+            internal_note, publish_at, publish_quiet, standalone, base_bytes
         FROM mod_versions ORDER BY created_at DESC, id DESC')->fetchAll(PDO::FETCH_ASSOC);
     $by_channel = [];
     foreach ($versions as $v) {
@@ -829,6 +875,11 @@ function mod_admin_releases(PDO $pdo): array {
             'created_at' => (string)$v['created_at'],
             'published_at' => $v['published_at'] !== null ? (string)$v['published_at'] : null,
             'discord_error' => $v['discord_error'] !== null ? (string)$v['discord_error'] : null,
+            'internal_note' => (string)$v['internal_note'],
+            'publish_at' => $v['publish_at'] !== null ? (string)$v['publish_at'] : null,
+            'publish_quiet' => (bool)$v['publish_quiet'],
+            'standalone' => (bool)$v['standalone'],
+            'base_bytes' => $v['base_bytes'] !== null ? (int)$v['base_bytes'] : null,
         ];
     }
     $codes = [];
@@ -842,7 +893,7 @@ function mod_admin_releases(PDO $pdo): array {
     }
     $names = [];
     foreach ($pdo->query('SELECT mod_id, name FROM mods WHERE name IS NOT NULL')->fetchAll(PDO::FETCH_ASSOC) as $m) $names[(string)$m['mod_id']] = (string)$m['name'];
-    $store = $pdo->query('SELECT COUNT(*) AS files, COALESCE(SUM(size), 0) AS bytes FROM mod_files')->fetch(PDO::FETCH_ASSOC);
+    $store = $pdo->query('SELECT COUNT(*) AS files, COALESCE(SUM(COALESCE(packed_bytes, size)), 0) AS bytes FROM mod_files')->fetch(PDO::FETCH_ASSOC);
     return [
         'enabled' => MOD_STORE_DIR !== '' && DL_SIGNING_KEY !== '',
         'store' => ['files' => (int)$store['files'], 'bytes' => (int)$store['bytes']],
@@ -976,7 +1027,7 @@ function action_admin_mod_version_notes(PDO $pdo): void {
 
 // Befördern: dieselbe Version mit denselben Dateien zusätzlich in einem anderen Kanal
 // derselben Mod veröffentlichen. Nichts wird neu hochgeladen; Stabil meldet sich bei Discord.
-function mod_version_copy(PDO $pdo, int $version_id, int $channel_id, ?callable $post = null): ?string {
+function mod_version_copy(PDO $pdo, int $version_id, int $channel_id, ?callable $post = null, bool $quiet = false): ?string {
     $stmt = $pdo->prepare('SELECT * FROM mod_versions WHERE id = ?');
     $stmt->execute([$version_id]);
     $source = $stmt->fetch(PDO::FETCH_ASSOC);
@@ -998,20 +1049,21 @@ function mod_version_copy(PDO $pdo, int $version_id, int $channel_id, ?callable 
     $pdo->prepare('DELETE FROM mod_versions WHERE channel_id = ? AND version = ?')->execute([$channel_id, $source['version']]);
     // Gleich veröffentlicht, damit kein halber Entwurf liegen bleibt, wenn die Discord-Meldung hängt.
     $pdo->prepare("INSERT INTO mod_versions
-        (channel_id, mod_id, version, folder, base_folder, base_label, notes, manifest, mod_hashes, file_count, total_bytes, download_bytes, status, published_at)
-        VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'published', CURRENT_TIMESTAMP)")
+        (channel_id, mod_id, version, folder, base_folder, base_label, notes, manifest, mod_hashes, file_count, total_bytes, download_bytes, internal_note, standalone, base_bytes, status, published_at)
+        VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'published', CURRENT_TIMESTAMP)")
         ->execute([
             $channel_id, $source['mod_id'], $source['version'], $source['folder'], $source['base_folder'], $source['base_label'],
             $source['notes'], $source['manifest'], $source['mod_hashes'], $source['file_count'], $source['total_bytes'], $source['download_bytes'],
+            $source['internal_note'], $source['standalone'], $source['base_bytes'],
         ]);
-    return mod_announce_version($pdo, (int)$pdo->lastInsertId(), $post);
+    return $quiet ? null : mod_announce_version($pdo, (int)$pdo->lastInsertId(), $post);
 }
 
 function action_admin_mod_version_copy(PDO $pdo): void {
     require_operator_key($pdo);
     mod_respond(static function () use ($pdo): void {
         $data = get_json_input();
-        $error = mod_version_copy($pdo, (int)($data['version_id'] ?? 0), (int)($data['channel_id'] ?? 0));
+        $error = mod_version_copy($pdo, (int)($data['version_id'] ?? 0), (int)($data['channel_id'] ?? 0), null, (bool)($data['quiet'] ?? false));
         respond_json(200, ['ok' => true, 'discord_error' => $error]);
     });
 }
@@ -1039,17 +1091,18 @@ function action_admin_mod_version_status(PDO $pdo): void {
     if (!in_array($status, ['published', 'withdrawn'], true)) respond_json(400, ['error' => 'status muss published oder withdrawn sein.']);
     $id = (int)($data['version_id'] ?? 0);
     $error = null;
-    if ($status === 'published') $error = mod_publish_version($pdo, $id);
+    if ($status === 'published') $error = mod_publish_version($pdo, $id, null, (bool)($data['quiet'] ?? false));
     else $pdo->prepare("UPDATE mod_versions SET status = 'withdrawn' WHERE id = ?")->execute([$id]);
     respond_json(200, ['ok' => true, 'status' => $status, 'discord_error' => $error]);
 }
 
 function action_admin_mod_version_announce(PDO $pdo): void {
     require_operator_key($pdo);
-    $stmt = $pdo->prepare("SELECT id FROM mod_versions WHERE id = ? AND status = 'published' AND discord_error IS NOT NULL");
-    $stmt->execute([(int)(get_json_input()['version_id'] ?? 0)]);
+    // Auch ohne Fehler: eine still veröffentlichte Version lässt sich so nachmelden.
+    $stmt = $pdo->prepare("SELECT v.id FROM mod_versions v JOIN mod_channels c ON c.id = v.channel_id WHERE v.id = ? AND v.status = 'published' AND c.name = ?");
+    $stmt->execute([(int)(get_json_input()['version_id'] ?? 0), MOD_ANNOUNCED_CHANNEL]);
     $id = $stmt->fetchColumn();
-    if ($id === false) respond_json(409, ['error' => 'Für diese Version steht keine Discord-Meldung aus.']);
+    if ($id === false) respond_json(409, ['error' => 'Bei Discord melden sich nur veröffentlichte Versionen in Stable.']);
     $error = mod_announce_version($pdo, (int)$id);
     if ($error !== null) respond_json(502, ['error' => "Discord-Meldung fehlgeschlagen: $error"]);
     respond_json(200, ['ok' => true]);

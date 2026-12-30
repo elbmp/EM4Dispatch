@@ -66,7 +66,7 @@
               <code>{session.token}</code>
               {#if session.has_pin}<span class="hint">mit PIN</span>{/if}
             </td>
-            <td>{session.mod_id ?? '–'}</td>
+            <td>{session.mod_id ?? 'unbekannt'}</td>
             <td>{formatLogTime(session.last_activity_at)}</td>
             <td>{formatLogTime(session.created_at)}</td>
             <td class="number">{session.players}</td>
@@ -101,7 +101,7 @@
   table {
     width: 100%;
     border-collapse: collapse;
-    font-size: 13px;
+    font-size: 15px;
   }
   th,
   td {
@@ -128,11 +128,11 @@
   .error {
     margin: 0;
     color: var(--danger-text);
-    font-size: 13px;
+    font-size: 15px;
   }
   .hint {
     margin: 0;
     color: var(--text-dim);
-    font-size: 13px;
+    font-size: 15px;
   }
 </style>

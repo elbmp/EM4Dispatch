@@ -1,7 +1,7 @@
 import { cleanup, fireEvent, render, screen, within } from '@testing-library/svelte';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import AdminDownloads from './AdminDownloads.svelte';
-import type { AdminModReleases, AdminModVersion, DiscordRole } from '../../lib/admin';
+import type { AdminModReleases, AdminModVersion, DiscordRole, ModVersionDetail } from '../../lib/admin';
 import { answerConfirm } from '../../lib/state.svelte';
 
 const fetchMock = vi.fn();
@@ -37,7 +37,31 @@ function version(id: number, number: string, status: AdminModVersion['status'], 
     created_at: '2026-12-09 21:00:00',
     published_at: status === 'draft' ? null : '2026-12-09 21:05:00',
     discord_error: null,
+    internal_note: '',
+    publish_at: null,
+    publish_quiet: false,
+    standalone: false,
+    base_bytes: null,
   };
+}
+
+const detail: ModVersionDetail = {
+  stored_bytes: 90 * 1024 * 1024,
+  own_bytes: 0,
+  installs: { new: 3, update: 14 },
+  compared_with: { id: 4, version: '0.4.0', channel: 'Testing' },
+  files: {
+    changed: [{ path: 'Units/WLF.e4p', size: 2048, old_size: 1024 }],
+    added: [{ path: 'Sounds/gong.wav', size: 4096 }],
+    removed: [],
+  },
+};
+
+async function openVersion(number: string): Promise<void> {
+  await screen.findByText('Mirco');
+  const row = [...document.querySelectorAll<HTMLElement>('tr, .draft')].find((node) => node.textContent?.includes(number))!;
+  await fireEvent.click(within(row).getByRole('button', { name: 'Bearbeiten' }));
+  await screen.findByRole('heading', { name: number });
 }
 
 let releases: AdminModReleases;
@@ -67,6 +91,7 @@ beforeEach(() => {
   fetchMock.mockImplementation((url: string) => {
     const action = actionOf([url]);
     if (action === 'admin_mod_releases') return Promise.resolve(jsonResponse(200, releases));
+    if (action === 'admin_mod_version_detail') return Promise.resolve(jsonResponse(200, detail));
     if (action === 'admin_discord_roles') return Promise.resolve(jsonResponse(200, { roles }));
     if (action === 'admin_mod_code_create') return Promise.resolve(jsonResponse(200, { ok: true, code: 'K7QM-2XPA-9DFR' }));
     return Promise.resolve(jsonResponse(200, { ok: true }));
@@ -84,12 +109,11 @@ describe('Downloads in der Zentrale', () => {
     render(AdminDownloads, { key: 'geheim' });
 
     await screen.findByRole('heading', { name: 'Auenburg+' });
-    expect(screen.getByText(/Entwurf/).textContent).toContain('0.4.2 für Testing');
-    expect(screen.getByText('Öffentlich')).toBeTruthy();
-    expect(screen.getByText('Privat')).toBeTruthy();
+    expect(screen.getByText(/Entwurf/).textContent).toContain('0.4.2 für Beta');
+    expect(screen.getAllByRole('switch').map((node) => node.getAttribute('aria-checked'))).toEqual(['true', 'false']);
     expect(screen.getByText('Mirco')).toBeTruthy();
     expect(screen.getByText('noch nie')).toBeTruthy();
-    expect(screen.getByText('auch in Stabil')).toBeTruthy();
+    expect(screen.getByText('auch in Stable')).toBeTruthy();
   });
 
   it('veröffentlicht einen Entwurf aus dem Hub', async () => {
@@ -98,14 +122,14 @@ describe('Downloads in der Zentrale', () => {
 
     await fireEvent.click(screen.getByRole('button', { name: 'Veröffentlichen' }));
 
-    expect(await sent('admin_mod_version_status')).toEqual({ operator_key: 'geheim', version_id: 6, status: 'published' });
+    expect(await sent('admin_mod_version_status')).toEqual({ operator_key: 'geheim', version_id: 6, status: 'published', quiet: false });
   });
 
   it('erzeugt einen benannten Code und zeigt ihn einmal', async () => {
     render(AdminDownloads, { key: 'geheim' });
     await screen.findByText('Mirco');
 
-    await fireEvent.input(screen.getByLabelText('Name für den neuen Code in Testing'), { target: { value: 'Tim' } });
+    await fireEvent.input(screen.getByLabelText('Name für den neuen Code in Beta'), { target: { value: 'Tim' } });
     await fireEvent.click(screen.getByRole('button', { name: 'Code erzeugen' }));
 
     const status = await screen.findByRole('status');
@@ -128,7 +152,7 @@ describe('Downloads in der Zentrale', () => {
     roles = [{ id: '123456789012345678', name: 'Tester' }];
     render(AdminDownloads, { key: 'geheim' });
 
-    const select = await screen.findByLabelText('Discord-Rolle für Testing');
+    const select = await screen.findByLabelText('Discord-Rolle für Beta');
     await fireEvent.change(select, { target: { value: '123456789012345678' } });
 
     expect(await sent('admin_mod_channel_update')).toEqual({ operator_key: 'geheim', channel_id: 2, discord_role_id: '123456789012345678' });
@@ -137,7 +161,7 @@ describe('Downloads in der Zentrale', () => {
   it('nimmt ohne Bot die Rollen-ID von Hand', async () => {
     render(AdminDownloads, { key: 'geheim' });
 
-    const input = await screen.findByLabelText('Discord-Rolle (ID) für Testing');
+    const input = await screen.findByLabelText('Discord-Rolle (ID) für Beta');
     await fireEvent.input(input, { target: { value: '123456789012345678' } });
     await fireEvent.click(screen.getByRole('button', { name: 'Speichern' }));
 
@@ -148,27 +172,71 @@ describe('Downloads in der Zentrale', () => {
     render(AdminDownloads, { key: 'geheim' });
     await screen.findByText('Mirco');
 
-    await fireEvent.click(screen.getByRole('button', { name: 'Nach Stabil' }));
+    await fireEvent.click(screen.getByRole('button', { name: 'Nach Stable' }));
     answerConfirm(true);
 
-    expect(await sent('admin_mod_version_copy')).toEqual({ operator_key: 'geheim', version_id: 5, channel_id: 1 });
+    expect(await sent('admin_mod_version_copy')).toEqual({ operator_key: 'geheim', version_id: 5, channel_id: 1, quiet: false });
   });
 
   it('ändert Hinweise mit Vorschau', async () => {
     render(AdminDownloads, { key: 'geheim' });
-    await screen.findByText('Mirco');
+    await openVersion('0.4.1');
+    const preview = screen.getByLabelText('Vorschau');
+    expect(within(preview).getByRole('heading', { name: 'Neu' })).toBeTruthy();
+    expect(within(preview).getByText('Busbahnhof')).toBeTruthy();
 
-    const row = screen.getByText('0.4.1').closest('tr')!;
-    await fireEvent.click(within(row).getByRole('button', { name: 'Hinweise' }));
-    const dialog = screen.getByRole('dialog', { name: 'Hinweise zu 0.4.1 (Testing)' });
-    expect(within(dialog).getByRole('heading', { name: 'Neu' })).toBeTruthy();
-    expect(within(dialog).getByText('Busbahnhof')).toBeTruthy();
-
-    await fireEvent.input(within(dialog).getByLabelText('Versionshinweise'), { target: { value: '# Behoben\n- WLF' } });
-    expect(within(dialog).getByRole('heading', { name: 'Behoben' })).toBeTruthy();
-    await fireEvent.click(within(dialog).getByRole('button', { name: 'Speichern' }));
+    await fireEvent.input(screen.getByLabelText('Versionshinweise'), { target: { value: '# Behoben\n- WLF' } });
+    expect(within(preview).getByRole('heading', { name: 'Behoben' })).toBeTruthy();
+    await fireEvent.click(screen.getByRole('button', { name: 'Hinweise speichern' }));
 
     expect(await sent('admin_mod_version_notes')).toEqual({ operator_key: 'geheim', version_id: 5, notes: '# Behoben\n- WLF' });
+  });
+
+  it('zeigt geänderte Dateien und filtert sie', async () => {
+    render(AdminDownloads, { key: 'geheim' });
+    await openVersion('0.4.1');
+
+    expect(await screen.findByText('Units/WLF.e4p')).toBeTruthy();
+    await fireEvent.click(screen.getByRole('button', { name: 'Neu 1' }));
+    expect(screen.getByText('Sounds/gong.wav')).toBeTruthy();
+    await fireEvent.input(screen.getByLabelText('Dateien filtern'), { target: { value: 'wlf' } });
+    expect(screen.getByText('Keine Datei gefunden.')).toBeTruthy();
+    expect(screen.queryByRole('heading', { name: 'Entwurf' })).toBeNull();
+  });
+
+  it('plant einen Entwurf und verliert Ungespeichertes nicht ohne Rückfrage', async () => {
+    render(AdminDownloads, { key: 'geheim' });
+    await openVersion('0.4.2');
+
+    await fireEvent.input(screen.getByLabelText('Automatisch veröffentlichen'), { target: { value: '2027-01-02T05:00' } });
+    await fireEvent.change(screen.getByLabelText('Kanal'), { target: { value: '1' } });
+    await fireEvent.click(await screen.findByLabelText('Ohne Meldung bei Discord'));
+
+    await fireEvent.click(screen.getByRole('button', { name: 'Zurück' }));
+    answerConfirm(false);
+    await fireEvent.click(await screen.findByRole('button', { name: 'Entwurf speichern' }));
+    expect(await sent('admin_mod_version_update')).toEqual({
+      operator_key: 'geheim',
+      version_id: 6,
+      version: '0.4.2',
+      channel_id: 1,
+      publish_at: '2027-01-02T05:00',
+      publish_quiet: true,
+    });
+  });
+
+  it('erlaubt die Installation ohne AUBMP erst nach Rückfrage', async () => {
+    render(AdminDownloads, { key: 'geheim' });
+    await openVersion('0.4.1');
+
+    await fireEvent.click(screen.getByRole('switch', { name: 'Erlaubt' }));
+    answerConfirm(false);
+    await vi.waitFor(() => expect(screen.getByRole('switch', { name: 'Erlaubt' })).toHaveProperty('disabled', false));
+    expect(bodyOf('admin_mod_version_update')).toBeUndefined();
+
+    await fireEvent.click(screen.getByRole('switch', { name: 'Erlaubt' }));
+    answerConfirm(true);
+    expect(await sent('admin_mod_version_update')).toEqual({ operator_key: 'geheim', version_id: 5, standalone: true });
   });
 
   it('legt einen Kanal an und benennt die Mod um', async () => {

@@ -34,7 +34,7 @@ describe('Messwerte in der Zentrale', () => {
     expect(JSON.parse(fetchMock.mock.calls[0][1].body)).toEqual({ operator_key: 'geheim' });
     const rows = [...document.querySelectorAll('tbody tr')].map((row) => [...row.querySelectorAll('td')].map((cell) => cell.textContent?.trim()).join(' '));
     expect(rows[0]).toBe('05.09. 3 2.5 5 120 ms 300 ms 4');
-    expect(rows[1]).toBe('04.09. 1 – – – – –');
+    expect(rows[1]).toBe('04.09. 1 0 0 0 0 0');
     expect(document.querySelectorAll('.bars')).toHaveLength(3);
   });
 

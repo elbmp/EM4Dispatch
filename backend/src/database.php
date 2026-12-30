@@ -81,11 +81,14 @@ function cleanup_expired_data(PDO $pdo): array {
     $stmt->execute();
     $sessions = $stmt->rowCount();
     $pdo->exec("DELETE FROM auth_rate_limits WHERE updated_at < (NOW() - INTERVAL 1 DAY)");
+    refresh_hub_releases($pdo, $now);
     return [
         'sessions' => $sessions,
         'session_log' => delete_expired_session_log($pdo, $now),
         'mod_files' => MOD_STORE_DIR !== '' ? cleanup_mod_store($pdo, MOD_STORE_DIR, $now) : 0,
         'hub_logins' => delete_expired_hub_logins($pdo, time()),
+        'published' => publish_due_versions($pdo, $now),
+        'packed' => MOD_STORE_DIR !== '' ? pack_mod_store($pdo, MOD_STORE_DIR) : 0,
     ];
 }
 

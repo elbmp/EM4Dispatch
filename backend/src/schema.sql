@@ -420,6 +420,11 @@ CREATE TABLE IF NOT EXISTS mod_versions (
   created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
   published_at TIMESTAMP NULL DEFAULT NULL,
   discord_error VARCHAR(500) NULL,
+  internal_note TEXT NULL,
+  publish_at DATETIME NULL,
+  publish_quiet TINYINT(1) NOT NULL DEFAULT 0,
+  standalone TINYINT(1) NOT NULL DEFAULT 0,
+  base_bytes BIGINT NULL,
   UNIQUE KEY uniq_mod_channel_version (channel_id, version),
   INDEX idx_mod_version_number (mod_id, version),
   INDEX idx_mod_version_channel (channel_id, status, published_at),
@@ -429,7 +434,8 @@ CREATE TABLE IF NOT EXISTS mod_versions (
 CREATE TABLE IF NOT EXISTS mod_files (
   sha256 CHAR(64) PRIMARY KEY,
   size BIGINT NOT NULL,
-  created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+  created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+  packed_bytes BIGINT NULL
 ) ENGINE=InnoDB;
 
 CREATE TABLE IF NOT EXISTS mod_uploads (
@@ -474,4 +480,21 @@ CREATE TABLE IF NOT EXISTS admin_sessions (
   created_at DATETIME NOT NULL,
   expires_at DATETIME NOT NULL,
   INDEX idx_admin_session_user (discord_id)
+) ENGINE=InnoDB;
+
+CREATE TABLE IF NOT EXISTS mod_installs (
+  day DATE NOT NULL,
+  mod_id VARCHAR(64) NOT NULL,
+  version VARCHAR(32) NOT NULL,
+  channel VARCHAR(40) NOT NULL,
+  kind ENUM('new','update') NOT NULL,
+  installs INT NOT NULL DEFAULT 0,
+  PRIMARY KEY (day, mod_id, version, channel, kind)
+) ENGINE=InnoDB;
+
+CREATE TABLE IF NOT EXISTS hub_releases (
+  version VARCHAR(32) PRIMARY KEY,
+  published_at DATETIME NOT NULL,
+  downloads INT NOT NULL DEFAULT 0,
+  fetched_at DATETIME NOT NULL
 ) ENGINE=InnoDB;

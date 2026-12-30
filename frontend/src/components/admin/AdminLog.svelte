@@ -125,14 +125,14 @@
   }
   h2 {
     margin: 0;
-    font-size: 13px;
+    font-size: 15px;
     font-weight: 600;
   }
   .log-head label {
     display: flex;
     align-items: center;
     gap: 6px;
-    font-size: 12px;
+    font-size: 14px;
     color: var(--text-dim);
   }
   details {
@@ -145,7 +145,7 @@
     align-items: baseline;
     gap: 4px 10px;
     cursor: pointer;
-    font-size: 13px;
+    font-size: 15px;
   }
   /* display: flex nimmt dem summary das Dreieck */
   summary::before {
@@ -159,7 +159,7 @@
     padding: 2px 8px;
     border: 1px solid var(--danger-text);
     border-radius: var(--radius);
-    font-size: 12px;
+    font-size: 14px;
     color: var(--danger-text);
   }
   .crash {
@@ -172,7 +172,7 @@
     border: 1px solid var(--border);
     border-radius: var(--radius);
     background: var(--bg);
-    font-size: 13px;
+    font-size: 15px;
   }
   .crash .hint {
     margin-right: auto;
@@ -181,7 +181,7 @@
     margin: 8px 0 0;
     padding: 0;
     list-style: none;
-    font-size: 12px;
+    font-size: 14px;
   }
   li {
     display: grid;
@@ -208,12 +208,12 @@
   .error {
     margin: 0;
     color: var(--danger-text);
-    font-size: 13px;
+    font-size: 15px;
   }
   .hint {
     margin: 0;
     color: var(--text-dim);
-    font-size: 13px;
+    font-size: 15px;
   }
   @media (max-width: 720px) {
     li {

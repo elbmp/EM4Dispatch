@@ -23,3 +23,14 @@ function mod_link_valid(string $sha256, string $expires, string $signature, stri
 function mod_store_path(string $store, string $sha256): string {
     return $store . '/' . substr($sha256, 0, 2) . '/' . $sha256;
 }
+
+// Der Aufräumjob ersetzt jede Datei durch ihre gepackte Fassung, siehe pack_mod_store().
+function mod_store_packed_path(string $store, string $sha256): string {
+    return mod_store_path($store, $sha256) . '.gz';
+}
+
+// Legt deployment/dl/index.php an, sobald sie gepackte Dateien ausliefern kann. Vorher
+// packt der Aufräumjob nichts, sonst fände eine alte index.php die Dateien nicht mehr.
+function mod_store_pack_marker(string $store): string {
+    return $store . '/.gepackt';
+}

@@ -34,7 +34,7 @@ describe('Betreiber-Kennzahlen', () => {
     expect(formatMetric('state_load_ms', 119.6)).toBe('120 ms');
     expect(formatMetric('active_events', 2.5)).toBe('2.5');
     expect(formatMetric('events_created', 3)).toBe('3');
-    expect(formatMetric('events_created', undefined)).toBe('–');
+    expect(formatMetric('events_created', undefined)).toBe('0');
     expect(formatDay('2026-09-05')).toBe('05.09.');
   });
 
@@ -74,9 +74,9 @@ describe('Zentrale', () => {
   });
 
   it('nennt Bildgrößen in kB und MB', () => {
-    expect(formatBytes(0)).toBe('–');
+    expect(formatBytes(0)).toBe('0 Byte');
     expect(formatBytes(2048)).toBe('2 kB');
-    expect(formatBytes(3 * 1024 * 1024)).toBe('3.0 MB');
+    expect(formatBytes(3 * 1024 * 1024)).toBe('3,0 MB');
   });
 });
 

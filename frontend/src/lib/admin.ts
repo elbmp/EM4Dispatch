@@ -195,7 +195,7 @@ export function metricSeries(days: MetricsDay[], name: MetricName, field: 'sum' 
 }
 
 export function formatMetric(name: MetricName, value: number | undefined): string {
-  if (value === undefined) return '–';
+  if (value === undefined) return '0';
   if (name === 'state_load_ms') return `${Math.round(value)} ms`;
   return Number.isInteger(value) ? String(value) : value.toFixed(1);
 }
@@ -271,9 +271,10 @@ export function readImageFile(file: File): Promise<{ base64: string; mime: strin
 }
 
 export function formatBytes(bytes: number): string {
-  if (bytes <= 0) return '–';
+  if (bytes <= 0) return '0 Byte';
   if (bytes < 1024 * 1024) return `${Math.round(bytes / 1024)} kB`;
-  return `${(bytes / 1024 / 1024).toFixed(1)} MB`;
+  const [value, unit] = bytes < 1024 ** 3 ? [bytes / 1024 ** 2, 'MB'] : [bytes / 1024 ** 3, 'GB'];
+  return `${value.toLocaleString('de-DE', { minimumFractionDigits: 1, maximumFractionDigits: 1 })} ${unit}`;
 }
 
 // Der Routing-Editor liegt auf der Hauptseite und läuft nur lokal gegen die
@@ -330,6 +331,14 @@ export const MOD_VERSION_STATUS_LABELS: Record<ModVersionStatus, string> = {
   withdrawn: 'Zurückgezogen',
 };
 
+// Wie MOD_ANNOUNCED_CHANNEL im Backend: nur dieser Kanal meldet sich bei Discord.
+export const ANNOUNCED_CHANNEL = 'Stabil';
+
+// Der Hub speichert die alten Namen, gezeigt werden überall Stable und Beta.
+export function channelLabel(name: string): string {
+  return { Stabil: 'Stable', Test: 'Beta', Testing: 'Beta' }[name] ?? name;
+}
+
 export interface AdminModVersion {
   id: number;
   version: string;
@@ -343,6 +352,28 @@ export interface AdminModVersion {
   published_at: string | null;
   /** Fehler der Discord-Meldung, bis sie doch gesendet ist. */
   discord_error: string | null;
+  /** Nur in der Verwaltung sichtbar. */
+  internal_note: string;
+  publish_at: string | null;
+  publish_quiet: boolean;
+  /** Der Hub darf fehlende Dateien aus AUBMP vom Server laden. */
+  standalone: boolean;
+  /** Größe dieser Dateien, null solange sie nicht auf dem Server liegen. */
+  base_bytes: number | null;
+}
+
+export interface ModFileChange {
+  path: string;
+  size: number;
+  old_size?: number;
+}
+
+export interface ModVersionDetail {
+  stored_bytes: number;
+  own_bytes: number;
+  installs: Record<InstallKind, number>;
+  compared_with: { id: number; version: string; channel: string } | null;
+  files: Record<'changed' | 'added' | 'removed', ModFileChange[]> | null;
 }
 
 export interface AdminModCode {
@@ -414,16 +445,28 @@ export async function deleteChannelCode(key: string, codeId: number): Promise<vo
   await operatorPost('admin_mod_code_delete', key, { code_id: codeId });
 }
 
-export async function setModVersionStatus(key: string, versionId: number, status: 'published' | 'withdrawn'): Promise<void> {
-  await operatorPost('admin_mod_version_status', key, { version_id: versionId, status });
+export async function setModVersionStatus(key: string, versionId: number, status: 'published' | 'withdrawn', quiet = false): Promise<void> {
+  await operatorPost('admin_mod_version_status', key, { version_id: versionId, status, quiet });
 }
 
 export async function setModVersionNotes(key: string, versionId: number, notes: string): Promise<void> {
   await operatorPost('admin_mod_version_notes', key, { version_id: versionId, notes });
 }
 
-export async function copyModVersion(key: string, versionId: number, channelId: number): Promise<void> {
-  await operatorPost('admin_mod_version_copy', key, { version_id: versionId, channel_id: channelId });
+export async function copyModVersion(key: string, versionId: number, channelId: number, quiet = false): Promise<void> {
+  await operatorPost('admin_mod_version_copy', key, { version_id: versionId, channel_id: channelId, quiet });
+}
+
+export async function fetchModVersionDetail(key: string, versionId: number, compareId: number): Promise<ModVersionDetail> {
+  return operatorPost<ModVersionDetail>('admin_mod_version_detail', key, { version_id: versionId, compare_id: compareId });
+}
+
+export async function updateModVersion(
+  key: string,
+  versionId: number,
+  change: { version?: string; channel_id?: number; publish_at?: string; publish_quiet?: boolean; standalone?: boolean; internal_note?: string },
+): Promise<void> {
+  await operatorPost('admin_mod_version_update', key, { version_id: versionId, ...change });
 }
 
 export async function resendModAnnouncement(key: string, versionId: number): Promise<void> {
@@ -449,4 +492,42 @@ export function parseNotes(notes: string): NotesBlock[] {
       if (/^[-*•] /.test(line)) return { kind: 'item', text: line.slice(2).trim() };
       return { kind: 'text', text: line };
     });
+}
+
+export type InstallKind = 'new' | 'update';
+
+export interface InstallCount {
+  mod: string;
+  version: string;
+  channel: string;
+  day: string;
+  kind: InstallKind;
+  count: number;
+}
+
+export interface HubRelease {
+  version: string;
+  published_at: string;
+  downloads: number;
+}
+
+export interface InstallSummary {
+  start: string;
+  end: string;
+  since: string | null;
+  installs: InstallCount[];
+  previous: Record<InstallKind, number>;
+  hub: HubRelease[];
+}
+
+export async function fetchInstalls(key: string, days: number): Promise<InstallSummary> {
+  const data = await operatorPost<Partial<InstallSummary>>('admin_mod_installs', key, { days });
+  return {
+    start: String(data.start ?? ''),
+    end: String(data.end ?? ''),
+    since: data.since ?? null,
+    installs: Array.isArray(data.installs) ? data.installs : [],
+    previous: { new: Number(data.previous?.new ?? 0), update: Number(data.previous?.update ?? 0) },
+    hub: Array.isArray(data.hub) ? data.hub : [],
+  };
 }
