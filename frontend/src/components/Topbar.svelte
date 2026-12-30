@@ -210,8 +210,7 @@
   {#if grounded.length}
     <div class="weather" data-tooltip={`Bei Unwetter fliegen die Hubschrauber nicht: ${grounded.map((v) => v.name || v.game_vehicle_id).join(' und ')} auf Status 6.`}>
       <FaIcon icon={STORM} size={15} />
-      <span>Unwetter · RTH</span>
-      <span class="status-badge status-6">6</span>
+      <span>Unwetter</span>
     </div>
   {/if}
 
@@ -428,7 +427,7 @@
   .brand-second { font-weight: 300; color: var(--text-dim); }
   .build-version { color: var(--text-dim); font-size: 9px; line-height: 1; }
   .clock, .mod-chip, .weather { display: flex; align-items: center; gap: 6px; padding: 4px 9px; border: 1px solid var(--border); border-radius: var(--radius-sm); background: var(--panel); font-variant-numeric: tabular-nums; font-weight: 600; }
-  .weather { padding: 2px 4px 2px 9px; font-size: 12px; white-space: nowrap; border-color: var(--attention-border); background: var(--attention-bg); color: var(--attention-text); }
+  .weather { font-size: 12px; white-space: nowrap; border-color: var(--attention-border); background: var(--attention-bg); color: var(--attention-text); }
   .mod-chip { font-size: 12px; white-space: nowrap; }
   .speech-chip { padding: 2px 9px 2px 3px; font-size: 12px; font-weight: 600; white-space: nowrap; background: var(--panel); border-color: var(--border); }
   .speech-chip.waiting { border-color: var(--status-5-border); background: color-mix(in srgb, var(--status-5-start) 22%, var(--panel)); }

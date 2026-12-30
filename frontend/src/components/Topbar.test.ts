@@ -163,17 +163,17 @@ describe('Kopfzeile', () => {
     expect(screen.queryByText('+1')).toBeNull();
   });
 
-  it('zeigt bei Unwetter die Hubschrauber auf Status 6', () => {
+  it('zeigt Unwetter an, wenn die Hubschrauber auf Status 6 sind', () => {
     const props = { onResetLayout: vi.fn(), onOpenWorkspaceEditor: vi.fn(), workspaceName: 'Standard' };
     app.modId = 'AUBPlus';
     app.clock = { time_hours: 12, time_minutes: 0 };
     app.vehicles = [{ id: 1, game_vehicle_id: 'Christoph_84', name: 'Christoph 84', type: 'RTH', modes: null, x: 0, y: 0, status: 2, assigned_player_id: null }];
     render(Topbar, { props });
-    expect(screen.queryByText('Unwetter · RTH')).toBeNull();
+    expect(screen.queryByText('Unwetter')).toBeNull();
     cleanup();
     app.vehicles = [{ ...app.vehicles[0], status: 6 }];
     render(Topbar, { props });
-    expect(screen.getByText('Unwetter · RTH')).toBeTruthy();
+    expect(screen.getByText('Unwetter')).toBeTruthy();
   });
 
   it('färbt die Lagehinweise nach ihrer Art', () => {

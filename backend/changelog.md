@@ -7,7 +7,7 @@ gehen, und einem kurzen Titel in der Überschrift.
 ## 2026-12-31 Karte, Kliniken und Wetter
 
 ### Neu
-- Elbstadt: Bei Unwetter steht neben der Spielzeit, dass die Hubschrauber auf Status 6 sind.
+- Elbstadt: Bei Unwetter steht neben der Spielzeit ein Hinweis. Die Hubschrauber fliegen dann nicht.
 
 ### Behoben
 - Elbstadt: Zu den Kliniken Berg und Lichtenau außerhalb der Karte zeigt die Klinikzuweisung den Weg über die Straße statt der Luftlinie.
