@@ -10,3 +10,4 @@ docs/superpowers/
 docs/konzepte-*.md
 backend/php_errors.log
 /php_errors.log
+backend/maps/demo-city.jpg

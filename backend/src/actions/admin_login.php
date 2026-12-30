@@ -15,7 +15,7 @@ const ADMIN_COOKIE = 'aublst_admin';
 const ADMIN_STATE_COOKIE = 'aublst_admin_state';
 
 function admin_login_available(array $cfg): bool {
-    return discord_login_ready($cfg) && ($cfg['admin_role_id'] !== '' || $cfg['admin_user_ids'] !== []);
+    return discord_login_ready($cfg) && ($cfg['admin_role_id'] !== '' || $cfg['admin_user_ids'] !== [] || ($cfg['handbook_role_id'] ?? '') !== '');
 }
 
 // Eine feste ID braucht keinen Bot; die Rolle kommt aus dem Zwischenstand (10 Minuten).
@@ -24,6 +24,13 @@ function discord_is_operator(PDO $pdo, array $cfg, string $discord_id, int $now,
     if ($cfg['admin_role_id'] === '') return false;
     // Fällt Discord aus, gilt eine entzogene Betreiber-Rolle höchstens eine Stunde weiter.
     return in_array($cfg['admin_role_id'], hub_login_roles($pdo, $cfg, $discord_id, $now, $http, 3600), true);
+}
+
+// 'admin' darf alles, 'editor' nur ins Handbuch. null: kein Zugang.
+function discord_admin_role(PDO $pdo, array $cfg, string $discord_id, int $now, callable|string $http = 'discord_request'): ?string {
+    if (discord_is_operator($pdo, $cfg, $discord_id, $now, $http)) return 'admin';
+    $role = $cfg['handbook_role_id'] ?? '';
+    return $role !== '' && in_array($role, hub_login_roles($pdo, $cfg, $discord_id, $now, $http, 3600), true) ? 'editor' : null;
 }
 
 function admin_login_start(PDO $pdo, array $cfg, int $now): array {
@@ -47,7 +54,7 @@ function admin_login_finish(PDO $pdo, array $cfg, array $query, int $now, callab
     if ($user === null) return ['admin' => 'failed'];
     $roles = discord_member_roles($cfg, $user['id'], $http);
     hub_login_store_user($pdo, $user, $roles ?? [], $roles === null ? null : hub_login_time($now));
-    if (!discord_is_operator($pdo, $cfg, $user['id'], $now, $http)) return ['admin' => 'denied'];
+    if (discord_admin_role($pdo, $cfg, $user['id'], $now, $http) === null) return ['admin' => 'denied'];
     $token = bin2hex(random_bytes(32));
     $pdo->prepare('INSERT INTO admin_sessions (token_hash, discord_id, created_at, expires_at) VALUES (?, ?, ?, ?)')
         ->execute([hash('sha256', $token), $user['id'], hub_login_time($now), hub_login_time($now + ADMIN_SESSION_SECONDS)]);
@@ -76,6 +83,15 @@ function operator_discord_user(PDO $pdo, array $cfg, array $server, array $cooki
     return $result;
 }
 
+/** Wer im Browser angemeldet ist, mit seiner Rolle. Für alles außer dem Handbuch gilt operator_discord_user(). */
+function admin_page_user(PDO $pdo, array $cfg, array $cookies, int $now, callable|string $http = 'discord_request'): ?array {
+    $cookie = $cookies[ADMIN_COOKIE] ?? null;
+    if (!is_string($cookie) || !admin_login_available($cfg)) return null;
+    $user = admin_session_user($pdo, $cookie, $now);
+    $role = $user !== null ? discord_admin_role($pdo, $cfg, $user['discord_id'], $now, $http) : null;
+    return $role !== null ? $user + ['role' => $role] : null;
+}
+
 function admin_session_cookie(array $cfg, string $value, int $expires, string $name = ADMIN_COOKIE, string $samesite = 'Strict'): void {
     setcookie($name, $value, [
         'expires' => $expires,
@@ -94,8 +110,13 @@ function admin_page_url(array $cfg): string {
 
 function action_admin_whoami(PDO $pdo): void {
     $cfg = discord_config();
-    $user = operator_discord_user($pdo, $cfg, $_SERVER, $_COOKIE, time())['user'];
-    respond_json(200, ['user' => $user !== null ? ['name' => $user['name']] : null, 'discord' => admin_login_available($cfg)]);
+    $user = admin_page_user($pdo, $cfg, $_COOKIE, time());
+    respond_json(200, [
+        'user' => $user !== null ? ['name' => $user['name']] : null,
+        'role' => $user['role'] ?? 'admin',
+        'discord' => admin_login_available($cfg),
+        'handbook' => handbook_available(),
+    ]);
 }
 
 function action_admin_logout(PDO $pdo): void {

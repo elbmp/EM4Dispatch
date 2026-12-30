@@ -23,6 +23,8 @@
     type AdminModVersion,
     type DiscordRole,
   } from '../../lib/admin';
+  import FaIcon from '../FaIcon.svelte';
+  import { ChevronDown } from '../../lib/fontawesome-icons';
   import { askConfirm } from '../../lib/state.svelte';
 
   const { key }: { key: string } = $props();
@@ -37,6 +39,21 @@
   let rename = $state<{ target: string; value: string } | null>(null);
   let newChannel = $state<{ modId: string; value: string } | null>(null);
   let openId = $state(0);
+
+  // Je Kanal stehen nur die neuesten Versionen da, ganze Mods lassen sich einklappen.
+  const RECENT = 3;
+  const FOLDED_KEY = 'adminFoldedMods';
+  let folded = $state<string[]>(JSON.parse(localStorage.getItem(FOLDED_KEY) ?? '[]'));
+  let unfolded = $state<number[]>([]);
+
+  function toggle<T>(list: T[], entry: T): T[] {
+    return list.includes(entry) ? list.filter((other) => other !== entry) : [...list, entry];
+  }
+
+  function foldMod(modId: string): void {
+    folded = toggle(folded, modId);
+    localStorage.setItem(FOLDED_KEY, JSON.stringify(folded));
+  }
 
   const opened = $derived.by(() => {
     for (const channel of data?.channels ?? []) {
@@ -90,6 +107,15 @@
     } finally {
       busy = false;
     }
+  }
+
+  function foldedSummary(channels: AdminModChannel[]): string {
+    return channels
+      .map((channel) => {
+        const count = channel.versions.length;
+        return `${channelLabel(channel.name)}: ${count} ${count === 1 ? 'Version' : 'Versionen'}`;
+      })
+      .join(', ');
   }
 
   function siblings(channel: AdminModChannel): AdminModChannel[] {
@@ -240,7 +266,10 @@
           <button type="button" class="ghost" onclick={() => (rename = null)}>Abbrechen</button>
         </form>
       {:else}
-        <h2>{mod.name}</h2>
+        <h2>
+          <button class="fold" aria-expanded={!folded.includes(mod.modId)} onclick={() => foldMod(mod.modId)}><FaIcon icon={ChevronDown} size={14} />{mod.name}</button>
+        </h2>
+        {#if folded.includes(mod.modId)}<span class="hint">{foldedSummary(mod.channels)}</span>{/if}
         {#if mod.name !== mod.modId}<code>{mod.modId}</code>{/if}
         <button class="ghost small" disabled={busy} onclick={() => (rename = { target: `mod:${mod.modId}`, value: data?.mod_names[mod.modId] ?? '' })}>Umbenennen</button>
       {/if}
@@ -268,8 +297,9 @@
       </div>
     {/each}
 
-    {#each mod.channels as channel (channel.id)}
+    {#each folded.includes(mod.modId) ? [] : mod.channels as channel (channel.id)}
       {@const listed = channel.versions.filter((v) => v.status !== 'draft')}
+      {@const all = unfolded.includes(channel.id) || listed.length <= RECENT + 1}
       <section class="sheet">
         <header>
           {#if rename?.target === `channel:${channel.id}`}
@@ -366,7 +396,7 @@
             </tr>
           </thead>
           <tbody>
-            {#each listed as version (version.id)}
+            {#each all ? listed : listed.slice(0, RECENT) as version (version.id)}
               {@const stable = stableTarget(channel, version)}
               {@const targets = copyTargets(channel, version)}
               <tr class:dim={version.status !== 'published'}>
@@ -418,6 +448,11 @@
             {/if}
           </tbody>
         </table>
+        {#if listed.length > RECENT + 1}
+          <button class="fold older" aria-expanded={all} onclick={() => (unfolded = toggle(unfolded, channel.id))}>
+            <FaIcon icon={ChevronDown} size={13} />{all ? 'Ältere einklappen' : `${listed.length - RECENT} ältere Versionen`}
+          </button>
+        {/if}
       </section>
     {/each}
   {/each}
@@ -472,6 +507,32 @@
   }
   .tag {
     margin-left: 6px;
+  }
+  .fold {
+    gap: 10px;
+    padding: 0;
+    border: 0;
+    background: none;
+    font: inherit;
+    color: inherit;
+  }
+  .fold :global(svg) {
+    color: var(--text-dim);
+    transition: transform 160ms ease;
+  }
+  .fold[aria-expanded='false'] :global(svg) {
+    transform: rotate(-90deg);
+  }
+  .fold.older {
+    margin-top: 10px;
+    padding: 6px 10px;
+    color: var(--text-dim);
+    font-size: 15px;
+    font-weight: 600;
+  }
+  .fold.older:hover {
+    background: var(--bg-raised);
+    color: var(--text);
   }
   .open {
     padding: 0;

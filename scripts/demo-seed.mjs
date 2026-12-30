@@ -22,7 +22,7 @@ async function post(action, body) {
 
 // Kartenbild als Datei bereitstellen, kein Upload nötig
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
-copyFileSync(join(root, 'frontend', 'public', 'assets', 'map.jpg'), join(root, 'backend', 'maps', 'demo-city.jpg'));
+copyFileSync(join(root, 'scripts', 'demo-map.jpg'), join(root, 'backend', 'maps', 'demo-city.jpg'));
 
 const session = await post('session_create', {
   mod_id: 'demo-city',

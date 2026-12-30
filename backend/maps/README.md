@@ -2,7 +2,7 @@
 
 Kartenbild hier als `<mod_id>.jpg`, `.png` oder `.webp` ablegen, dann muss
 nichts mehr über die Zentrale hochgeladen werden. Beispiel: Session mit
-`mod_id = demo-city` sucht nach `demo-city.jpg`.
+`mod_id = AUBMP` sucht nach `AUBMP.jpg`.
 
 Dateien hier haben Vorrang vor per API hochgeladenen Bildern.
 

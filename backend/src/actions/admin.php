@@ -48,6 +48,22 @@ function admin_mod_row(array $row, ?array $map_definition, ?string $routing_file
     ];
 }
 
+// Entfernt Kennung, Namen und hochgeladene Karte. Meldet sich das Spiel wieder, legt es die Kennung neu an.
+function action_admin_mod_delete(PDO $pdo): void {
+    require_operator_key($pdo);
+    $mod_id = trim((string)(get_json_input()['mod_id'] ?? ''));
+    if ($mod_id === '') respond_json(400, ['error' => 'mod_id fehlt.']);
+    if (!delete_unused_mod($pdo, $mod_id)) respond_json(409, ['error' => 'Die Mod gibt es nicht mehr, oder es laufen noch Sitzungen mit ihr.']);
+    respond_json(200, ['ok' => true, 'mod_id' => $mod_id]);
+}
+
+// Eine laufende Sitzung verlöre durch ON DELETE SET NULL Karte und Straßennetz.
+function delete_unused_mod(PDO $pdo, string $mod_id): bool {
+    $stmt = $pdo->prepare('DELETE FROM mods WHERE mod_id = ? AND NOT EXISTS (SELECT 1 FROM sessions s WHERE s.mod_id = ?)');
+    $stmt->execute([$mod_id, $mod_id]);
+    return $stmt->rowCount() > 0;
+}
+
 function action_admin_sessions(PDO $pdo): void {
     require_operator_key($pdo);
     $stmt = $pdo->query('SELECT s.id, s.token, s.mod_id, s.created_at, s.last_activity_at, s.revision,

@@ -5,6 +5,7 @@ require_once __DIR__ . '/migrations.php';
 require_once __DIR__ . '/actions/mod_downloads.php';
 require_once __DIR__ . '/actions/hub_login.php';
 require_once __DIR__ . '/statistics.php';
+require_once __DIR__ . '/handbook.php';
 
 function pdo_conn(bool $bootstrap = false): PDO {
     static $pdo = null;

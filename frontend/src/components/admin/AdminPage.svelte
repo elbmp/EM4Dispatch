@@ -1,5 +1,6 @@
 <script lang="ts">
   import { onMount } from 'svelte';
+  import AdminHandbook from './AdminHandbook.svelte';
   import AdminDownloads from './AdminDownloads.svelte';
   import AdminInstalls from './AdminInstalls.svelte';
   import AdminLog from './AdminLog.svelte';
@@ -9,6 +10,7 @@
   import ConfirmDialog from '../ConfirmDialog.svelte';
   import FaIcon from '../FaIcon.svelte';
   import logo from '../../assets/logo.svg';
+  import evening from '../../assets/elbstadt-abend.webp';
   import {
     adminLogout,
     discordLoginUrl,
@@ -20,9 +22,11 @@
     saveOperatorKey,
   } from '../../lib/admin';
   import {
+    BookOpen,
     ChartNoAxesCombined,
+    ChevronDown,
+    Discord,
     Download,
-    ExternalLink,
     FileText,
     Map as MapIcon,
     RadioTower,
@@ -30,7 +34,7 @@
   } from '../../lib/fontawesome-icons';
   import { app, setColorMode } from '../../lib/state.svelte';
 
-  const groups = [
+  const allGroups = [
     {
       label: 'Mods',
       tabs: [
@@ -47,8 +51,12 @@
         { id: 'log', label: 'Logs', icon: FileText, about: 'Protokolle des Hubs und Absturzberichte.' },
       ],
     },
+    {
+      label: 'Website',
+      tabs: [{ id: 'handbook', label: 'Handbuch', icon: BookOpen, about: 'Artikel bearbeiten, Entwürfe prüfen und freigeben.' }],
+    },
   ] as const;
-  const tabs = groups.flatMap((group) => [...group.tabs]);
+  const tabs = allGroups.flatMap((group) => [...group.tabs]);
 
   type TabId = (typeof tabs)[number]['id'];
 
@@ -65,7 +73,9 @@
 
   let key = $state(loadOperatorKey());
   let user = $state<{ name: string } | null>(null);
+  let role = $state<'admin' | 'editor'>('admin');
   let discord = $state(false);
+  let handbook = $state(false);
   let ready = $state(false);
   let showKey = $state(false);
   let input = $state('');
@@ -74,7 +84,11 @@
   let tab = $state<TabId>(tabFromHash());
   // Mit Discord-Sitzung bleibt der Schlüssel leer, der Server erkennt das Cookie.
   const signedIn = $derived(user !== null || key !== '');
-  const current = $derived(tabs.find((entry) => entry.id === tab) ?? tabs[0]);
+  const groups = $derived(allGroups.filter((group) => (group.label === 'Website' ? handbook : role === 'admin')));
+  const shownTab = $derived<TabId>(role === 'editor' ? 'handbook' : tab === 'handbook' && !handbook ? 'downloads' : tab);
+  // Der Editor braucht die ganze Breite.
+  let editing = $state(false);
+  const current = $derived(tabs.find((entry) => entry.id === shownTab) ?? tabs[0]);
   const onWebsite = /^(www\.)?elbmp\.de$/.test(location.hostname);
 
   // Dieselbe Wahl wie auf der Website, dort heißt der Schlüssel seit dem Handbuch so.
@@ -96,7 +110,9 @@
     }
     const who = await fetchAdminWhoami();
     user = who.user;
+    role = who.role;
     discord = who.discord;
+    handbook = who.handbook;
     ready = true;
     if (!user && key) await check(key);
   }
@@ -137,6 +153,7 @@
 
   function select(id: TabId): void {
     tab = id;
+    editing = false;
     history.replaceState(null, '', `#${id}`);
   }
 
@@ -160,8 +177,11 @@
 <header class="bar">
   <a class="brand" href={onWebsite ? '/' : '../'}><img src={logo} alt="Elbstadt Modifikation" /></a>
   <span class="area">Verwaltung</span>
-  <a class="out" href={onWebsite ? 'https://lst.elbmp.de' : '../'}>Zur Leitstelle <FaIcon icon={ExternalLink} size={13} /></a>
-  <button class="onblue" aria-label="Dunkle Ansicht" aria-pressed={app.colorMode === 'dark'} onclick={toggleTheme}>
+  <nav class="links" aria-label="Andere Seiten">
+    <a href={onWebsite ? '/' : 'https://elbmp.de'}>Website</a>
+    <a href={onWebsite ? 'https://lst.elbmp.de' : '../'}>Leitstelle</a>
+  </nav>
+  <button class="onblue round" title={app.colorMode === 'dark' ? 'Helle Ansicht' : 'Dunkle Ansicht'} aria-label="Dunkle Ansicht" aria-pressed={app.colorMode === 'dark'} onclick={toggleTheme}>
     <svg viewBox="0 0 24 24" aria-hidden="true">
       {#if app.colorMode === 'dark'}
         <path d="M20 14.5A8.5 8.5 0 0 1 9.5 4 8.5 8.5 0 1 0 20 14.5z" />
@@ -172,22 +192,23 @@
       {/if}
     </svg>
   </button>
-  {#if user}
-    <span class="user">{user.name}</span>
-    <button class="onblue" onclick={logout}>Abmelden</button>
-  {:else if signedIn}
-    <button class="onblue" onclick={forget}>Schlüssel vergessen</button>
+  {#if signedIn}
+    <button class="onblue account" popovertarget="account"><i aria-hidden="true">{(user?.name ?? 'S')[0]!.toUpperCase()}</i><span>{user?.name ?? 'Schlüssel'}</span><FaIcon icon={ChevronDown} size={12} /></button>
+    <div id="account" class="menu" popover>
+      <p><b>{user?.name ?? 'Betreiberschlüssel'}</b>{user ? (role === 'admin' ? 'Admin, angemeldet mit Discord' : 'Handbuch-Team, angemeldet mit Discord') : 'Nur für diesen Tab gemerkt'}</p>
+      <button onclick={user ? logout : forget}>{user ? 'Abmelden' : 'Schlüssel vergessen'}</button>
+    </div>
   {/if}
 </header>
 
-<div class="shell" class:open={signedIn}>
-{#if signedIn}
+<div class="shell" class:gate={ready && !signedIn} class:open={signedIn && !editing} class:wide={editing}>
+{#if signedIn && !editing}
   <nav aria-label="Bereiche">
     {#each groups as group (group.label)}
       <div class="group">
         <h2>{group.label}</h2>
         {#each group.tabs as entry (entry.id)}
-          <button class="tab" aria-current={tab === entry.id ? 'page' : undefined} onclick={() => select(entry.id)}>
+          <button class="tab" aria-current={shownTab === entry.id ? 'page' : undefined} onclick={() => select(entry.id)}>
             <FaIcon icon={entry.icon} size={17} />{entry.label}
           </button>
         {/each}
@@ -198,10 +219,11 @@
 <main class="admin">
   {#if ready && !signedIn}
     <section class="login">
-      <h1>Verwaltung</h1>
-      <p>Mods, Downloads und Leitstelle. Nur für Betreiber.</p>
+      <h1>Anmelden</h1>
+      <p>Versionen, Downloads, Handbuch und Leitstelle. Zugang hat nur das Team.</p>
+      {#if error}<p class="error" role="alert">{error}</p>{/if}
       {#if discord}
-        <a class="discord" href={discordLoginUrl()}>Mit Discord anmelden</a>
+        <a class="discord" href={discordLoginUrl()}><FaIcon icon={Discord} size={20} />Mit Discord anmelden</a>
         {#if !showKey}
           <p class="fallback">
             Discord geht gerade nicht?
@@ -220,16 +242,21 @@
         </form>
       {/if}
     </section>
+    <img class="view" src={evening} alt="" width="1280" height="960" />
   {/if}
 
-  {#if error}<p class="error" role="alert">{error}</p>{/if}
+  {#if error && signedIn}<p class="error" role="alert">{error}</p>{/if}
 
   {#if signedIn}
-    <div class="title">
-      <h1>{current.label}</h1>
-      <p>{current.about}</p>
-    </div>
-    {#if tab === 'mods'}
+    {#if !editing}
+      <div class="title">
+        <h1>{current.label}</h1>
+        <p>{current.about}</p>
+      </div>
+    {/if}
+    {#if shownTab === 'handbook'}
+      <AdminHandbook {key} {role} onedit={(open) => (editing = open)} />
+    {:else if tab === 'mods'}
       <AdminMods {key} />
     {:else if tab === 'downloads'}
       <AdminDownloads {key} />
@@ -274,15 +301,24 @@
     border-left: 1px solid rgb(255 255 255 / 30%);
     font-weight: 600;
   }
-  .out {
-    display: inline-flex;
-    white-space: nowrap;
-    align-items: center;
-    gap: 7px;
+  .links {
+    position: static;
+    display: flex;
+    gap: 4px;
+  }
+  .links a {
+    padding: 7px 12px;
+    border-radius: var(--radius-sm);
+    color: #d3dce4;
+    font-weight: 600;
+    text-decoration: none;
+  }
+  .links a:hover {
+    background: rgb(255 255 255 / 12%);
     color: #fff;
   }
   .onblue {
-    border-color: rgb(255 255 255 / 35%);
+    border-color: transparent;
     background: transparent;
     color: #fff;
   }
@@ -298,8 +334,73 @@
     stroke-linecap: round;
     stroke-linejoin: round;
   }
-  .user {
-    color: #d3dce4;
+  .round {
+    width: 40px;
+    height: 40px;
+    padding: 0;
+    border-radius: 50%;
+  }
+  .account {
+    gap: 10px;
+    height: 40px;
+    padding: 0 12px 0 5px;
+    border-radius: 20px;
+    background: rgb(255 255 255 / 9%);
+    font-weight: 600;
+  }
+  .account i {
+    width: 30px;
+    border-radius: 50%;
+    background: #5865f2;
+    font-style: normal;
+    line-height: 30px;
+  }
+  .menu {
+    position: fixed;
+    inset: 64px 24px auto auto;
+    min-width: 250px;
+    margin: 0;
+    padding: 8px;
+    border: 1px solid var(--border-strong);
+    border-radius: var(--radius);
+    background: var(--panel);
+    color: var(--text);
+    box-shadow: 0 16px 44px rgb(0 0 0 / 34%);
+    opacity: 0;
+    transform: translateY(-6px);
+    transition:
+      opacity 150ms ease,
+      transform 150ms cubic-bezier(0.23, 1, 0.32, 1),
+      display 150ms allow-discrete;
+  }
+  .menu:popover-open {
+    opacity: 1;
+    transform: none;
+    @starting-style {
+      opacity: 0;
+      transform: translateY(-6px);
+    }
+  }
+  .menu p {
+    display: grid;
+    margin: 0 0 8px;
+    padding: 6px 10px 12px;
+    border-bottom: 1px solid var(--border);
+    font-size: 15px;
+    color: var(--text-dim);
+  }
+  .menu b {
+    font-size: 17px;
+    color: var(--text);
+  }
+  .menu button {
+    justify-content: flex-start;
+    width: 100%;
+    border-color: transparent;
+    background: none;
+  }
+  .menu button:hover {
+    background: var(--bg-raised);
   }
   .shell {
     box-sizing: border-box;
@@ -307,6 +408,10 @@
     max-width: 1440px;
     margin: 0 auto;
     padding: 28px 24px 56px;
+  }
+  .shell.wide {
+    max-width: none;
+    padding: 16px 24px 24px;
   }
   .shell.open {
     display: grid;
@@ -375,14 +480,16 @@
       padding: 10px 16px;
     }
     .area,
-    .user {
+    .account span,
+    .account :global(svg),
+    .links a:first-child {
       display: none;
     }
-    .out :global(svg) {
-      display: none;
+    .account {
+      padding-right: 5px;
     }
-    .out {
-      font-size: 15px;
+    .menu {
+      right: 16px;
     }
     .group {
       min-width: 0;
@@ -404,41 +511,104 @@
       height: 30px;
     }
   }
+  .shell.gate {
+    display: grid;
+    max-width: none;
+    /* Die Kopfzeile ist 60 px hoch. */
+    height: calc(100dvh - 60px);
+    min-height: 520px;
+    padding: 0;
+  }
+  .gate .admin {
+    display: grid;
+    grid-template-columns: minmax(400px, 34%) minmax(0, 1fr);
+    gap: 0;
+    min-height: 0;
+  }
+  .view {
+    display: block;
+    width: 100%;
+    height: 100%;
+    min-height: 0;
+    object-fit: cover;
+    object-position: 30% 60%;
+    animation: appear 700ms cubic-bezier(0.23, 1, 0.32, 1);
+  }
+  @keyframes appear {
+    from {
+      opacity: 0;
+    }
+  }
   .login {
     display: flex;
     flex-direction: column;
-    gap: 12px;
-    width: 100%;
-    max-width: 400px;
-    margin: 40px auto 0;
-    padding: 24px;
-    border: 1px solid var(--border);
-    border-radius: var(--radius);
+    justify-content: center;
+    gap: 14px;
+    overflow: auto;
+    padding: 32px clamp(24px, 4vw, 72px) 12vh;
     background: var(--panel);
   }
   .login h1 {
-    font-size: 26px;
+    font-size: 40px;
+    letter-spacing: -0.02em;
   }
-  .login > p {
-    margin: 0;
-    font-size: 15px;
+  .login > p:not(.error) {
+    margin: 0 0 10px;
+    max-width: 34ch;
     color: var(--text-dim);
   }
   .discord {
-    padding: 9px 14px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 11px;
+    padding: 14px 18px;
     border-radius: var(--radius);
     background: #5865f2;
     color: #fff;
     font-weight: 600;
-    text-align: center;
+    font-size: 17px;
     text-decoration: none;
+    transition:
+      background 150ms ease,
+      transform 150ms cubic-bezier(0.23, 1, 0.32, 1);
+  }
+  .discord:active {
+    transform: scale(0.98);
   }
   .discord:hover,
   .discord:focus-visible {
     background: #4752c4;
   }
   .login > p.fallback {
-    font-size: 14px;
+    max-width: none;
+    margin-top: 6px;
+    font-size: 15px;
+  }
+  @media (max-width: 900px) {
+    .shell.gate {
+      height: auto;
+      min-height: calc(100dvh - 60px);
+    }
+    .gate .admin {
+      grid-template-columns: minmax(0, 1fr);
+      grid-template-rows: minmax(200px, 38dvh) 1fr;
+    }
+    .view {
+      grid-row: 1;
+    }
+    .login {
+      justify-content: flex-start;
+      padding: 28px 20px 40px;
+    }
+    .login h1 {
+      font-size: 32px;
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .discord:active {
+      transform: none;
+    }
   }
   .link {
     padding: 0;

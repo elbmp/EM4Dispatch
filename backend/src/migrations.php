@@ -429,6 +429,10 @@ function migration_definitions(): array {
                 $pdo->exec('ALTER TABLE mod_files ADD COLUMN packed_bytes BIGINT NULL');
             }
         },
+        // Entwürfe und Verlauf des Handbuchs, siehe handbook.php.
+        '2026123004_handbook' => static function (PDO $pdo): void {
+            foreach (handbook_tables() as $sql) $pdo->exec($sql);
+        },
     ];
 }
 

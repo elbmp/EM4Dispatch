@@ -75,17 +75,21 @@ export async function operatorPost<T>(action: string, key: string, body: Record<
 
 export interface AdminWhoami {
   user: { name: string } | null;
+  /** Das Handbuch-Team sieht nur das Handbuch, alles andere gehört den Admins. */
+  role: 'admin' | 'editor';
   discord: boolean;
+  /** Der Server kennt den Editor nur mit einem Token fürs Repo der Website. */
+  handbook: boolean;
 }
 
 // Fragt nach der Discord-Sitzung (Cookie). Ein älterer Server kennt die Aktion nicht,
 // dann bleibt es beim Schlüssel.
 export async function fetchAdminWhoami(): Promise<AdminWhoami> {
   try {
-    const data = await operatorPost<{ user?: { name?: string } | null; discord?: boolean }>('admin_whoami', '');
-    return { user: data.user?.name ? { name: data.user.name } : null, discord: Boolean(data.discord) };
+    const data = await operatorPost<{ user?: { name?: string } | null; discord?: boolean; role?: string; handbook?: boolean }>('admin_whoami', '');
+    return { user: data.user?.name ? { name: data.user.name } : null, role: data.role === 'editor' ? 'editor' : 'admin', discord: Boolean(data.discord), handbook: Boolean(data.handbook) };
   } catch {
-    return { user: null, discord: false };
+    return { user: null, role: 'admin', discord: false, handbook: false };
   }
 }
 
@@ -249,6 +253,10 @@ export async function saveMod(
     name: mod.name,
     ...(mod.image ? { image_base64: mod.image.base64, mime_type: mod.image.mime } : {}),
   });
+}
+
+export async function deleteMod(key: string, modId: string): Promise<void> {
+  await operatorPost('admin_mod_delete', key, { mod_id: modId });
 }
 
 export function readImageFile(file: File): Promise<{ base64: string; mime: string }> {

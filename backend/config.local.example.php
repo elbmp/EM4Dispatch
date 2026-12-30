@@ -35,5 +35,9 @@ define('DISCORD_REDIRECT_URI', '');
 define('DISCORD_ADMIN_ROLE_ID', '');
 // Discord-IDs, die immer Betreiber sind, mit Komma getrennt, z. B. '123456789012345678'.
 define('DISCORD_ADMIN_USER_IDS', '');
+// Wer diese Rolle hat, darf in der Zentrale nur das Handbuch bearbeiten.
+define('DISCORD_HANDBOOK_ROLE_ID', '');
+// Fine-grained Token für das Repo der Website, Berechtigung Contents: Read and write. Leer: Handbuch-Editor aus.
+define('HANDBOOK_GITHUB_TOKEN', '');
 // Zeitzone für alle Zeitstempel (PHP und Datenbankverbindung).
 define('APP_TIMEZONE', 'Europe/Berlin');

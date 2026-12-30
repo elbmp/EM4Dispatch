@@ -482,6 +482,39 @@ CREATE TABLE IF NOT EXISTS admin_sessions (
   INDEX idx_admin_session_user (discord_id)
 ) ENGINE=InnoDB;
 
+CREATE TABLE IF NOT EXISTS handbook_drafts (
+  id INT AUTO_INCREMENT PRIMARY KEY,
+  version VARCHAR(20) NOT NULL,
+  article VARCHAR(100) NOT NULL,
+  title VARCHAR(200) NOT NULL,
+  author VARCHAR(500) NOT NULL,
+  author_id VARCHAR(20) NOT NULL,
+  status ENUM('draft','review','returned') NOT NULL DEFAULT 'draft',
+  note VARCHAR(200) NOT NULL DEFAULT '',
+  comment VARCHAR(500) NOT NULL DEFAULT '',
+  base CHAR(40) NOT NULL,
+  content MEDIUMTEXT NOT NULL,
+  revision INT NOT NULL DEFAULT 1,
+  updated_at DATETIME NOT NULL,
+  UNIQUE KEY uniq_handbook_draft (version, article)
+) ENGINE=InnoDB;
+
+CREATE TABLE IF NOT EXISTS handbook_changes (
+  id INT AUTO_INCREMENT PRIMARY KEY,
+  commit_sha CHAR(40) NOT NULL,
+  version VARCHAR(20) NOT NULL,
+  article VARCHAR(100) NOT NULL,
+  title VARCHAR(200) NOT NULL,
+  author VARCHAR(500) NOT NULL,
+  approved_by VARCHAR(100) NOT NULL,
+  note VARCHAR(200) NOT NULL,
+  content_before MEDIUMTEXT NOT NULL,
+  content_after MEDIUMTEXT NOT NULL,
+  created_at DATETIME NOT NULL,
+  INDEX idx_handbook_change (version, id),
+  INDEX idx_handbook_change_sha (commit_sha)
+) ENGINE=InnoDB;
+
 CREATE TABLE IF NOT EXISTS mod_installs (
   day DATE NOT NULL,
   mod_id VARCHAR(64) NOT NULL,

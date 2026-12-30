@@ -167,6 +167,13 @@ Schlüssel eingerichtet, antwortet der Server mit 404. Mit derselben Discord-
 Anmeldung veröffentlicht auch der Hub (Header `X-Hub-Login`). Das Straßennetz
 zeichnet weiterhin der Routing-Editor, der nur lokal läuft.
 
+Im Bereich Handbuch lässt sich das Handbuch der Website bearbeiten: Texte,
+Wachen und das Menü, mit Entwürfen, Freigabe und Verlauf. Wer nur die Rolle
+`DISCORD_HANDBOOK_ROLE_ID` hat, sieht allein diesen Bereich und reicht Entwürfe
+ein, freigeben können Admins. Eine Freigabe ist ein Commit im Repo
+`HANDBOOK_REPO`, dort baut eine GitHub Action die Seiten. Ohne
+`HANDBOOK_GITHUB_TOKEN` fehlt der Bereich.
+
 ### Fahrzeug-Gruppierung
 
 Die Fahrzeugübersicht trennt Feuerwehr und Rettungsdienst per Tab und
@@ -270,7 +277,8 @@ Hubs, die v2 nicht kennen, und alle anderen Mods bleiben bei v1.
 - `POST api.php?action=admin_mods` / `mods_put` – Mods auflisten und Name oder
   Kartenbild setzen; `mods_put` ohne `image_base64` ändert nur den Namen.
 - `POST api.php?action=admin_sessions` / `admin_session_delete` – laufende
-  Sitzungen mit Zählern, einzelne beenden. Alle vier brauchen `operator_key`.
+  Sitzungen mit Zählern, einzelne beenden. `admin_mod_delete` entfernt eine Mod
+  ohne laufende Sitzung aus der Liste. Alle fünf brauchen `operator_key`.
 - `POST api.php?action=layouts_get` / `layouts_put` / `layouts_delete`
   – geteilte Arbeitsansichten, unabhängig von Sitzungen. Jedes Layout hat
   einen sechsstelligen Code; `layouts_put` ohne Code legt ein neues an, mit Code

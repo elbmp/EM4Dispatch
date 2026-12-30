@@ -63,11 +63,11 @@ describe('Zentrale', () => {
     render(AdminPage);
 
     await screen.findByRole('table');
-    expect(screen.getByText('Hypax')).toBeTruthy();
+    expect(screen.getByRole('button', { name: 'Hypax' })).toBeTruthy();
     const modsCall = fetchMock.mock.calls.find((call) => actionOf(call) === 'admin_mods');
     expect(JSON.parse(modsCall![1].body)).toEqual({ operator_key: '' });
 
-    await fireEvent.click(screen.getByRole('button', { name: 'Abmelden' }));
+    await fireEvent.click(screen.getByRole('button', { name: 'Abmelden', hidden: true }));
     expect(fetchMock.mock.calls.map(actionOf)).toContain('admin_logout');
     expect(await screen.findByText('Mit Discord anmelden')).toBeTruthy();
   });
@@ -85,6 +85,18 @@ describe('Zentrale', () => {
     expect(await screen.findByText('Mit Discord anmelden')).toBeTruthy();
     expect(screen.getByRole('alert').textContent).toContain('Bitte neu anmelden');
     expect(screen.queryByText('Hypax')).toBeNull();
+  });
+
+  it.each([
+    ['ohne Token fürs Repo fehlt das Handbuch', { role: 'admin', handbook: false }, 'Versionen', 'Handbuch'],
+    ['das Handbuch-Team sieht nur das Handbuch', { role: 'editor', handbook: true }, 'Handbuch', 'Versionen'],
+  ])('%s', async (_name, who, shown, hidden) => {
+    fetchMock.mockImplementation((url: string) =>
+      Promise.resolve(url.includes('admin_whoami') ? jsonResponse(200, { user: { name: 'Test' }, discord: true, ...who }) : jsonResponse(500, { error: 'x' })),
+    );
+    render(AdminPage);
+    expect(await screen.findByRole('button', { name: shown })).toBeTruthy();
+    expect(screen.queryByRole('button', { name: hidden })).toBeNull();
   });
 
   it('zeigt eine abgelehnte Discord-Anmeldung und räumt die Adresse auf', async () => {
