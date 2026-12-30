@@ -1,8 +1,7 @@
 <script lang="ts">
   import FaIcon from './FaIcon.svelte';
   import { monitorPath } from '../lib/app-url';
-  import { CircleAlert, FlaskConical, KeyRound, LoaderCircle, RadioTower, ServerCog } from '../lib/fontawesome-icons';
-  import { createDemoSession } from '../lib/demo-session';
+  import { CircleAlert, KeyRound, LoaderCircle, RadioTower, ServerCog } from '../lib/fontawesome-icons';
   import { dismissibleDetails } from '../lib/dismissible-details';
   import { switchSession } from '../lib/polling';
   import { app } from '../lib/state.svelte';
@@ -12,7 +11,6 @@
   let pin = $state(app.pin);
   let apiBase = $state(app.apiBase);
   let submitting = $state(false);
-  let activeAction = $state<'connect' | 'demo' | null>(null);
   let localError = $state('');
   let tokenInput: HTMLInputElement;
 
@@ -36,27 +34,10 @@
     }
     localError = '';
     submitting = true;
-    activeAction = 'connect';
     try {
       await switchSession(apiBase, nextToken, pin);
     } finally {
       submitting = false;
-      activeAction = null;
-    }
-  }
-
-  async function openDemo(): Promise<void> {
-    localError = '';
-    submitting = true;
-    activeAction = 'demo';
-    try {
-      const demo = await createDemoSession(apiBase.trim() || app.apiBase);
-      await switchSession(apiBase, demo.token, demo.pin);
-    } catch (error) {
-      localError = (error as Error).message;
-    } finally {
-      submitting = false;
-      activeAction = null;
     }
   }
 
@@ -92,10 +73,7 @@
         <input type="password" bind:value={pin} autocomplete="off" onkeydown={onKeydown} />
       </label>
       <button class="connect" disabled={connecting} onclick={() => void connect()}>
-        {#if activeAction === 'connect'}<span class="spinner"><FaIcon icon={LoaderCircle} size={15} /></span> Verbindung wird geprüft{:else}Verbinden{/if}
-      </button>
-      <button class="demo" disabled={connecting} onclick={() => void openDemo()}>
-        {#if activeAction === 'demo'}<span class="spinner"><FaIcon icon={LoaderCircle} size={15} /></span> Demo wird angelegt{:else}<FaIcon icon={FlaskConical} size={15} /> Demo-Sitzung anlegen{/if}
+        {#if submitting}<span class="spinner"><FaIcon icon={LoaderCircle} size={15} /></span> Verbindung wird geprüft{:else}Verbinden{/if}
       </button>
       <a class="monitor-link" href={monitorLink()}><FaIcon icon={RadioTower} size={15} /> Alarmmonitor für Spieler</a>
 
@@ -135,7 +113,6 @@
   input.token { letter-spacing: .14em; font: 650 16px ui-monospace, 'Cascadia Mono', Consolas, monospace; }
   .connect { height: 36px; justify-content: center; border-color: var(--accent); background: var(--accent); color: #fff; font-weight: 650; }
   .connect:hover:not(:disabled) { border-color: var(--accent-outline); background: var(--accent-outline); }
-  .demo { height: 34px; justify-content: center; background: transparent; }
   .monitor-link { min-height: 34px; display: inline-flex; align-items: center; justify-content: center; gap: 7px; border: 1px solid var(--border); border-radius: var(--radius-sm); color: var(--text); text-decoration: none; }
   .monitor-link:hover { border-color: var(--border-strong); background: var(--accent-soft); }
   .server-settings { border-top: 1px solid var(--border); padding-top: 10px; }
