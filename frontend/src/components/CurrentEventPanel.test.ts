@@ -462,6 +462,21 @@ describe('Aktueller Einsatz', () => {
     expect(app.dispatchVehicleIds).toEqual([32, 31]);
   });
 
+  it('merkt in Elbstadt auch die Stadtwerke über die Schnellwahl vor', async () => {
+    app.assignments = [];
+    app.vehicles = [{
+      id: 34, game_vehicle_id: 'TD', name: 'Stadtwerke', type: 'TD', modes: null, x: -1000000, y: -1000000, status: 2, assigned_player_id: null,
+    }];
+    app.modId = 'AUBMP';
+    render(CurrentEventPanel);
+    expect(screen.queryByRole('button', { name: 'Stadtwerke vormerken' })).toBeNull();
+    cleanup();
+    app.modId = 'AUBPlus';
+    render(CurrentEventPanel);
+    await fireEvent.click(screen.getByRole('button', { name: 'Stadtwerke vormerken' }));
+    expect(app.dispatchVehicleIds).toEqual([34]);
+  });
+
   it('zeigt ein wieder alarmierbares Einsatzfahrzeug als frühere Beteiligung und merkt es per Klick erneut vor', async () => {
     app.vehicles = [{ ...app.vehicles[0], status: 1 }];
 

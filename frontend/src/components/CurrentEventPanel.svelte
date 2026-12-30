@@ -73,11 +73,12 @@
   let errorMsg = $state('');
   let playerBusy = $state(false);
 
-  const QUICK_UNITS = [
+  const quickUnits = $derived([
     { label: 'POL', gameVehicleId: 'FUSTW', name: 'Streifenwagen' },
     { label: 'BEST', gameVehicleId: 'BSW', name: 'Bestatter' },
     { label: 'ASF', gameVehicleId: 'ASF', name: 'Abschleppwagen' },
-  ] as const;
+    ...(isElbstadt(app.modId) ? [{ label: 'TD', gameVehicleId: 'TD', name: 'Stadtwerke' }] : []),
+  ]);
 
   const currentEvent = $derived(
     app.assignEvent ? (app.events.find((event) => event.id === app.assignEvent?.id) ?? app.assignEvent) : null,
@@ -674,7 +675,7 @@
         {/if}
       </div>
       <div class="quick-units" aria-label="Schnellwahl">
-        {#each QUICK_UNITS as quick (quick.gameVehicleId)}
+        {#each quickUnits as quick (quick.gameVehicleId)}
           {@const vehicle = quickVehicle(quick.gameVehicleId)}
           {@const selected = Boolean(vehicle && app.dispatchVehicleIds.includes(vehicle.id))}
           <button
