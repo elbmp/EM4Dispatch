@@ -8,6 +8,7 @@ gehen, und einem kurzen Titel in der Überschrift.
 
 ### Neu
 - Elbstadt: Bei Unwetter steht neben der Spielzeit ein Hinweis. Die Hubschrauber fliegen dann nicht.
+- Elbstadt: Die Stadtwerke stehen als „SW“ in der Schnellwahl neben Polizei, Bestatter und Abschlepper.
 
 ### Behoben
 - Elbstadt: Zu den Kliniken Berg und Lichtenau außerhalb der Karte zeigt die Klinikzuweisung den Weg über die Straße statt der Luftlinie.
