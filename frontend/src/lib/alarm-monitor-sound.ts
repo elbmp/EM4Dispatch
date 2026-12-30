@@ -62,7 +62,7 @@ const SUBMOD_MONITOR_CALLSIGNS = [
   // Elbstadt tauscht TLF, VLF und KEF zwischen den Wachen 2, 3 und 4
   '2_TLF_1', '4_VLF_1',
 ];
-const THORSTEN_MONITOR_CALLSIGNS = ['1_GWSAN_1', 'VA99_PKW_1', 'VA99_KLF_1'];
+const THORSTEN_MONITOR_CALLSIGNS = ['1_GWSAN_1', '1_VLF_1', 'VA99_PKW_1', 'VA99_KLF_1'];
 // Elbstadt trägt OPTA-Rufnamen, die IDs teilt es sich mit der AUBMP. Deshalb zählt hier der Rufname.
 const THORSTEN_OPTA_CALLSIGNS = [
   '01_10_01', '01_11_01', '01_33_01', '01_46_01', '01_46_02', '01_56_01', '01_89_01', '02_11_01', '02_24_01', '02_33_01',
@@ -75,6 +75,7 @@ const THORSTEN_OPTA_CALLSIGNS = [
   '04_87_01', '11_26_01', '11_48_01', '31_48_01', '31_68_01', '49_83_01', '49_83_02', '64_82_01', '64_83_01', '64_83_02',
   '64_83_09', '93_19_01', '93_41_01', '97_08_01', '99_04_01',
   '02_25_01', '02_85_01', '11_25_01', '93_49_01', '99_03_01',
+  '01_49_01', '99_01_01',
 ];
 
 // Vorab aufgenommene Fahrzeugansagen. Konrad ist die ElevenLabs-Stimme Konrad Fichte

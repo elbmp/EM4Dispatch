@@ -86,6 +86,8 @@
     { "game_vehicle_id": "31_GWL_1", "file": "31_GWL_1.webp" },
     { "game_vehicle_id": "4_WLF_1", "file": "4_WLF_1.webp" },
     { "game_vehicle_id": "4_KMB_1", "file": "4_KMBD_1.webp" },
+    { "game_vehicle_id": "KMB", "file": "KMB.webp" },
+    { "game_vehicle_id": "1_VLF_1", "file": "1_VLF_1.webp" },
     { "game_vehicle_id": "VA99_PKW_1", "file": "VA99_PKW_1.webp" },
     { "game_vehicle_id": "VA99_KLF_1", "file": "VA99_KLF_1.webp" },
     { "game_vehicle_id": "Christoph_82", "file": "Christoph_82.webp" },
