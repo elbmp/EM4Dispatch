@@ -497,12 +497,14 @@ function dispatch_changelog(string $markdown): array {
     return $entries;
 }
 
-// Was öffentliche Kanäle von Elbstadt gebracht haben, neueste zuerst. Nach dem Wechsel der
-// ID stehen die Versionen unter zwei Mod-IDs.
+// Nach dem Wechsel der ID stehen die Versionen von Elbstadt unter zwei Mod-IDs.
+const ELBSTADT_MOD_IDS = ['ELBMP', 'AUBPlus'];
+
+// Was öffentliche Kanäle von Elbstadt gebracht haben, neueste zuerst.
 function elbstadt_changelog(PDO $pdo): array {
     $entries = [];
     foreach (mod_catalog($pdo, [])['mods'] as $mod) {
-        if (!in_array($mod['mod_id'], ['ELBMP', 'AUBPlus'], true)) continue;
+        if (!in_array($mod['mod_id'], ELBSTADT_MOD_IDS, true)) continue;
         foreach ($mod['channels'] as $channel) {
             foreach ($channel['history'] as $v) {
                 if (trim($v['notes']) !== '') $entries[$v['version']] ??= $v;
@@ -725,13 +727,13 @@ function mod_notes_blocks(string $notes): array {
 }
 
 // Emoji vor Abschnitten, deren Überschrift mit einem dieser Wörter beginnt. Die Emojis liegen
-// auf dem AUBPlus-Server; ein Webhook in einem anderen Server zeigt nur ihren Namen.
+// auf dem Elbstadt-Server; ein Webhook in einem anderen Server zeigt nur ihren Namen.
 const MOD_SECTION_EMOJIS = [
-    '<:aub_neu:1578766641192247417>' => ['neu', 'neue', 'neues', 'hinzugefügt'],
-    '<:aub_geaendert:1578766593511526451>' => ['geändert', 'änderungen', 'angepasst'],
-    '<:aub_behoben:1578766585773039708>' => ['behoben', 'fixes', 'bugfixes', 'fehlerbehebungen'],
-    '<:aub_entfernt:1578766590902796411>' => ['entfernt'],
-    '<:aub_hinweis:1578766582727966931>' => ['hinweis', 'hinweise', 'wichtig', 'achtung'],
+    '<:elb_neu:1587743115140276396>' => ['neu', 'neue', 'neues', 'hinzugefügt'],
+    '<:elb_verbessert:1587743122971033639>' => ['verbessert', 'verbesserungen', 'geändert', 'änderungen', 'angepasst'],
+    '<:elb_behoben:1587743128352333835>' => ['behoben', 'fixes', 'bugfixes', 'fehlerbehebungen'],
+    '<:elb_entfernt:1587743133515518143>' => ['entfernt'],
+    '<:elb_hinweis:1587743138502410310>' => ['hinweis', 'hinweise', 'wichtig', 'achtung'],
 ];
 
 function mod_section_title(string $title): string {
@@ -742,64 +744,44 @@ function mod_section_title(string $title): string {
     return $title;
 }
 
-// Jeder Abschnitt wird ein Feld im Embed. Hinweise ohne Abschnitt bleiben eine Beschreibung.
-function mod_announcement(string $name, string $version, string $notes): array {
-    $embed = ['title' => "$name $version"];
-    $intro = [];
-    $sections = [];
+// Nachricht aus Discords Components V2. Bild, Absender und Knöpfe gibt es nur für Elbstadt,
+// andere Mods haben auf elbmp.de keine Seiten.
+function mod_announcement(string $mod_id, string $name, string $version, string $notes): array {
+    $head = "# $name $version\n-# Neue Version in Stable";
+    $more = '-# Hier ist nicht alles, der ganze Text steht im Hub.';
+    // Discord nimmt 4000 Zeichen über alle Texte und 40 Bausteine. Was nicht passt, fällt zeilenweise weg.
+    $room = 4000 - mb_strlen($head . $more);
+    $texts = [];
+    $cut = false;
     foreach (mod_notes_blocks($notes) as [$kind, $text]) {
-        if ($kind === 'heading') {
-            $sections[] = [$text, []];
-            continue;
+        $line = match ($kind) { 'heading' => '## ' . mod_section_title($text), 'point' => "- $text", default => $text };
+        if (mb_strlen($line) + 1 > $room || ($kind === 'heading' && count($texts) === 30)) {
+            $cut = true;
+            break;
         }
-        $line = $kind === 'point' ? "• $text" : $text;
-        if ($sections) $sections[count($sections) - 1][1][] = $line;
-        else $intro[] = $line;
+        $room -= mb_strlen($line) + 1;
+        if ($kind === 'heading' || !$texts) $texts[] = $line;
+        else $texts[count($texts) - 1] .= "\n$line";
     }
-    if (!$sections) {
-        // Eine Embed-Beschreibung fasst 4096 Zeichen.
-        $embed['description'] = "**Changelog**\n" . mb_substr($notes, 0, 3900);
-        $embed['color'] = 0xC8102E;
-        return ['embeds' => [$embed]];
+    if ($cut) {
+        // Eine Überschrift, deren erster Punkt nicht mehr passte.
+        if ($texts && preg_match('/^## [^\n]*$/D', end($texts))) array_pop($texts);
+        $texts[] = $more;
     }
-    if ($intro) $embed['description'] = mb_substr(implode("\n", $intro), 0, 3900);
-    $embed['color'] = 0xC8102E;
-    // Discord: höchstens 25 Felder, Name 256 und Wert 1024 Zeichen, das Embed zusammen 6000.
-    // Was darüber hinausgeht, fehlt im Post; im Hub steht der ganze Text.
-    $budget = 6000 - mb_strlen($embed['title']) - mb_strlen($embed['description'] ?? '');
-    $fields = [];
-    foreach ($sections as [$title, $lines]) {
-        $field_name = mb_substr(mod_section_title($title), 0, 256);
-        foreach (mod_field_chunks($lines) as $value) {
-            $cost = mb_strlen($field_name) + mb_strlen($value);
-            if (count($fields) === 25 || $cost > $budget) break 2;
-            $fields[] = ['name' => $field_name, 'value' => $value];
-            $budget -= $cost;
-            // Fortsetzung eines langen Abschnitts ohne zweite Überschrift.
-            $field_name = "\u{200B}";
-        }
+    $components = array_map(static fn(string $text): array => ['type' => 10, 'content' => $text], [$head, ...$texts]);
+    // Text in Components pingt sonst, was in den Hinweisen als Erwähnung steht.
+    $message = ['flags' => 1 << 15, 'allowed_mentions' => ['parse' => []]];
+    if (in_array($mod_id, ELBSTADT_MOD_IDS, true)) {
+        $message += ['username' => 'Elbstadt', 'avatar_url' => 'https://elbmp.de/bilder/zeichen-180.png'];
+        array_unshift($components, ['type' => 12, 'items' => [['media' => ['url' => 'https://lst.elbmp.de/discord-elbstadt.jpg']]]]);
+        $button = static fn(string $label, string $url): array => ['type' => 2, 'style' => 5, 'label' => $label, 'url' => $url];
+        $components[] = ['type' => 1, 'components' => [
+            $button('Mit dem Hub laden', 'https://elbmp.de/#start'),
+            $button('Handbuch', 'https://elbmp.de/handbuch/'),
+            $button('Neuigkeiten', 'https://elbmp.de/neuigkeiten#mod-' . rawurlencode($version)),
+        ]];
     }
-    $embed['fields'] = $fields;
-    return ['embeds' => [$embed]];
-}
-
-// Feldwerte bis 1024 Zeichen, geteilt an Zeilengrenzen.
-function mod_field_chunks(array $lines): array {
-    if (!$lines) return ["\u{200B}"];
-    $chunks = [];
-    $current = '';
-    foreach ($lines as $line) {
-        $line = mb_substr($line, 0, 1024);
-        $next = $current === '' ? $line : "$current\n$line";
-        if (mb_strlen($next) > 1024) {
-            $chunks[] = $current;
-            $current = $line;
-        } else {
-            $current = $next;
-        }
-    }
-    $chunks[] = $current;
-    return $chunks;
+    return $message + ['components' => $components];
 }
 
 // Null heißt gesendet. Ohne Webhook ist das ein Fehler: sonst meldet der Hub die Version
@@ -809,7 +791,7 @@ function mod_discord_post(array $message): ?string {
     $url = DISCORD_RELEASE_WEBHOOK;
     if ($url === '') return 'Auf dem Server ist kein DISCORD_RELEASE_WEBHOOK eingerichtet.';
     if (!function_exists('curl_init')) return 'PHP hat kein curl.';
-    $curl = curl_init($url . (str_contains($url, '?') ? '&' : '?') . 'wait=true');
+    $curl = curl_init($url . (str_contains($url, '?') ? '&' : '?') . 'wait=true&with_components=true');
     curl_setopt_array($curl, [
         CURLOPT_POST => true,
         CURLOPT_POSTFIELDS => json_encode($message, JSON_UNESCAPED_UNICODE | JSON_INVALID_UTF8_SUBSTITUTE),
@@ -846,7 +828,7 @@ function mod_announce_version(PDO $pdo, int $id, ?callable $post = null): ?strin
     $stmt->execute([$id]);
     $row = $stmt->fetch(PDO::FETCH_ASSOC);
     if (!$row || $row['channel'] !== MOD_ANNOUNCED_CHANNEL) return null;
-    $message = mod_announcement((string)($row['mod_name'] ?: $row['mod_id']), (string)$row['version'], (string)$row['notes']);
+    $message = mod_announcement((string)$row['mod_id'], (string)($row['mod_name'] ?: $row['mod_id']), (string)$row['version'], (string)$row['notes']);
     $error = ($post ?? 'mod_discord_post')($message);
     if ($error !== null) error_log("Discord-Meldung zu {$row['mod_id']} {$row['version']} fehlgeschlagen: $error");
     $pdo->prepare('UPDATE mod_versions SET discord_error = ? WHERE id = ?')->execute([$error, $id]);

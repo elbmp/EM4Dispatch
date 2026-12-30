@@ -1480,7 +1480,7 @@ test_case('Mod-Download: Discord meldet eine stabile Version nur beim ersten Ver
 
     expect_same(null, mod_publish_version($pdo, 3, $post), 'Entwurf 1.2 im Kanal Stabil');
     expect_same(1, count($sent));
-    expect_same(['title' => 'Hypax Submod 1.2', 'description' => "**Changelog**\nEntwurf", 'color' => 13111342], $sent[0]['embeds'][0]);
+    expect_same(["# Hypax Submod 1.2\n-# Neue Version in Stable", 'Entwurf'], array_column($sent[0]['components'], 'content'));
     expect_same(['status' => 'published', 'discord_error' => null], $row(3));
 
     $pdo->exec("UPDATE mod_versions SET status = 'withdrawn' WHERE id = 3");
@@ -1511,43 +1511,47 @@ test_case('Mod-Download: Discord meldet eine stabile Version nur beim ersten Ver
     // Ohne Webhook kein stilles Nichts: der Fehler bleibt an der Version stehen.
     if (!defined('DISCORD_RELEASE_WEBHOOK')) define('DISCORD_RELEASE_WEBHOOK', '');
     if (DISCORD_RELEASE_WEBHOOK === '') expect_same('Auf dem Server ist kein DISCORD_RELEASE_WEBHOOK eingerichtet.', mod_discord_post([]));
-
-    $long = mod_announcement('A', '1', str_repeat('ä', 5000));
-    expect_true(mb_strlen($long['embeds'][0]['description']) <= 4096, 'Discord nimmt höchstens 4096 Zeichen');
 });
 
-test_case('Mod-Download: Abschnitte der Versionshinweise werden Felder im Discord-Embed', static function (): void {
-    $notes = "Kurz vorweg.\n\n**Wache 2 neu gebaut**\nDurchfahrtswache mit **Hof**.\n\n## Fahrzeuge\n- 1-HLF-2 neu\n* GW-L 1:2\n## Leer";
-    $embed = mod_announcement('Auenburg+', '0.3.0', $notes)['embeds'][0];
-    expect_same('Kurz vorweg.', $embed['description']);
-    expect_same([
-        ['name' => 'Wache 2 neu gebaut', 'value' => 'Durchfahrtswache mit **Hof**.'],
-        ['name' => 'Fahrzeuge', 'value' => "• 1-HLF-2 neu\n• GW-L 1:2"],
-        ['name' => 'Leer', 'value' => "\u{200B}"],
-    ], $embed['fields']);
+test_case('Mod-Download: Abschnitte der Versionshinweise werden Texte der Discord-Nachricht', static function (): void {
+    $texts = static fn(string $notes): array => array_slice(array_column(mod_announcement('SUB', 'A', '1', $notes)['components'], 'content'), 1);
+    expect_same(['Kurz vorweg.', "## Wache 2 gebaut\nDurchfahrtswache mit **Hof**.", "## Fahrzeuge\n- 1-HLF-2 neu\n- GW-L 1:2", '## Leer'],
+        $texts("Kurz vorweg.\n\n**Wache 2 gebaut**\nDurchfahrtswache mit **Hof**.\n\n## Fahrzeuge\n- 1-HLF-2 neu\n* GW-L 1:2\n## Leer"));
+    expect_same(["Neuer AB-AS\n#5 behoben"], $texts("Neuer AB-AS\n#5 behoben"), 'Ohne Abschnitte ein Text');
+    expect_same([], $texts(''));
 
-    $plain = mod_announcement('A', '1', "Neuer AB-AS\n#5 behoben")['embeds'][0];
-    expect_same("**Changelog**\nNeuer AB-AS\n#5 behoben", $plain['description'], 'Ohne Abschnitte wie bisher');
-    expect_true(!isset($plain['fields']));
+    $point = '- ' . str_repeat('ä', 300);
+    $long = $texts("# Viel\n" . str_repeat("$point\n", 12) . "# Mehr\n" . str_repeat("$point\n", 12));
+    expect_true(str_starts_with(end($long), '-# Hier ist nicht alles'), 'Gekürzt wird sichtbar');
+    expect_same([], array_values(array_diff(explode("\n", implode("\n", array_slice($long, 0, -1))), ['## Viel', '## Mehr', $point])), 'Nur ganze Punkte');
+    // 12 Punkte und beide Überschriften passen, der erste Punkt darunter nicht mehr.
+    $orphan = $texts("# Viel\n" . str_repeat("$point\n", 12) . "# Mehr\n- " . str_repeat('ä', 400));
+    expect_same(2, count($orphan), 'Keine Überschrift ohne Punkt');
 
-    $long = "# Viel\n" . str_repeat("- " . str_repeat('x', 60) . "\n", 40);
-    $fields = mod_announcement('A', '1', $long)['embeds'][0]['fields'];
-    expect_same(['Viel', "\u{200B}", "\u{200B}"], array_column($fields, 'name'), 'Lange Abschnitte laufen in weiteren Feldern weiter');
-    foreach ($fields as $f) expect_true(mb_strlen($f['value']) <= 1024);
+    foreach ([str_repeat('ä', 5000), str_repeat("# T\n- y\n", 60), str_repeat("# T\n" . str_repeat("$point\n", 10), 20)] as $notes) {
+        $components = mod_announcement('ELBMP', 'Elbstadt', '1', $notes)['components'];
+        expect_true(mb_strlen(implode('', array_column($components, 'content'))) <= 4000, 'Discord nimmt höchstens 4000 Zeichen');
+        expect_true(count($components) + 3 <= 40, 'und 40 Bausteine samt Knöpfen');
+    }
+});
 
-    $huge = mod_announcement('A', '1', str_repeat("# T\n" . str_repeat("- " . str_repeat('y', 300) . "\n", 10), 20))['embeds'][0];
-    $total = mb_strlen($huge['title']) + array_sum(array_map(static fn($f) => mb_strlen($f['name']) + mb_strlen($f['value']), $huge['fields']));
-    expect_true($total <= 6000 && count($huge['fields']) <= 25, 'Discord nimmt höchstens 6000 Zeichen und 25 Felder');
+test_case('Mod-Download: Bild und Knöpfe im Discord-Post gibt es nur für Elbstadt', static function (): void {
+    $post = mod_announcement('AUBPlus', 'Elbstadt', '0.5.7', "# Neu\n- A @everyone");
+    expect_same([12, 10, 10, 1], array_column($post['components'], 'type'));
+    expect_same('https://elbmp.de/neuigkeiten#mod-0.5.7', $post['components'][3]['components'][2]['url']);
+    expect_same([1 << 15, ['parse' => []]], [$post['flags'], $post['allowed_mentions']], 'Niemand wird angepingt');
+    $other = mod_announcement('SUB', 'Hypax Submod', '1.2', "# Neu\n- A");
+    expect_same([10, 10], array_column($other['components'], 'type'));
+    expect_true(!isset($other['username']));
 });
 
 test_case('Mod-Download: Bekannte Abschnitte bekommen ihr Server-Emoji', static function (): void {
-    $fields = mod_announcement('Auenburg+', '0.2.4', "## Neu\n- A\n**Behoben:**\n- B\n# Neue Wachen\n- C\n## Fahrzeuge\n- D\n## Hinweise\n- E")['embeds'][0]['fields'];
-    $names = array_column($fields, 'name');
-    expect_true((bool)preg_match('/^<:aub_neu:\w+> Neu$/', $names[0]));
-    expect_true((bool)preg_match('/^<:aub_behoben:\w+> Behoben:$/', $names[1]), 'Satzzeichen hinter dem Wort stören nicht');
-    expect_true(str_starts_with($names[2], '<:aub_neu:'), 'Das erste Wort zählt');
-    expect_same('Fahrzeuge', $names[3], 'Unbekannte Abschnitte bleiben ohne Emoji');
-    expect_true(str_starts_with($names[4], '<:aub_hinweis:'));
+    $titles = array_slice(array_column(mod_announcement('SUB', 'A', '1', "## Neu\n- A\n**Behoben:**\n- B\n# Neue Wachen\n- C\n## Fahrzeuge\n- D\n## Verbessert\n- E")['components'], 'content'), 1);
+    expect_true((bool)preg_match('/^## <:elb_neu:\d+> Neu\n/', $titles[0]));
+    expect_true((bool)preg_match('/^## <:elb_behoben:\d+> Behoben:\n/', $titles[1]), 'Satzzeichen hinter dem Wort stören nicht');
+    expect_true(str_starts_with($titles[2], '## <:elb_neu:'), 'Das erste Wort zählt');
+    expect_true(str_starts_with($titles[3], '## Fahrzeuge'), 'Unbekannte Abschnitte bleiben ohne Emoji');
+    expect_true(str_starts_with($titles[4], '## <:elb_verbessert:'));
 });
 
 test_case('Monitor-Weiterleitung schickt nur den Pfad ohne Schrägstrich', static function (): void {
