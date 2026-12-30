@@ -77,7 +77,7 @@
     { label: 'POL', gameVehicleId: 'FUSTW', name: 'Streifenwagen' },
     { label: 'BEST', gameVehicleId: 'BSW', name: 'Bestatter' },
     { label: 'ASF', gameVehicleId: 'ASF', name: 'Abschleppwagen' },
-    ...(isElbstadt(app.modId) ? [{ label: 'SW', gameVehicleId: 'TD', name: 'Stadtwerke' }] : []),
+    ...(isElbstadt(app.modId) ? [{ label: 'TD', gameVehicleId: 'TD', name: 'Stadtwerke' }] : []),
   ]);
 
   const currentEvent = $derived(
