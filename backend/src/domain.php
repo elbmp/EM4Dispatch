@@ -264,14 +264,43 @@ function vehicle_alarm_from_status($saved, int $new_status): ?int {
 // Wirkstatus eines Fahrzeugs. Hat der Disponent das Fahrzeug außer Dienst
 // gesetzt (Status 6), bleibt dieser Status stehen, bis das Spiel Status 2
 // meldet; der echte Spielstatus läuft in game_status mit. Ein vom Spiel
-// gemeldeter Status 6 ist kein Override.
+// gemeldeter Status 6 ist kein Override. Steht unavailable_override auf 2, ist
+// das Fahrzeug auch im Spiel gesperrt. Dann endet die 6 erst mit der Freigabe,
+// denn auch ein gesperrtes Fahrzeug meldet beim Einrücken kurz Status 2.
 function vehicle_effective_status($saved, $incoming_status): array {
     $saved_game = $saved ? (int)($saved['game_status'] ?? $saved['status'] ?? 2) : 2;
     $game = $incoming_status === null ? $saved_game : (int)$incoming_status;
-    $override = (bool)($saved ? ($saved['unavailable_override'] ?? 0) : 0) && $game !== 2;
+    $level = (int)($saved ? ($saved['unavailable_override'] ?? 0) : 0);
+    if ($level !== 2 && $game === 2) $level = 0;
+    $override = $level > 0;
     return [
         'status' => $override ? 6 : $game,
         'game_status' => $game,
-        'override' => $override,
+        'override' => $level,
     ];
+}
+
+// Ein gesperrtes Fahrzeug ist zu Hause, sobald das Spiel 2 oder 6 meldet. Die
+// kurze 2 davor kann der Adapter mit der 6 zusammenfassen.
+function vehicle_returned(array $effective): bool {
+    return $effective['status'] === 2 || ($effective['override'] === 2 && in_array($effective['game_status'], [2, 6], true));
+}
+
+const VEHICLE_HOME_RADIUS = 400; // Spieleinheiten, zehn Meter
+
+function vehicle_near_home(array $vehicle): bool {
+    if (!isset($vehicle['home_x'], $vehicle['home_y'])) return false;
+    return hypot((float)$vehicle['x'] - (float)$vehicle['home_x'], (float)$vehicle['y'] - (float)$vehicle['home_y']) <= VEHICLE_HOME_RADIUS;
+}
+
+// Was der Disponent von Hand setzen darf. Den Rest prüft das Spiel und meldet
+// den Grund, wenn es ablehnt. null heißt erlaubt.
+function vehicle_status_blocker(array $vehicle, int $status, bool $assigned): ?string {
+    if ((int)($vehicle['unavailable_override'] ?? 0) > 0) return 'Das Fahrzeug ist außer Dienst. Nimm es zuerst wieder in Dienst.';
+    if ($status === 2) {
+        if ($assigned) return 'Das Fahrzeug ist noch einem Einsatz zugeordnet.';
+        return vehicle_near_home($vehicle) ? null : 'Das Fahrzeug steht nicht an seinem Standort.';
+    }
+    if (in_array($status, [3, 4], true)) return $assigned ? null : 'Das Fahrzeug ist keinem Einsatz zugeordnet.';
+    return $status === 1 ? null : 'Diesen Status kannst du nicht setzen.';
 }

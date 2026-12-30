@@ -9,6 +9,7 @@ gehen, und einem kurzen Titel in der Überschrift.
 ### Neu
 - Elbstadt: Bei Unwetter steht neben der Spielzeit ein Hinweis. Die Hubschrauber fliegen dann nicht.
 - Elbstadt: Die Stadtwerke stehen als „SW“ in der Schnellwahl neben Polizei, Bestatter und Abschlepper.
+- Elbstadt: Ab der nächsten Version der Mod setzt du im Fahrzeugmenü die Status 1, 2, 3, 4 und 6. Lehnt das Spiel ab, steht der Grund dabei, etwa „Patient an Bord“.
 
 ### Behoben
 - Elbstadt: Zu den Kliniken Berg und Lichtenau außerhalb der Karte zeigt die Klinikzuweisung den Weg über die Straße statt der Luftlinie.

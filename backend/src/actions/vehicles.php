@@ -87,6 +87,34 @@ function action_vehicles_assign_player(PDO $pdo): void {
 // Disponent setzt ein Fahrzeug außer Dienst (Status 6) oder holt es zurück.
 // Der Override hält, bis das Spiel Status 2 meldet oder der Disponent ihn
 // aufhebt. Vom Spiel gemeldete Status 6 bleiben unangetastet.
+// Status 1 bis 4 von Hand. Angezeigt wird erst, was das Spiel danach meldet.
+function action_vehicles_set_status(PDO $pdo): void {
+    $data = get_json_input();
+    $session = require_session($pdo, $data['session_token'] ?? null, $data['pin'] ?? null, true);
+    $sid = (int)$session['id'];
+    if (!game_command_enabled($session, 508, new DateTimeImmutable('now', app_time_zone()))) {
+        respond_json(409, ['error' => 'Das Spiel nimmt gerade keinen Status an.']);
+    }
+
+    $stmt = $pdo->prepare('SELECT * FROM vehicles WHERE id = ? AND session_id = ?');
+    $stmt->execute([(int)($data['vehicle_id'] ?? 0), $sid]);
+    $vehicle = $stmt->fetch();
+    if (!$vehicle) respond_json(404, ['error' => 'Vehicle not found']);
+
+    $assigned = $pdo->prepare("SELECT 1 FROM assignments a JOIN events e ON e.id = a.event_id AND e.session_id = a.session_id AND e.status = 'active'
+        WHERE a.session_id = ? AND a.vehicle_id = ? LIMIT 1");
+    $assigned->execute([$sid, (int)$vehicle['id']]);
+    $status = (int)($data['status'] ?? 0);
+    $blocker = vehicle_status_blocker($vehicle, $status, (bool)$assigned->fetchColumn());
+    if ($blocker !== null) respond_json(409, ['error' => $blocker]);
+
+    insert_game_command($pdo, $sid, 508, [(string)$vehicle['game_vehicle_id'], $status]);
+    $label = trim((string)($vehicle['name'] ?? '')) ?: (string)$vehicle['game_vehicle_id'];
+    record_vehicle_event_journal($pdo, $sid, (int)$vehicle['id'], 'vehicle_status_set', $label . ' von Hand auf Status ' . $status . ' gesetzt');
+    touch_session($pdo, $sid);
+    respond_json(200, ['ok' => true]);
+}
+
 function action_vehicles_set_unavailable(PDO $pdo): void {
     $data = get_json_input();
     $session = require_session($pdo, $data['session_token'] ?? null, $data['pin'] ?? null, true);
@@ -111,9 +139,12 @@ function action_vehicles_set_unavailable(PDO $pdo): void {
             respond_json(409, ['error' => 'Das Spiel meldet dieses Fahrzeug bereits als nicht einsatzbereit.']);
         }
         $update = $pdo->prepare('UPDATE vehicles
-            SET unavailable_override = 1, game_status = COALESCE(game_status, status), status = 6, updated_at = CURRENT_TIMESTAMP
+            SET unavailable_override = ?, game_status = COALESCE(game_status, status), status = 6, updated_at = CURRENT_TIMESTAMP
             WHERE id = ? AND session_id = ?');
-        $update->execute([$vehicle_id, $sid]);
+        // Kann die Mod sperren, ist das Fahrzeug auch im Spiel nicht mehr alarmierbar.
+        $locks = game_command_enabled($session, 508, new DateTimeImmutable('now', app_time_zone()));
+        $update->execute([$locks ? 2 : 1, $vehicle_id, $sid]);
+        if ($locks) insert_game_command($pdo, (int)$sid, 508, [(string)$vehicle['game_vehicle_id'], 6, 1]);
         $newStatus = 6;
         record_vehicle_event_journal($pdo, $sid, $vehicle_id, 'vehicle_unavailable', $label . ' außer Dienst gesetzt');
     } else {
@@ -123,6 +154,7 @@ function action_vehicles_set_unavailable(PDO $pdo): void {
             SET unavailable_override = 0, status = ?, updated_at = CURRENT_TIMESTAMP
             WHERE id = ? AND session_id = ?');
         $update->execute([$newStatus, $vehicle_id, $sid]);
+        if ((int)$vehicle['unavailable_override'] === 2) insert_game_command($pdo, (int)$sid, 508, [(string)$vehicle['game_vehicle_id'], 6, 0]);
         record_vehicle_event_journal($pdo, $sid, $vehicle_id, 'vehicle_available', $label . ' wieder in Dienst (Status ' . $newStatus . ')');
     }
 

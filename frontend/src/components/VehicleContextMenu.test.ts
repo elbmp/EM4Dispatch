@@ -64,6 +64,22 @@ describe('Fahrzeugmenü', () => {
     expect(screen.queryByRole('menuitem', { name: /Außer Dienst|Wieder in Dienst/ })).toBeNull();
   });
 
+  it('setzt einen Status, wenn die Mod es kann, und graut den Rest aus', async () => {
+    const user = userEvent.setup();
+    app.adapter = { game: true, round: true, version: '2.16.6', seenAt: Date.now(), commands: [508] };
+    app.vehicles = [{ ...app.vehicles[0], x: 5000, home_x: 0, home_y: 0 }];
+    mocks.api.mockResolvedValue({ ok: true });
+    render(VehicleContextMenu);
+
+    expect(screen.queryByRole('menuitem', { name: 'Außer Dienst setzen (Status 6)' })).toBeNull();
+    const two = screen.getByRole('menuitem', { name: 'Status 2 setzen, Einsatzbereit Wache' });
+    expect(two.getAttribute('aria-disabled')).toBe('true');
+    await user.click(two);
+    expect(mocks.api).not.toHaveBeenCalled();
+    await user.click(screen.getByRole('menuitem', { name: 'Status 1 setzen, Einsatzbereit Funk' }));
+    expect(mocks.api).toHaveBeenCalledWith('vehicles_set_status', { vehicle_id: 1, status: 1 });
+  });
+
   it('zeigt die Einsatzleiteraktionen nicht in der Fahrzeugübersicht', () => {
     app.events = [{ id: 1000, game_event_id: '10', name: 'Wohnungsbrand', x: 0, y: 0, status: 'active', created_by: 'game' }];
     app.assignments = [{ event_id: 1000, vehicle_id: 1 }];

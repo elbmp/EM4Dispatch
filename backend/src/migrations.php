@@ -433,6 +433,11 @@ function migration_definitions(): array {
         '2026123004_handbook' => static function (PDO $pdo): void {
             foreach (handbook_tables() as $sql) $pdo->exec($sql);
         },
+        '2026123005_vehicle_home' => static function (PDO $pdo): void {
+            foreach (['home_x', 'home_y'] as $column) {
+                if (!database_column_exists($pdo, 'vehicles', $column)) $pdo->exec("ALTER TABLE vehicles ADD COLUMN $column DOUBLE NULL");
+            }
+        },
     ];
 }
 

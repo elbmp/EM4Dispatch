@@ -5,8 +5,8 @@ declare(strict_types=1);
 // und Mod sie gemeldet haben. Alte Adapter und die originale AUBMP bekommen so
 // nie etwas, das sie nicht kennen.
 
-// 505 Klinik zuweisen, 506 Sprechaufforderung (J), 507 nächste Alarmierung ohne Sondersignal. 501 schaltet frei.
-const GAME_COMMAND_CODES = [505, 506, 507];
+// 505 Klinik zuweisen, 506 Sprechaufforderung (J), 507 nächste Alarmierung ohne Sondersignal, 508 Status setzen. 501 schaltet frei.
+const GAME_COMMAND_CODES = [505, 506, 507, 508];
 // Länger still, und der Adapter gilt als weg: ein J käme sonst Minuten später an.
 const GAME_COMMAND_ADAPTER_MAX_AGE = 15;
 const GAME_COMMAND_SYNC_SECONDS = 30;
@@ -30,13 +30,16 @@ function game_command_fields_valid(array $fields): bool {
 }
 
 // Ein Abgleich: 501 mit den Codes, die beide Seiten können, danach jede offene
-// Klinikvormerkung. Die Mod löscht beim 501 alle Klinik-Merker und setzt sie
+// Klinikvormerkung und jede Sperre (508 mit Status 6). Die Mod löscht beim 501 alle Klinik-Merker und setzt sie
 // aus den folgenden 505 neu, so kommen auch Löschungen der Leitstelle an.
-function game_sync_payloads(array $announced, array $reservations): array {
+function game_sync_payloads(array $announced, array $reservations, array $locked = []): array {
     if (!in_array(501, $announced, true)) return [];
     $codes = array_values(array_intersect(GAME_COMMAND_CODES, $announced));
     // Ein Code je Feld, so liest die Mod sie mit demselben strtok wie alle Felder.
     $payloads = [['code' => 501, 'fields' => $codes]];
+    if (in_array(508, $codes, true)) {
+        foreach ($locked as $game_vehicle_id) $payloads[] = ['code' => 508, 'fields' => [(string)$game_vehicle_id, 6, 1]];
+    }
     if (!in_array(505, $codes, true)) return $payloads;
     foreach ($reservations as $reservation) {
         if (($reservation['status'] ?? '') !== 'reserved') continue;
@@ -61,7 +64,9 @@ function send_game_sync(PDO $pdo, array $session, DateTimeImmutable $now): void 
         WHERE r.session_id = ? AND r.status = 'reserved'");
     $stmt->execute([$sid]);
     $status = adapter_status_view($session, $now);
-    $payloads = game_sync_payloads($status['game_features']['commands'] ?? [], $stmt->fetchAll());
+    $locked = $pdo->prepare('SELECT game_vehicle_id FROM vehicles WHERE session_id = ? AND unavailable_override = 2');
+    $locked->execute([$sid]);
+    $payloads = game_sync_payloads($status['game_features']['commands'] ?? [], $stmt->fetchAll(), $locked->fetchAll(PDO::FETCH_COLUMN));
     // Eine Transaktion, damit 501 und die 505 im selben Abruf beim Adapter landen.
     $pdo->beginTransaction();
     foreach ($payloads as $payload) {
@@ -77,6 +82,27 @@ function send_hospital_assignment(PDO $pdo, array $session, string $game_vehicle
     $fields = [$game_vehicle_id, $game_hospital_id];
     if ($bed_type !== null) $fields[] = $bed_type;
     insert_game_command($pdo, (int)$session['id'], 505, $fields);
+}
+
+// Lehnt das Spiel einen gesetzten Status ab, nennt es den Grund als Kürzel.
+const STATUS_REFUSALS = [
+    'patient' => 'Patient an Bord',
+    'crew' => 'Besatzung nicht vollständig an Bord',
+    'setup' => 'Fahrzeug ist noch aufgebaut oder Gerät im Einsatz',
+    'desi' => 'Fahrzeug muss erst desinfiziert werden',
+    'home' => 'Fahrzeug steht am Standort',
+    'away' => 'Fahrzeug steht nicht am Standort',
+    'station' => 'Fahrzeug ist nicht ausgerückt',
+    'reserve' => 'Fahrzeug ist im Spiel gerade nicht verfügbar',
+    'blocked' => 'Fahrzeug ist außer Dienst',
+];
+
+function status_refusal_message(array $m, string $label): array {
+    if (!isset($m['refused_status'])) return $m;
+    $m['message'] = 'Status abgelehnt'; // die Spalte fasst 20 Zeichen
+    $m['long_message'] = 'Status ' . (int)$m['refused_status'] . ' für ' . $label . ' nicht übernommen: '
+        . (STATUS_REFUSALS[(string)($m['reason'] ?? '')] ?? 'vom Spiel abgelehnt');
+    return $m;
 }
 
 // Ohne Feld wie bisher mit Sondersignal, null heißt ungültig.

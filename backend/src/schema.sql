@@ -59,6 +59,8 @@ CREATE TABLE IF NOT EXISTS vehicles (
   status INT,
   game_status INT NULL,
   unavailable_override TINYINT(1) NOT NULL DEFAULT 0,
+  home_x DOUBLE NULL,
+  home_y DOUBLE NULL,
   alarm_from_status INT NULL,
   cancel_requested_at DATETIME NULL,
   assigned_player_id INT NULL,

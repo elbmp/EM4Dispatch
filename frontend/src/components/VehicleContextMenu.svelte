@@ -8,6 +8,7 @@
   import { refreshState } from '../lib/polling';
   import { canReassign, reassignVehicle } from '../lib/reassign';
   import { roadLocationLabel } from '../lib/routing';
+  import { canSetStatus, setVehicleStatus, SETTABLE_STATUSES, statusBlocker, type SettableStatus } from '../lib/set-status';
   import { canSendHome, statusDisplay } from '../lib/status';
   import { app, assignedEventForVehicle, canWrite, closeVehicleMenu, focusVehicle, showNotice, toggleDispatchVehicle } from '../lib/state.svelte';
   import type { IncidentLeaderRole } from '../lib/types';
@@ -33,6 +34,7 @@
   // Status 6 vom Disponenten lässt sich zurücknehmen; Status 6 aus dem Spiel bleibt unangetastet.
   const manualUnavailable = $derived(Boolean(vehicle && Number(vehicle.unavailable_override ?? 0)));
   const gameReportsUnavailable = $derived(Boolean(vehicle && Number(vehicle.status) === 6 && !manualUnavailable));
+  const settable = $derived(canSetStatus());
   const restoredStatus = $derived(vehicle?.game_status ?? 2);
 
   let el: HTMLDivElement | undefined = $state();
@@ -119,6 +121,18 @@
     } catch (err) {
       app.lastError = (err as Error).message;
       changingAvailability = false;
+    }
+  }
+
+  async function setStatus(status: SettableStatus): Promise<void> {
+    if (!vehicle) return;
+    if (status === 6) return setUnavailable(true);
+    const target = vehicle;
+    closeVehicleMenu();
+    try {
+      await setVehicleStatus(target, status);
+    } catch (err) {
+      showNotice((err as Error).message, 'error');
     }
   }
 
@@ -230,13 +244,33 @@
     {#if manualUnavailable}
       <button class="item" role="menuitem" disabled={!canWrite() || changingAvailability} onclick={() => void setUnavailable(false)}>
         <FaIcon icon={CircleCheck} size={14} />
-        Wieder in Dienst (Status {statusDisplay(restoredStatus)})
+        {Number(restoredStatus) === 6 ? 'Wieder in Dienst' : `Wieder in Dienst (Status ${statusDisplay(restoredStatus)})`}
       </button>
-    {:else if !gameReportsUnavailable}
+    {:else if !gameReportsUnavailable && !settable}
       <button class="item" role="menuitem" disabled={!canWrite() || changingAvailability} onclick={() => void setUnavailable(true)}>
         <FaIcon icon={Construction} size={14} />
         Außer Dienst setzen (Status 6)
       </button>
+    {/if}
+    {#if settable && !manualUnavailable}
+      <div class="statuses" role="group" aria-labelledby="set-status">
+        <span class="statuses-title" id="set-status">Status setzen</span>
+        {#each SETTABLE_STATUSES as { status, label } (status)}
+          {@const blocker = statusBlocker(vehicle, status, Boolean(currentEvent))}
+          <button
+            class="item"
+            role="menuitem"
+            aria-label={`Status ${status} setzen, ${label}`}
+            aria-current={Number(vehicle.status) === status ? 'true' : undefined}
+            aria-disabled={blocker || !canWrite() ? 'true' : undefined}
+            data-tooltip={blocker ?? undefined}
+            onclick={() => { if (!blocker && canWrite()) void setStatus(status); }}
+          >
+            <span class="status-badge status-{status}">{status}</span>
+            {label}
+          </button>
+        {/each}
+      </div>
     {/if}
   </div>
 {/if}
@@ -305,6 +339,36 @@
 
   .item:hover {
     background: var(--accent-soft);
+  }
+
+  .statuses {
+    display: flex;
+    flex-direction: column;
+    gap: 1px;
+    margin-top: 4px;
+    padding-top: 6px;
+    border-top: 1px solid var(--border);
+  }
+
+  .statuses-title {
+    padding: 0 8px 3px;
+    color: var(--text-dim);
+    font-size: 11px;
+  }
+
+  .statuses .item {
+    padding-block: 4px;
+  }
+
+  .statuses .item[aria-disabled] {
+    opacity: 0.4;
+    cursor: not-allowed;
+  }
+
+  .statuses .item[aria-current] {
+    background: var(--accent-soft);
+    opacity: 1;
+    font-weight: 600;
   }
 
   .event-list {
