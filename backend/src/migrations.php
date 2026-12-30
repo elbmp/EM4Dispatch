@@ -405,6 +405,30 @@ function migration_definitions(): array {
                 $pdo->exec('ALTER TABLE vehicles ADD COLUMN mode VARCHAR(255) NULL AFTER modes');
             }
         },
+        // Download-Zähler, siehe actions/mod_installs.php.
+        '2026123001_mod_installs' => static function (PDO $pdo): void {
+            foreach (mod_install_tables() as $sql) $pdo->exec($sql);
+        },
+        // Versionen bearbeiten, siehe actions/mod_version_edit.php. base_bytes ist NULL,
+        // solange die Dateien aus AUBMP nicht auf dem Server liegen.
+        '2026123002_mod_version_edit' => static function (PDO $pdo): void {
+            $columns = [
+                'internal_note' => 'TEXT NULL',
+                'publish_at' => 'DATETIME NULL',
+                'publish_quiet' => 'TINYINT(1) NOT NULL DEFAULT 0',
+                'standalone' => 'TINYINT(1) NOT NULL DEFAULT 0',
+                'base_bytes' => 'BIGINT NULL',
+            ];
+            foreach ($columns as $column => $type) {
+                if (!database_column_exists($pdo, 'mod_versions', $column)) $pdo->exec("ALTER TABLE mod_versions ADD COLUMN $column $type");
+            }
+        },
+        // Größe der gepackten Datei, NULL solange sie ungepackt liegt. Siehe pack_mod_store().
+        '2026123003_mod_file_packed' => static function (PDO $pdo): void {
+            if (!database_column_exists($pdo, 'mod_files', 'packed_bytes')) {
+                $pdo->exec('ALTER TABLE mod_files ADD COLUMN packed_bytes BIGINT NULL');
+            }
+        },
     ];
 }
 

@@ -1,13 +1,13 @@
 # dl.aublst.de: nur /<sha256> mit Signatur, alles andere gibt es nicht.
-# Braucht mod_rewrite und mod_xsendfile (Paket libapache2-mod-xsendfile).
+# Braucht mod_rewrite, mod_headers und mod_xsendfile (Paket libapache2-mod-xsendfile).
 XSendFile On
 RewriteEngine On
 RewriteRule ^index\.php$ - [L]
 RewriteRule ^([0-9a-f]{64})$ index.php?h=$1 [QSA,L]
 RewriteRule ^ - [R=404,L]
 
-# Modelle, Karte und DDS schrumpfen gepackt auf einen Bruchteil. Der Hub kann gzip seit 2.0.
-# XSENDFILE steht davor, sonst packt DEFLATE die leere Antwort von index.php statt der Datei.
-<IfModule mod_deflate.c>
-    SetOutputFilter XSENDFILE;DEFLATE
-</IfModule>
+# Die Dateien liegen gepackt auf der Platte, ein DEFLATE hier würde sie noch einmal packen.
+# XSENDFILE steht ausdrücklich davor, sonst verwirft es das Content-Encoding danach wieder.
+SetOutputFilter XSENDFILE
+Header set Content-Encoding gzip "expr=resp('X-Gepackt') == '1'"
+Header unset X-Gepackt

@@ -1,5 +1,6 @@
 <script lang="ts">
   import AdminMetrics from './AdminMetrics.svelte';
+  import ColumnChart from './ColumnChart.svelte';
   import {
     fetchStatistics,
     formatCount,
@@ -23,7 +24,6 @@
     type StatisticsSummary,
     type TrendBucket,
     type TrendMetric,
-    type TrendPoint,
   } from '../../lib/admin-statistics';
 
   const { key }: { key: string } = $props();
@@ -34,7 +34,6 @@
   let bucket = $state<TrendBucket>('day');
   let summary = $state<StatisticsSummary | null>(null);
   let error = $state('');
-  let hovered = $state<TrendPoint | null>(null);
   let hoveredCell = $state<{ day: number; hour: number } | null>(null);
 
   $effect(() => {
@@ -55,14 +54,12 @@
     { id: 'sessions', label: 'Sitzungen' },
     { id: 'alarms', label: 'Alarme' },
   ];
-  const HEAT_RAMP = ['#1c2a44', '#24427a', '#2f5fb3', '#4c8dff', '#9cc0ff'];
+  const HEAT_RAMP = [1, 2, 3, 4, 5].map((step) => `var(--heat-${step})`);
 
   const mods = $derived(summary ? statisticsMods(summary) : []);
   const visibleMods = $derived(mods.filter((entry) => mod === null || entry.id === mod));
   const kpis = $derived(summary ? statisticsKpis(summary, mod) : []);
   const trend = $derived(summary ? statisticsTrend(summary, mod, metric, bucket) : []);
-  const trendPeak = $derived(Math.max(1, ...trend.map((point) => point.total)));
-  const trendTotal = $derived(trend.reduce((total, point) => total + point.total, 0));
   const shares = $derived(summary ? statisticsModShares(summary) : []);
   const heatmap = $derived(summary ? statisticsHeatmap(summary, mod) : []);
   const heatPeak = $derived(Math.max(0, ...heatmap.flat()));
@@ -169,52 +166,7 @@
           >
         </div>
       </div>
-      <p class="readout" aria-live="polite">
-        {#if hovered}
-          <strong>{hovered.label}:</strong>
-          {formatCount(hovered.total)}
-          {metricLabel}
-          {#each visibleMods as entry (entry.id)}
-            <span class="item"
-              ><i style={`background:${entry.color}`}></i>{entry.label}
-              {formatCount(hovered.values[entry.id] ?? 0)}</span
-            >
-          {/each}
-        {:else}
-          <strong>{formatCount(trendTotal)} {metricLabel}</strong> im Zeitraum, höchstens {formatCount(trendPeak)}
-          {bucket === 'week' ? 'je Woche' : 'am Tag'}
-        {/if}
-      </p>
-      <div
-        class="chart"
-        style={`gap:${trend.length > 180 ? 0 : trend.length > 60 ? 1 : 2}px`}
-        role="img"
-        aria-label={`${metricLabel} je ${bucket === 'week' ? 'Woche' : 'Tag'}`}
-        onmouseleave={() => (hovered = null)}
-      >
-        {#each trend as point (point.key)}
-          <div class="col" role="presentation" onmouseenter={() => (hovered = point)}>
-            {#each visibleMods as entry (entry.id)}
-              {#if point.values[entry.id]}
-                <span style={`height:${(point.values[entry.id] / trendPeak) * 100}%;background:${entry.color}`}></span>
-              {/if}
-            {/each}
-          </div>
-        {/each}
-      </div>
-      {#if trend.length}
-        <div class="axis">
-          <span>{trend[0].label}</span>
-          <span>{trend[trend.length - 1].label}</span>
-        </div>
-      {/if}
-      {#if visibleMods.length > 1}
-        <div class="legend">
-          {#each visibleMods as entry (entry.id)}
-            <span><i style={`background:${entry.color}`}></i>{entry.label}</span>
-          {/each}
-        </div>
-      {/if}
+      <ColumnChart points={trend} series={visibleMods} unit={metricLabel} per={bucket === 'week' ? 'je Woche' : 'am Tag'} />
     </section>
 
     <section>
@@ -409,7 +361,7 @@
   }
   .since {
     margin-left: auto;
-    font-size: 13px;
+    font-size: 15px;
     color: var(--text-dim);
   }
   .seg {
@@ -424,7 +376,7 @@
     background: none;
     color: var(--text-dim);
     font: inherit;
-    font-size: 13px;
+    font-size: 15px;
     cursor: pointer;
   }
   .seg button + button {
@@ -434,19 +386,19 @@
     color: var(--text);
   }
   .seg button.on {
-    background: var(--panel-header);
-    color: var(--text);
+    background: var(--selected);
+    color: #fff;
   }
   section {
     min-width: 0;
-    padding: 12px 14px;
+    padding: 18px 20px;
     border: 1px solid var(--border);
     border-radius: var(--radius);
     background: var(--panel);
   }
   h2 {
     margin: 0 0 10px;
-    font-size: 14px;
+    font-size: 16px;
     font-weight: 600;
   }
   .sub {
@@ -468,17 +420,18 @@
     gap: 12px;
   }
   .kpi .label {
-    font-size: 13px;
+    font-size: 15px;
     color: var(--text-dim);
   }
   .kpi .value {
     margin-top: 2px;
-    font-size: 24px;
+    font-size: 27px;
+    white-space: nowrap;
     font-weight: 600;
     font-variant-numeric: tabular-nums;
   }
   .delta {
-    font-size: 12px;
+    font-size: 14px;
     color: var(--text-dim);
   }
   .delta.up {
@@ -486,6 +439,9 @@
   }
   .delta.down {
     color: var(--danger-text);
+  }
+  .kpi {
+    padding: 14px 15px;
   }
   .row {
     display: grid;
@@ -509,49 +465,6 @@
     gap: 8px;
     margin-bottom: 10px;
   }
-  .readout {
-    min-height: 20px;
-    margin: 0 0 8px;
-    font-size: 14px;
-    color: var(--text);
-  }
-  .readout .item {
-    margin-left: 12px;
-    color: var(--text-dim);
-  }
-  .chart {
-    display: flex;
-    align-items: flex-end;
-    gap: 2px;
-    height: 180px;
-    border-bottom: 1px solid var(--border-strong);
-  }
-  .col {
-    display: flex;
-    flex: 1 1 0;
-    flex-direction: column-reverse;
-    gap: 2px;
-    min-width: 0;
-    height: 100%;
-  }
-  .col span:last-child {
-    border-radius: 3px 3px 0 0;
-  }
-  .col:hover {
-    background: var(--accent-soft);
-  }
-  .axis,
-  .legend {
-    display: flex;
-    justify-content: space-between;
-    margin-top: 6px;
-    font-size: 13px;
-    color: var(--text-dim);
-  }
-  .legend {
-    justify-content: flex-start;
-    gap: 16px;
-  }
   .share {
     margin-bottom: 14px;
   }
@@ -559,7 +472,7 @@
   .share li {
     display: flex;
     justify-content: space-between;
-    font-size: 13px;
+    font-size: 15px;
   }
   .share-head {
     margin-bottom: 4px;
@@ -589,7 +502,7 @@
     display: grid;
     grid-template-columns: 28px repeat(24, minmax(0, 1fr));
     gap: 2px;
-    font-size: 12px;
+    font-size: 14px;
     color: var(--text-dim);
   }
   .heat .cell {
@@ -612,7 +525,7 @@
     justify-content: space-between;
     gap: 8px;
     margin-top: 8px;
-    font-size: 13px;
+    font-size: 15px;
     color: var(--text-dim);
   }
   .ramp i {
@@ -622,11 +535,11 @@
   .hbars {
     display: grid;
     gap: 8px;
-    font-size: 13px;
+    font-size: 15px;
   }
   .hbar {
     display: grid;
-    grid-template-columns: 100px minmax(0, 1fr) 48px;
+    grid-template-columns: 124px minmax(0, 1fr) 56px;
     gap: 8px;
     align-items: center;
   }
@@ -649,7 +562,7 @@
   table {
     width: 100%;
     border-collapse: collapse;
-    font-size: 13px;
+    font-size: 15px;
   }
   th,
   td {
@@ -672,7 +585,7 @@
   }
   .tech summary {
     cursor: pointer;
-    font-size: 13px;
+    font-size: 15px;
     color: var(--text-dim);
   }
   .tech-body {
@@ -684,14 +597,14 @@
   .error {
     margin: 0;
     color: var(--danger-text);
-    font-size: 13px;
+    font-size: 15px;
   }
   .hint {
     margin: 0;
     color: var(--text-dim);
-    font-size: 13px;
+    font-size: 15px;
   }
   .hint.small {
-    font-size: 12px;
+    font-size: 14px;
   }
 </style>

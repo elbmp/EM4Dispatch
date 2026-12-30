@@ -142,7 +142,7 @@
         {#each mods as mod (mod.mod_id)}
           <tr>
             <td><code>{mod.mod_id}</code></td>
-            <td>{mod.name ?? '–'}</td>
+            <td>{mod.name ?? 'ohne Namen'}</td>
             <td>
               <span class:missing={mod.map_source === 'none'}>{MOD_ASSET_SOURCE_LABELS[mod.map_source]}</span>
               <span class="hint">
@@ -200,7 +200,7 @@
   .editor h2 {
     flex-basis: 100%;
     margin: 0;
-    font-size: 13px;
+    font-size: 15px;
     font-weight: 600;
   }
   .editor label {
@@ -208,7 +208,7 @@
     flex-direction: column;
     gap: 4px;
     flex: 1 1 200px;
-    font-size: 12px;
+    font-size: 14px;
     color: var(--text-dim);
   }
   .editor .hint {
@@ -221,7 +221,7 @@
   table {
     width: 100%;
     border-collapse: collapse;
-    font-size: 13px;
+    font-size: 15px;
   }
   th,
   td {
@@ -265,11 +265,11 @@
   .error {
     margin: 0;
     color: var(--danger-text);
-    font-size: 13px;
+    font-size: 15px;
   }
   .hint {
     margin: 0;
     color: var(--text-dim);
-    font-size: 13px;
+    font-size: 15px;
   }
 </style>

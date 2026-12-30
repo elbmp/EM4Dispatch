@@ -1,5 +1,8 @@
 <script lang="ts">
+  import AdminVersion from './AdminVersion.svelte';
   import {
+    ANNOUNCED_CHANNEL,
+    channelLabel,
     copyModVersion,
     createChannel,
     createChannelCode,
@@ -10,10 +13,8 @@
     formatBytes,
     formatLogTime,
     MOD_VERSION_STATUS_LABELS,
-    parseNotes,
     resendModAnnouncement,
     saveMod,
-    setModVersionNotes,
     setModVersionStatus,
     updateChannel,
     type AdminModChannel,
@@ -26,9 +27,6 @@
 
   const { key }: { key: string } = $props();
 
-  // Wie MOD_ANNOUNCED_CHANNEL im Backend: nur dieser Kanal meldet sich bei Discord.
-  const ANNOUNCED_CHANNEL = 'Stabil';
-
   let data = $state<AdminModReleases | null>(null);
   let roles = $state<DiscordRole[]>([]);
   let error = $state('');
@@ -38,7 +36,15 @@
   let roleDrafts = $state<Record<number, string>>({});
   let rename = $state<{ target: string; value: string } | null>(null);
   let newChannel = $state<{ modId: string; value: string } | null>(null);
-  let notes = $state<{ version: AdminModVersion; channel: string; value: string } | null>(null);
+  let openId = $state(0);
+
+  const opened = $derived.by(() => {
+    for (const channel of data?.channels ?? []) {
+      const version = channel.versions.find((v) => v.id === openId);
+      if (version) return { channel, version };
+    }
+    return null;
+  });
 
   // Kanäle kommen flach vom Server, die Seite zeigt sie je Mod.
   const mods = $derived.by(() => {
@@ -69,16 +75,18 @@
     }
   }
 
-  async function run(task: () => Promise<unknown>): Promise<void> {
+  async function run(task: () => Promise<unknown>): Promise<boolean> {
     busy = true;
     try {
       await task();
       await load(key);
+      return true;
     } catch (cause) {
       // Neu laden, damit Felder wie die Rollenauswahl wieder den Stand des Servers zeigen.
       const message = (cause as Error).message;
       await load(key);
       error = message;
+      return false;
     } finally {
       busy = false;
     }
@@ -103,18 +111,18 @@
   function alsoIn(channel: AdminModChannel, version: AdminModVersion): string[] {
     return siblings(channel)
       .filter((c) => c.versions.some((v) => v.version === version.version && v.status === 'published'))
-      .map((c) => c.name);
+      .map((c) => channelLabel(c.name));
   }
 
   function roleName(id: string): string {
     return roles.find((role) => role.id === id)?.name ?? `${id.slice(0, 4)}…${id.slice(-4)}`;
   }
 
-  function togglePublic(channel: AdminModChannel): Promise<void> {
+  function togglePublic(channel: AdminModChannel): Promise<boolean> {
     return run(async () => {
       if (!channel.public) {
         const ok = await askConfirm(
-          `Kanal ${channel.name} öffentlich machen? Jeder Hub sieht dann die neueste Version, ohne Code.`,
+          `Kanal ${channelLabel(channel.name)} öffentlich machen? Jeder Hub sieht dann die neueste Version, ohne Code.`,
         );
         if (!ok) return;
       }
@@ -122,30 +130,30 @@
     });
   }
 
-  function saveRename(save: () => Promise<void>): Promise<void> {
+  function saveRename(save: () => Promise<void>): Promise<boolean> {
     return run(async () => {
       await save();
       rename = null;
     });
   }
 
-  function addChannel(): Promise<void> {
+  function addChannel(): Promise<boolean> {
     const draft = newChannel;
-    if (!draft) return Promise.resolve();
+    if (!draft) return Promise.resolve(false);
     return run(async () => {
       await createChannel(key, draft.modId, draft.value.trim());
       newChannel = null;
     });
   }
 
-  function setRole(channel: AdminModChannel, roleId: string): Promise<void> {
+  function setRole(channel: AdminModChannel, roleId: string): Promise<boolean> {
     return run(async () => {
       await updateChannel(key, channel.id, { discord_role_id: roleId.trim() });
       delete roleDrafts[channel.id];
     });
   }
 
-  function makeCode(channel: AdminModChannel): Promise<void> {
+  function makeCode(channel: AdminModChannel): Promise<boolean> {
     const label = (codeLabels[channel.id] ?? '').trim();
     return run(async () => {
       shownCode = { channelId: channel.id, label, value: await createChannelCode(key, channel.id, label) };
@@ -153,47 +161,38 @@
     });
   }
 
-  function blockCode(channel: AdminModChannel, code: AdminModCode): Promise<void> {
+  function blockCode(channel: AdminModChannel, code: AdminModCode): Promise<boolean> {
     return run(async () => {
-      const ok = await askConfirm(`Code für ${code.label} in ${channel.name} sperren? Wer ihn eingetragen hat, sieht den Kanal dann nicht mehr.`);
+      const ok = await askConfirm(`Code für ${code.label} in ${channelLabel(channel.name)} sperren? Wer ihn eingetragen hat, sieht den Kanal dann nicht mehr.`);
       if (ok) await deleteChannelCode(key, code.id);
     });
   }
 
-  function setStatus(version: AdminModVersion, status: 'published' | 'withdrawn'): Promise<void> {
-    return run(() => setModVersionStatus(key, version.id, status));
+  function setStatus(version: AdminModVersion, status: 'published' | 'withdrawn'): Promise<boolean> {
+    return run(() => setModVersionStatus(key, version.id, status, version.publish_quiet));
   }
 
-  function promote(version: AdminModVersion, target: AdminModChannel): Promise<void> {
+  function promote(version: AdminModVersion, target: AdminModChannel, quiet = false): Promise<boolean> {
     return run(async () => {
-      const who = target.public ? `Jeder Hub sieht ${version.version} dann ohne Code.` : `Wer ${target.name} sehen darf, bekommt ${version.version}.`;
-      const discord = target.name === ANNOUNCED_CHANNEL ? ' Die Discord-Meldung für Stabil geht raus.' : '';
+      const who = target.public ? `Jeder Hub sieht ${version.version} dann ohne Code.` : `Wer ${channelLabel(target.name)} sehen darf, bekommt ${version.version}.`;
+      const discord = target.name !== ANNOUNCED_CHANNEL ? '' : quiet ? ' Bei Discord erscheint nichts.' : ' Die Discord-Meldung für Stable geht raus.';
       const ok = await askConfirm(
-        `${version.version} nach ${target.name} befördern? ${who} Es wird nichts neu hochgeladen, wer ${version.version} schon hat, ist aktuell.${discord}`,
+        `${version.version} nach ${channelLabel(target.name)} befördern? ${who} Es wird nichts neu hochgeladen, wer ${version.version} schon hat, ist aktuell.${discord}`,
       );
-      if (ok) await copyModVersion(key, version.id, target.id);
+      if (ok) await copyModVersion(key, version.id, target.id, quiet);
     });
   }
 
-  function resend(version: AdminModVersion): Promise<void> {
+  function resend(version: AdminModVersion): Promise<boolean> {
     return run(() => resendModAnnouncement(key, version.id));
   }
 
-  function remove(channel: AdminModChannel, version: AdminModVersion): Promise<void> {
+  function remove(channel: AdminModChannel, version: AdminModVersion): Promise<boolean> {
     return run(async () => {
       const ok = await askConfirm(
-        `Version ${version.version} aus ${channel.name} löschen? Dateien, die keine andere Version braucht, räumt der Server danach weg.`,
+        `Version ${version.version} aus ${channelLabel(channel.name)} löschen? Dateien, die keine andere Version braucht, räumt der Server danach weg.`,
       );
       if (ok) await deleteModVersion(key, version.id);
-    });
-  }
-
-  function saveNotes(): Promise<void> {
-    const edit = notes;
-    if (!edit) return Promise.resolve();
-    return run(async () => {
-      await setModVersionNotes(key, edit.version.id, edit.value);
-      notes = null;
     });
   }
 
@@ -204,7 +203,23 @@
 
 {#if error}<p class="error" role="alert">{error}</p>{/if}
 
-{#if data}
+{#if opened}
+  {@const { channel, version } = opened}
+  {#key version.id}
+    <AdminVersion
+      {key}
+      {channel}
+      {version}
+      channels={[channel, ...siblings(channel)]}
+      {busy}
+      {run}
+      publish={() => void setStatus(version, 'published')}
+      withdraw={() => void setStatus(version, 'withdrawn')}
+      remove={() => void remove(channel, version)}
+      close={() => (openId = 0)}
+    />
+  {/key}
+{:else if data}
   {#if !data.enabled}
     <p class="warn">
       Der Mod-Download ist auf diesem Server nicht eingerichtet. Dafür braucht die Backend-Konfiguration MOD_STORE_DIR und
@@ -213,7 +228,7 @@
   {/if}
   <p class="hint">
     Im Speicher liegen {data.store.files} Dateien mit {formatBytes(data.store.bytes)}{#if data.uploads}, {data.uploads} Uploads
-      sind noch offen{/if}. Neue Versionen kommen mit EM4DispatchHub.exe --publish.
+      sind noch offen{/if}. Neue Versionen lädst du im Hub unter „Veröffentlichen“ hoch.
   </p>
 
   {#each mods as mod (mod.modId)}
@@ -244,9 +259,9 @@
 
     {#each mod.drafts as { channel, version } (version.id)}
       <div class="draft">
-        <span>Entwurf <b>{version.version}</b> für {channel.name}, angelegt {formatLogTime(version.created_at)}, {version.file_count} Dateien</span>
+        <span>Entwurf <b>{version.version}</b> für {channelLabel(channel.name)}, angelegt {formatLogTime(version.created_at)}, {version.file_count} Dateien{#if version.publish_at}, erscheint {formatLogTime(version.publish_at).slice(0, -3)}{/if}</span>
         <span class="actions">
-          <button class="ghost" disabled={busy} onclick={() => (notes = { version, channel: channel.name, value: version.notes })}>Hinweise</button>
+          <button class="ghost" onclick={() => (openId = version.id)}>Bearbeiten</button>
           <button class="ghost danger" disabled={busy} onclick={() => remove(channel, version)}>Löschen</button>
           <button class="primary" disabled={busy} onclick={() => setStatus(version, 'published')}>Veröffentlichen</button>
         </span>
@@ -264,14 +279,13 @@
               <button type="button" class="ghost" onclick={() => (rename = null)}>Abbrechen</button>
             </form>
           {:else}
-            <h3>{channel.name}</h3>
+            <h3>{channelLabel(channel.name)}</h3>
           {/if}
-          <span class="badge" class:public={channel.public}>{channel.public ? 'Öffentlich' : 'Privat'}</span>
           <span class="hint">{channel.public ? 'Jeder Hub sieht die neueste Version.' : 'Nur mit Code oder Tester-Rolle.'}</span>
           <span class="actions">
             <button class="ghost" disabled={busy} onclick={() => (rename = { target: `channel:${channel.id}`, value: channel.name })}>Umbenennen</button>
-            <button class="ghost" disabled={busy} onclick={() => togglePublic(channel)}>
-              {channel.public ? 'Privat machen' : 'Öffentlich machen'}
+            <button class="switch" role="switch" aria-checked={channel.public} aria-label="{channelLabel(channel.name)} ist öffentlich" disabled={busy} onclick={() => togglePublic(channel)}>
+              <i></i>Öffentlich
             </button>
           </span>
         </header>
@@ -282,7 +296,7 @@
               <h4>Discord-Rolle</h4>
               {#if roles.length}
                 <select
-                  aria-label="Discord-Rolle für {channel.name}"
+                  aria-label="Discord-Rolle für {channelLabel(channel.name)}"
                   value={channel.discord_role_id ?? ''}
                   disabled={busy}
                   onchange={(event) => setRole(channel, event.currentTarget.value)}
@@ -296,7 +310,7 @@
               {:else}
                 <div class="inline">
                   <input
-                    aria-label="Discord-Rolle (ID) für {channel.name}"
+                    aria-label="Discord-Rolle (ID) für {channelLabel(channel.name)}"
                     inputmode="numeric"
                     value={roleDrafts[channel.id] ?? channel.discord_role_id ?? ''}
                     oninput={(event) => (roleDrafts[channel.id] = event.currentTarget.value)}
@@ -326,7 +340,7 @@
                 <p class="hint">Noch kein Code.</p>
               {/if}
               <form class="inline" onsubmit={(event) => { event.preventDefault(); void makeCode(channel); }}>
-                <input aria-label="Name für den neuen Code in {channel.name}" placeholder="Name, z. B. Tester" bind:value={codeLabels[channel.id]} />
+                <input aria-label="Name für den neuen Code in {channelLabel(channel.name)}" placeholder="Name, z. B. Tester" bind:value={codeLabels[channel.id]} />
                 <button type="submit" class="ghost" disabled={busy || !(codeLabels[channel.id] ?? '').trim()}>Code erzeugen</button>
               </form>
               {#if shownCode?.channelId === channel.id}
@@ -357,17 +371,18 @@
               {@const targets = copyTargets(channel, version)}
               <tr class:dim={version.status !== 'published'}>
                 <td>
-                  <code>{version.version}</code>
+                  <button class="open" onclick={() => (openId = version.id)}>{version.version}</button>
+                  {#if version.internal_note}<span class="tag" title={version.internal_note}>Notiz</span>{/if}
                   {#each alsoIn(channel, version) as other (other)}<span class="tag">auch in {other}</span>{/each}
                 </td>
                 <td>{MOD_VERSION_STATUS_LABELS[version.status]}</td>
                 <td>{version.base_label}</td>
                 <td class="number">{formatBytes(version.download_bytes)}</td>
-                <td>{version.published_at ? formatLogTime(version.published_at) : '–'}</td>
+                <td>{version.published_at ? formatLogTime(version.published_at) : 'noch nicht'}</td>
                 <td class="actions">
-                  <button class="ghost" disabled={busy} onclick={() => (notes = { version, channel: channel.name, value: version.notes })}>Hinweise</button>
+                  <button class="ghost" onclick={() => (openId = version.id)}>Bearbeiten</button>
                   {#if stable}
-                    <button class="ghost" disabled={busy} onclick={() => promote(version, stable)}>Nach {stable.name}</button>
+                    <button class="ghost" disabled={busy} onclick={() => promote(version, stable)}>Nach {channelLabel(stable.name)}</button>
                   {/if}
                   {#if version.status === 'published'}
                     <button class="ghost" disabled={busy} onclick={() => setStatus(version, 'withdrawn')}>Zurückziehen</button>
@@ -378,7 +393,10 @@
                     <summary class="ghost" aria-label="Weitere Aktionen zu {version.version}">⋯</summary>
                     <div class="menu">
                       {#each targets as target (target.id)}
-                        <button disabled={busy} onclick={(event) => { closeMenu(event); void promote(version, target); }}>Nach {target.name} befördern</button>
+                        <button disabled={busy} onclick={(event) => { closeMenu(event); void promote(version, target); }}>Nach {channelLabel(target.name)} befördern</button>
+                        {#if target.name === ANNOUNCED_CHANNEL}
+                          <button disabled={busy} onclick={(event) => { closeMenu(event); void promote(version, target, true); }}>Nach {channelLabel(target.name)} ohne Discord-Meldung</button>
+                        {/if}
                       {/each}
                       {#if targets.length}<hr />{/if}
                       <button class="danger" disabled={busy} onclick={(event) => { closeMenu(event); void remove(channel, version); }}>Löschen</button>
@@ -410,40 +428,6 @@
   <p class="hint">Downloads werden geladen.</p>
 {/if}
 
-<svelte:window onkeydown={(event) => notes && event.key === 'Escape' && (notes = null)} />
-
-{#if notes}
-  <div class="backdrop">
-    <div
-      class="dialog"
-      role="dialog"
-      aria-modal="true"
-      aria-labelledby="notes-title"
-      tabindex="-1"
-    >
-      <h3 id="notes-title">Hinweise zu {notes.version.version} ({notes.channel})</h3>
-      <div class="cols">
-        <!-- svelte-ignore a11y_autofocus -->
-        <textarea aria-label="Versionshinweise" bind:value={notes.value} autofocus></textarea>
-        <div class="preview" aria-label="Vorschau">
-          {#each parseNotes(notes.value) as block, index (index)}
-            {#if block.kind === 'heading'}<h4>{block.text}</h4>
-            {:else if block.kind === 'item'}<p class="item">{block.text}</p>
-            {:else}<p>{block.text}</p>{/if}
-          {/each}
-        </div>
-      </div>
-      <footer>
-        <span class="hint">Gilt für diese Version in allen Kanälen. Hubs zeigen die neuen Hinweise beim nächsten Laden. Eine schon gesendete Discord-Meldung bleibt, wie sie ist.</span>
-        <span class="actions">
-          <button class="ghost" onclick={() => (notes = null)}>Abbrechen</button>
-          <button class="primary" disabled={busy} onclick={saveNotes}>Speichern</button>
-        </span>
-      </footer>
-    </div>
-  </div>
-{/if}
-
 <style>
   .modhead {
     display: flex;
@@ -453,10 +437,10 @@
   }
   .modhead h2 {
     margin: 0;
-    font-size: 16px;
+    font-size: 20px;
   }
   .sheet {
-    padding: 12px 14px;
+    padding: 18px 20px;
     border: 1px solid var(--border);
     border-radius: var(--radius);
     background: var(--panel);
@@ -471,27 +455,33 @@
   }
   h3 {
     margin: 0;
-    font-size: 14px;
+    font-size: 16px;
   }
   h4 {
     margin: 0 0 6px;
-    font-size: 12px;
+    font-size: 14px;
     font-weight: 600;
     color: var(--text-dim);
   }
-  .badge,
   .tag {
     padding: 2px 8px;
     border: 1px solid var(--border);
     border-radius: var(--radius);
-    font-size: 12px;
+    font-size: 14px;
     color: var(--text-dim);
   }
   .tag {
     margin-left: 6px;
   }
-  .badge.public {
-    color: var(--text);
+  .open {
+    padding: 0;
+    border: 0;
+    background: none;
+    color: var(--accent);
+    font-weight: 700;
+  }
+  .open:hover {
+    text-decoration: underline;
   }
   .draft {
     display: flex;
@@ -501,7 +491,7 @@
     padding: 10px 14px;
     border: 1px solid var(--warn-text);
     border-radius: var(--radius);
-    font-size: 13px;
+    font-size: 15px;
   }
   .access {
     display: grid;
@@ -510,7 +500,7 @@
     margin-bottom: 12px;
     padding-bottom: 12px;
     border-bottom: 1px solid var(--border);
-    font-size: 13px;
+    font-size: 15px;
   }
   .inline {
     display: flex;
@@ -528,12 +518,19 @@
     gap: 6px;
     margin-left: auto;
   }
+  /* Als Flexbox säße die Trennlinie der Zelle auf einer anderen Höhe. */
   td.actions {
-    justify-content: flex-end;
+    display: table-cell;
+    text-align: right;
+  }
+  td.actions > :global(*) {
+    display: inline-flex;
+    margin-left: 6px;
+    vertical-align: middle;
   }
   .small {
     padding: 2px 8px;
-    font-size: 12px;
+    font-size: 14px;
   }
   .danger {
     color: var(--danger-text);
@@ -541,7 +538,7 @@
   table {
     width: 100%;
     border-collapse: collapse;
-    font-size: 13px;
+    font-size: 15px;
   }
   th,
   td {
@@ -571,9 +568,9 @@
   .more summary {
     list-style: none;
     cursor: pointer;
-    padding: 4px 10px;
-    border: 1px solid var(--border);
-    border-radius: var(--radius);
+    padding: 7px 12px;
+    border-radius: var(--radius-sm);
+    background: var(--bg-raised);
   }
   .more summary::-webkit-details-marker {
     display: none;
@@ -589,6 +586,50 @@
     border: 1px solid var(--border);
     border-radius: var(--radius);
     background: var(--panel);
+  }
+  table:not(.codes) tbody tr:last-child td {
+    border-bottom: 0;
+  }
+  @media (max-width: 700px) {
+    .sheet {
+      padding: 16px;
+    }
+    .access {
+      grid-template-columns: minmax(0, 1fr);
+    }
+    table:not(.codes),
+    table:not(.codes) tbody {
+      display: block;
+    }
+    table:not(.codes) thead {
+      display: none;
+    }
+    table:not(.codes) tr {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 2px 14px;
+      padding: 12px 0;
+      border-top: 1px solid var(--border);
+    }
+    table:not(.codes) td {
+      padding: 0;
+      border: 0;
+    }
+    table:not(.codes) td.actions {
+      display: flex;
+      flex: 1 0 100%;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin: 8px 0 0;
+    }
+    td.actions > :global(*) {
+      margin-left: 0;
+    }
+    .codes th,
+    .codes td {
+      padding: 6px 4px;
+      white-space: normal;
+    }
   }
   .menu button {
     border: 0;
@@ -606,67 +647,16 @@
     padding: 8px 10px;
     border: 1px solid var(--border);
     border-radius: var(--radius);
-    font-size: 13px;
+    font-size: 15px;
   }
   .code code {
-    font-size: 15px;
+    font-size: 17px;
     user-select: all;
-  }
-  .backdrop {
-    position: fixed;
-    inset: 0;
-    z-index: 50;
-    display: grid;
-    place-items: center;
-    background: rgb(0 0 0 / 50%);
-  }
-  .dialog {
-    width: min(860px, calc(100vw - 32px));
-    padding: 16px;
-    border: 1px solid var(--border);
-    border-radius: var(--radius);
-    background: var(--panel);
-  }
-  .cols {
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    gap: 12px;
-    margin: 12px 0;
-  }
-  textarea {
-    min-height: 260px;
-    font-family: var(--mono, monospace);
-    font-size: 13px;
-    resize: vertical;
-  }
-  .preview {
-    max-height: 320px;
-    overflow-y: auto;
-    padding: 8px 12px;
-    border: 1px solid var(--border);
-    border-radius: var(--radius);
-    font-size: 13px;
-  }
-  .preview h4 {
-    margin: 10px 0 4px;
-    color: var(--text);
-  }
-  .preview p {
-    margin: 2px 0;
-  }
-  .preview .item::before {
-    content: '• ';
-  }
-  footer {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    gap: 10px;
   }
   .error {
     margin: 0;
     color: var(--danger-text);
-    font-size: 13px;
+    font-size: 15px;
   }
   .discord {
     color: var(--danger-text);
@@ -674,11 +664,11 @@
   .warn {
     margin: 0;
     color: var(--warn-text);
-    font-size: 13px;
+    font-size: 15px;
   }
   .hint {
     margin: 0;
     color: var(--text-dim);
-    font-size: 13px;
+    font-size: 15px;
   }
 </style>

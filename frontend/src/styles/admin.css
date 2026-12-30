@@ -1,0 +1,155 @@
+/* Aussehen der Website elbmp.de: dieselben Farben wie quellen/stil.css dort. */
+@font-face { font-family: 'DM Sans'; src: url(../assets/dm-sans-400.woff2) format('woff2'); font-weight: 400; font-display: swap; }
+@font-face { font-family: 'DM Sans'; src: url(../assets/dm-sans-700.woff2) format('woff2'); font-weight: 600 700; font-display: swap; }
+
+:root {
+  color-scheme: dark;
+  --brand: #102b44;
+  --selected: #24507a;
+  --bg: #11171d;
+  --bg-raised: #26313b;
+  --panel: #1b242d;
+  --panel-header: #2b3844;
+  --border: #303a43;
+  --border-strong: #4a5762;
+  --text: #e8ecef;
+  --text-dim: #a3afb8;
+  --accent: #4a94dd;
+  --accent-outline: #ffb300;
+  --danger: #c80000;
+  --danger-text: #ff8a80;
+  --good: #2ec98e;
+  --radius: 12px;
+  --radius-sm: 9px;
+  --chart-1: #4a94dd;
+  --chart-2: #cf7f2c;
+  --chart-3: #9a7be8;
+  --heat-1: #1c3247;
+  --heat-2: #245179;
+  --heat-3: #2f74b5;
+  --heat-4: #5c9fdc;
+  --heat-5: #a5d3f7;
+}
+
+:root[data-theme='light'] {
+  color-scheme: light;
+  --selected: #102b44;
+  --bg: #f2f3f3;
+  --bg-raised: #eceff1;
+  --panel: #ffffff;
+  --panel-header: #e2e7ea;
+  --border: #d6d9da;
+  --border-strong: #a9b3ba;
+  --text: #14212c;
+  --text-dim: #51606c;
+  --accent: #2a6fb5;
+  --accent-soft: rgba(16, 43, 68, 0.06);
+  --accent-outline: #d98a00;
+  --danger: #c80000;
+  --danger-text: #b00000;
+  --good: #1a7a48;
+  --good-text: #1a7a48;
+  --chart-1: #2a6fb5;
+  --chart-2: #c2701c;
+  --chart-3: #7a55c7;
+  --heat-1: #dbe8f5;
+  --heat-2: #a9cbea;
+  --heat-3: #6ba3d6;
+  --heat-4: #2f74b5;
+  --heat-5: #123f6b;
+}
+
+/* Die Leitstelle sperrt das Scrollen, die Verwaltung ist eine normale Seite. */
+body {
+  overflow: auto;
+  font-family: 'DM Sans', 'Segoe UI', system-ui, sans-serif;
+  font-size: 16px;
+  line-height: 1.5;
+}
+#app {
+  height: auto;
+  min-height: 100vh;
+}
+
+button {
+  padding: 7px 13px;
+  white-space: nowrap;
+}
+button.primary {
+  min-height: 0;
+  padding: 8px 16px;
+  font-weight: 700;
+}
+button.primary:hover:not(:disabled) {
+  border-color: #df1010;
+  background: #df1010;
+}
+button.ghost {
+  padding: 7px 13px;
+  background: var(--bg-raised);
+  color: var(--text);
+}
+button.ghost:hover:not(:disabled) {
+  background: var(--panel-header);
+}
+button.ghost.danger {
+  color: var(--danger-text);
+}
+code {
+  font-family: ui-monospace, Consolas, monospace;
+}
+button:active:not(:disabled) {
+  transform: scale(0.98);
+}
+input:not([type]),
+input[type='text'],
+input[type='password'],
+select,
+textarea {
+  padding: 8px 11px;
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-sm);
+  background: var(--bg);
+  color: var(--text);
+  font: inherit;
+}
+input:focus-visible,
+select:focus-visible,
+textarea:focus-visible {
+  border-color: var(--accent);
+  outline: 2px solid var(--accent-outline);
+  outline-offset: 1px;
+  box-shadow: none;
+}
+
+button.switch {
+  gap: 9px;
+  padding: 7px 4px;
+  border-color: transparent;
+  font-weight: 600;
+}
+button.switch i {
+  position: relative;
+  width: 42px;
+  height: 24px;
+  border-radius: 12px;
+  background: var(--border-strong);
+  transition: background-color 160ms ease;
+}
+button.switch i::after {
+  content: '';
+  position: absolute;
+  top: 3px;
+  left: 3px;
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  background: #fff;
+  transition: transform 160ms ease;
+}
+button.switch[aria-checked='true'] i {
+  background: var(--good);
+}
+button.switch[aria-checked='true'] i::after {
+  transform: translateX(18px);
+}

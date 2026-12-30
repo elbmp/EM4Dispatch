@@ -84,7 +84,7 @@
               <td>{formatMetric('active_events', entry.metrics.active_events?.max)}</td>
               <td>{formatMetric('state_load_ms', entry.metrics.state_load_ms?.average)}</td>
               <td>{formatMetric('state_load_ms', entry.metrics.state_load_ms?.max)}</td>
-              <td>{entry.metrics.state_load_ms?.count ?? '–'}</td>
+              <td>{entry.metrics.state_load_ms?.count ?? 0}</td>
             </tr>
           {/each}
         </tbody>
@@ -112,7 +112,7 @@
   }
   h2 {
     margin: 0 0 8px;
-    font-size: 13px;
+    font-size: 15px;
     font-weight: 600;
   }
   .bars {
@@ -141,7 +141,7 @@
   table {
     width: 100%;
     border-collapse: collapse;
-    font-size: 13px;
+    font-size: 15px;
   }
   th,
   td {
@@ -161,11 +161,11 @@
   .error {
     margin: 0;
     color: var(--danger-text);
-    font-size: 13px;
+    font-size: 15px;
   }
   .hint {
     margin: 0;
     color: var(--text-dim);
-    font-size: 13px;
+    font-size: 15px;
   }
 </style>

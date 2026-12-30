@@ -15,7 +15,7 @@ export const STATISTICS_RANGES = [
 ] as const;
 
 // Farbe hängt an der Position des Mods in der Mod-Liste, nicht am Rang.
-const MOD_COLORS = ['#4c8dff', '#c98024', '#a07cf0'];
+const MOD_COLORS = ['var(--chart-1)', 'var(--chart-2)', 'var(--chart-3)'];
 const FALLBACK_COLOR = '#9a9da4';
 const WEEKDAYS = ['Mo', 'Di', 'Mi', 'Do', 'Fr', 'Sa', 'So'];
 
@@ -180,12 +180,12 @@ export function kpiChange(kpi: Kpi): number | null {
   return kpi.previous > 0 ? Math.round(((kpi.value - kpi.previous) / kpi.previous) * 100) : null;
 }
 
-function parseDay(day: string): Date {
+export function parseDay(day: string): Date {
   const [y, m, d] = day.split('-').map(Number);
   return new Date(y, m - 1, d);
 }
 
-function dayString(date: Date): string {
+export function dayString(date: Date): string {
   return `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}-${String(date.getDate()).padStart(2, '0')}`;
 }
 
@@ -198,7 +198,7 @@ function weekday(day: string): number {
   return (parseDay(day).getDay() + 6) % 7;
 }
 
-function mondayOf(day: string): string {
+export function mondayOf(day: string): string {
   const date = parseDay(day);
   date.setDate(date.getDate() - weekday(day));
   return dayString(date);
