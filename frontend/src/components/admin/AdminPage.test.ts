@@ -63,11 +63,11 @@ describe('Zentrale', () => {
     render(AdminPage);
 
     await screen.findByRole('table');
-    expect(screen.getByText('Hypax')).toBeTruthy();
+    expect(screen.getByRole('button', { name: 'Hypax' })).toBeTruthy();
     const modsCall = fetchMock.mock.calls.find((call) => actionOf(call) === 'admin_mods');
     expect(JSON.parse(modsCall![1].body)).toEqual({ operator_key: '' });
 
-    await fireEvent.click(screen.getByRole('button', { name: 'Abmelden' }));
+    await fireEvent.click(screen.getByRole('button', { name: 'Abmelden', hidden: true }));
     expect(fetchMock.mock.calls.map(actionOf)).toContain('admin_logout');
     expect(await screen.findByText('Mit Discord anmelden')).toBeTruthy();
   });

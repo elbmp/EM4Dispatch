@@ -17,6 +17,7 @@ require_once __DIR__ . '/../src/actions/admin.php';
 require_once __DIR__ . '/../src/monitor_redirect.php';
 require_once __DIR__ . '/../src/discord.php';
 require_once __DIR__ . '/../src/actions/hub_login.php';
+require_once __DIR__ . '/../src/actions/handbook.php';
 
 $tests = [];
 
@@ -1904,6 +1905,18 @@ test_case('Zentrale-Login: fremder Browser bekommt keine Sitzung', static functi
     expect_same(1, (int)$pdo->query('SELECT COUNT(*) FROM hub_login_requests')->fetchColumn(), 'Nur die erste Anfrage ist noch offen');
 });
 
+test_case('Nur Mods ohne Sitzung lassen sich löschen', static function (): void {
+    $pdo = new PDO('sqlite::memory:', null, null, [PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION]);
+    $pdo->exec('CREATE TABLE mods (mod_id TEXT PRIMARY KEY)');
+    $pdo->exec('CREATE TABLE sessions (id INTEGER PRIMARY KEY, mod_id TEXT)');
+    $pdo->exec("INSERT INTO mods VALUES ('AUBMP'), ('AUBWE')");
+    $pdo->exec("INSERT INTO sessions VALUES (1, 'AUBMP'), (2, NULL)");
+    expect_same(true, delete_unused_mod($pdo, 'AUBWE'));
+    expect_same(false, delete_unused_mod($pdo, 'AUBWE'), 'schon weg');
+    expect_same(false, delete_unused_mod($pdo, 'AUBMP'), 'Sitzung läuft');
+    expect_same(['AUBMP'], $pdo->query('SELECT mod_id FROM mods')->fetchAll(PDO::FETCH_COLUMN));
+});
+
 test_case('Betreiber per Discord: Cookie oder Hub-Token, Rolle wird nachgeprüft', static function () use ($discord_cfg, $discord_fake): void {
     $pdo = hub_test_db();
     $cfg = ['admin_role_id' => '999'] + $discord_cfg;
@@ -2043,6 +2056,185 @@ test_case('Mod-Verwaltung: Rollenliste vom Discord-Server', static function () u
     expect_same('https://discord.com/api/v10/guilds/222/roles', $calls[0][1]);
     expect_same([], mod_discord_roles($discord_cfg, $discord_fake([hub_test_reply(500)])));
     expect_same([], mod_discord_roles(['bot_token' => ''] + $discord_cfg, $discord_fake([])), 'Ohne Bot keine Abfrage');
+});
+
+// ---------------------------------------------------------------- Handbuch
+
+define('HANDBOOK_REPO', 'x/handbuch');
+define('HANDBOOK_GITHUB_TOKEN', 'GITGEHEIM');
+define('HANDBOOK_GITHUB_API', 'https://x.test/graphql');
+
+function handbook_test_book(): array {
+    $station = ['id' => '1', 'anker' => 'wache-1', 'name' => 'Wache 1', 'ort' => 'Innenstadt', 'x' => 38.8, 'text' => ['Siehe <a href="#funk">Funk</a>.'],
+        'poolText' => 'Zwei Springer.', 'fz' => [['01/48-01', '1-HLF-1', '6 Leute', '2000 l Wasser']], 'ab' => [['AB-Rüst', 'AB-Ruest', '', 'Rüsthölzer']]];
+    return [
+        'files' => [
+            'daten.js' => "const VERSION = '0.7.0', DATUM = '2026-12-30', KANAL = 'Beta';",
+            'wachen.json' => handbook_json([$station]),
+            'aufbau.json' => handbook_json([
+                ['name' => 'Wachen', 'artikel' => [['id' => 'wache-1']]],
+                ['name' => 'Einsatz', 'artikel' => [
+                    ['id' => 'funk', 'titel' => 'Funk', 'kurz' => 'Fu', 'bild' => 'hlf', 'text' => 'Alles zum Funk.', 'siehe' => ['karte', 'alt']],
+                    ['id' => 'karte', 'titel' => 'Karte', 'text' => 'Lage.'],
+                    ['id' => 'alt', 'titel' => 'Alt', 'text' => ''],
+                ]],
+            ]),
+            'funk.html' => "<p>Text.</p>\n<h2>Größe der Karte</h2>\n<p>Mehr.</p>\n",
+            'karte.html' => "<p>Siehe <a href=\"#groesse-der-karte\">dort</a>.</p>\n<div id=\"plan\"><button>1</button></div>\n",
+            'alt.html' => "<p>Weg damit.</p>\n",
+        ],
+        'anchors' => ['wache-1' => 'wache-1', 'funk' => 'funk', 'karte' => 'karte', 'alt' => 'alt', 'groesse-der-karte' => 'funk', 'plan' => 'karte'],
+    ];
+}
+
+function handbook_test_db(): PDO {
+    $pdo = hub_test_db();
+    $pdo->exec("CREATE TABLE handbook_drafts (id INTEGER PRIMARY KEY, version TEXT, article TEXT, title TEXT, author TEXT, author_id TEXT, status TEXT DEFAULT 'draft',
+        note TEXT DEFAULT '', comment TEXT DEFAULT '', base TEXT, content TEXT, revision INT DEFAULT 1, updated_at TEXT, UNIQUE (version, article))");
+    $pdo->exec('CREATE TABLE handbook_changes (id INTEGER PRIMARY KEY, commit_sha TEXT, version TEXT, article TEXT, title TEXT, author TEXT, approved_by TEXT, note TEXT, content_before TEXT, content_after TEXT, created_at TEXT)');
+    return $pdo;
+}
+
+test_case('Handbuch: nur HTML, das der Editor selbst schreibt', static function (): void {
+    $book = handbook_test_book();
+    $good = implode("\n", [
+        '<p class="nur-web">Mit <b>fett <i>kursiv</i></b>, <code>x &lt; y</code> und <a href="https://elbmp.de">Link</a></p>', '<h2 id="neu">Titel</h2>', '<hr>',
+        '<hinweis titel="Achtung">Text</hinweis>', "<ul class=\"punkte\">\n  <li>eins</li>\n</ul>", "<ul class=\"check\">\n  <li><label><input type=\"checkbox\"> eins</label></li>\n</ul>",
+        "<blockquote>\n  <p>Zitat</p>\n  <footer>Wer</footer>\n</blockquote>", "<table class=\"liste\">\n  <thead><tr><th>A</th></tr></thead>\n  <tbody>\n    <tr><td>1</td></tr>\n  </tbody>\n</table>",
+    ]);
+    expect_same($good, handbook_clean($book, 'funk', ['html' => $good])['html']);
+    foreach ([
+        '<p>x</p><script>alert(1)</script>', '<p onclick="x()">a</p>', '<p><img src=x onerror=alert(1)></p>', '<p><a href="javascript:alert(1)">a</a></p>', '<p><b>offen</p>', '<p><b><i>x</b></i></p>',
+        '<h2 id="a" onclick="x">a</h2>', "<ul class=\"punkte\">\n  <li><iframe></li>\n</ul>", '<p><a href="#x" onclick="y">a</a></p>', 'loser Text <script>', '<div id="plan"><button>1</button></div>',
+        '<hinweis titel="a" onclick="b">x</hinweis>', '<style>*{}</style>', "<table class=\"liste\">\n  <thead><tr><th>A</th></tr></thead>\n  <tbody>\n    <tr><td><svg onload=x></td></tr>\n  </tbody>\n</table>",
+    ] as $bad) expect_mod_error(422, static fn() => handbook_clean($book, 'funk', ['html' => $bad]), 'HTML');
+    // Der eigene Rechner geht durch, verändert nicht.
+    $map = handbook_content($book, 'karte')['html'];
+    expect_same($map, handbook_clean($book, 'karte', ['html' => $map])['html']);
+    expect_mod_error(422, static fn() => handbook_clean($book, 'karte', ['html' => str_replace('<button>', '<button onclick="x">', $map)]));
+    expect_same('<div id="plan"><button>1</button></div>', handbook_clean($book, 'funk', ['html' => '<div id="plan"><button>1</button></div>'], [['html' => $map]])['html'], 'Aus dem Verlauf zurückgeholt');
+});
+
+test_case('Handbuch: Freigabe hält an, woran der Bau der Website scheitern würde', static function (): void {
+    $book = handbook_test_book();
+    $try = static fn(string $id, string $html) => static fn() => handbook_files($book, $id, ['html' => $html]);
+    expect_same(['funk.html' => "<p>Neu <a href=\"#karte\">Karte</a></p>\n<h2>Größe der Karte</h2>\n"], $try('funk', "<p>Neu <a href=\"#karte\">Karte</a></p>\n<h2>Größe der Karte</h2>")());
+    expect_mod_error(422, $try('funk', "<h2>Größe der Karte</h2>\n<p>a – b</p>"), 'Gedankenstriche');
+    expect_mod_error(422, $try('funk', "<h2>Größe der Karte</h2>\n<p><a href=\"#fehlt\">x</a></p>"), '#fehlt');
+    expect_mod_error(422, $try('funk', '<p>Ohne die Überschrift.</p>'), 'Karte');
+    expect_mod_error(422, $try('funk', "<h2>Größe der Karte</h2>\n<h2>Größe der Karte</h2>"), 'gleich');
+    expect_mod_error(422, $try('funk', "<h2>Größe der Karte</h2>\n<h2 id=\"plan\">x</h2>"), '#plan');
+    expect_mod_error(422, $try('funk', "<h2>Größe der Karte</h2>\n<p>@kreuze@</p>"), '@');
+    expect_mod_error(422, $try('karte', '<p>Ohne Plan.</p>'), 'entfernen');
+    expect_mod_error(422, $try('funk', ''), 'keinen Text');
+});
+
+test_case('Handbuch: Wache ändert nur Texte, Besatzung und Besonderheiten', static function (): void {
+    $book = handbook_test_book();
+    $sent = handbook_content($book, 'wache-1')['station'];
+    $sent['x'] = 1;
+    $sent['fz'][0][1] = 'anderes-bild';
+    $sent['fz'][0][3] = '750 l Wasser, 60 l Schaummittel';
+    $files = handbook_files($book, 'wache-1', handbook_clean($book, 'wache-1', ['station' => $sent]));
+    expect_same(str_replace('2000 l Wasser', '750 l Wasser, 60 l Schaummittel', $book['files']['wachen.json']), $files['wachen.json'], 'Sonst bleibt jede Zeile gleich');
+    foreach ([[2, '<b>x</b>'], [3, '<img src=x>']] as [$field, $bad]) {
+        $broken = $sent;
+        $broken['fz'][0][$field] = $bad;
+        expect_mod_error(422, static fn() => handbook_clean($book, 'wache-1', ['station' => $broken]));
+    }
+    $sent['fz'][0][3] = '<a href="#fehlt">x</a>';
+    expect_mod_error(422, static fn() => handbook_files($book, 'wache-1', handbook_clean($book, 'wache-1', ['station' => $sent])), '#fehlt');
+});
+
+test_case('Handbuch: Menü anlegen, umbenennen und löschen', static function (): void {
+    $book = handbook_test_book();
+    $groups = handbook_structure($book);
+    expect_same('Wache 1 Innenstadt', $groups[0]['articles'][0]['title']);
+    $save = static fn(array $groups): array => handbook_files($book, HANDBOOK_STRUCTURE, handbook_clean($book, HANDBOOK_STRUCTURE, ['structure' => $groups]));
+    expect_same(['aufbau.json' => $book['files']['aufbau.json']], $save($groups), 'Unverändert bleibt unverändert');
+
+    $new = $groups;
+    unset($new[1]['articles'][2]);
+    $new[1]['articles'][0]['title'] = 'Funken';
+    $new[1]['articles'][] = ['id' => 'neuer-artikel', 'title' => 'Neuer Artikel', 'text' => '', 'kind' => 'text'];
+    $files = $save($new);
+    expect_true(array_key_exists('alt.html', $files) && $files['alt.html'] === null, 'Der Text wird mit gelöscht');
+    $articles = json_decode($files['aufbau.json'], true)[1]['artikel'];
+    expect_same(['id' => 'funk', 'titel' => 'Funken', 'bild' => 'hlf', 'text' => 'Alles zum Funk.', 'siehe' => ['karte']], $articles[0]);
+    expect_same(['id' => 'neuer-artikel', 'titel' => 'Neuer Artikel', 'text' => ''], $articles[2]);
+
+    foreach ([
+        ['Karte und Rechner', static function (array $g): array { $g[0]['articles'] = []; return $g; }],
+        ['verweist noch', static function (array $g): array { unset($g[1]['articles'][0]); return $g; }],
+        ['Rechner oder Karten', static function (array $g): array { unset($g[1]['articles'][1]); return $g; }],
+        ['vergeben', static function (array $g): array { $g[1]['articles'][] = ['id' => 'groesse-der-karte', 'title' => 'Größe der Karte']; return $g; }],
+        ['ungültig', static function (array $g): array { $g[1]['articles'][] = ['id' => '../x', 'title' => 'x']; return $g; }],
+        ['zweimal', static function (array $g): array { $g[1]['articles'][] = $g[1]['articles'][1]; return $g; }],
+        ['Zeichen', static function (array $g): array { $g[1]['articles'][1]['title'] = '<b>x</b>'; return $g; }],
+    ] as [$part, $change]) expect_mod_error(422, static fn() => $save($change($groups)), $part);
+});
+
+test_case('Handbuch: vom Entwurf über die Freigabe zum Commit', static function () use ($discord_fake): void {
+    $pdo = handbook_test_db();
+    $state = ['head' => str_repeat('a', 40), 'versions' => ['0.7.0' => handbook_test_book()]];
+    $load = static fn(): array => $state;
+    $editor = ['discord_id' => '7', 'name' => 'Team', 'role' => 'editor'];
+    $other = ['discord_id' => '8', 'name' => 'Zweite', 'role' => 'editor'];
+    $admin = ['discord_id' => '1', 'name' => 'Admin', 'role' => 'admin'];
+    $html = "<p>Neu.</p>\n<h2>Größe der Karte</h2>";
+    $data = ['version' => '0.7.0', 'article' => 'funk', 'content' => ['html' => $html], 'base' => handbook_article($pdo, $state, $editor, '0.7.0', 'funk')['base'], 'revision' => 0];
+    $saved = handbook_save($pdo, $state, $editor, $data, 1000);
+    expect_same(1, $saved['revision']);
+    expect_mod_error(409, static fn() => handbook_save($pdo, $state, $other, $data, 1001), 'inzwischen geändert');
+    expect_same(2, handbook_save($pdo, $state, $other, ['revision' => 1] + $data, 1001)['revision']);
+    $view = handbook_overview($pdo, $state, $editor, '')['drafts'][0];
+    expect_same(['Team, Zweite', true, 'draft'], [$view['author'], $view['mine'], $view['status']]);
+
+    $step = static fn(array $user, string $do, string $text = '') => static fn() => handbook_decide($pdo, $load, $user, ['draft_id' => $saved['id'], 'do' => $do, 'text' => $text], 1002, 'discord_request');
+    expect_mod_error(403, $step($editor, 'publish', 'x'));
+    expect_mod_error(403, $step($editor, 'return', 'x'));
+    expect_mod_error(403, $step($other, 'discard'));
+    expect_mod_error(422, $step($editor, 'submit'), 'Schreib dazu');
+    $step($editor, 'submit', 'Neuer Anfang')();
+    expect_same('review', handbook_overview($pdo, $state, $admin, '0.7.0')['drafts'][0]['status']);
+
+    $calls = [];
+    $github = $discord_fake([hub_test_reply(200, ['data' => ['createCommitOnBranch' => ['commit' => ['oid' => str_repeat('b', 40)]]]])], $calls);
+    handbook_decide($pdo, $load, $admin, ['draft_id' => $saved['id'], 'do' => 'publish'], 1003, $github);
+    $input = json_decode($calls[0][3], true)['variables']['input'];
+    expect_same($state['head'], $input['expectedHeadOid']);
+    expect_same([['path' => 'quellen/handbuch/0.7.0/funk.html', 'contents' => base64_encode($html . "\n")]], $input['fileChanges']['additions']);
+    expect_true(str_contains($input['message']['body'], 'Neuer Anfang') && str_contains($input['message']['body'], 'approved by Admin'));
+    $after = handbook_overview($pdo, $state, $admin, '0.7.0');
+    expect_same([], $after['drafts']);
+    expect_same([str_repeat('b', 40), 'Neuer Anfang', 'Admin'], [$after['history'][0]['id'], $after['history'][0]['note'], $after['history'][0]['approved_by']]);
+    expect_same($html, handbook_diff($pdo, $load, ['change_id' => str_repeat('b', 40)])['after']['html']);
+});
+
+test_case('Handbuch: überholter Entwurf und abgelehnter Commit lassen den Entwurf liegen', static function () use ($discord_fake): void {
+    $pdo = handbook_test_db();
+    $state = ['head' => str_repeat('a', 40), 'versions' => ['0.7.0' => handbook_test_book()]];
+    $admin = ['discord_id' => '1', 'name' => 'Admin', 'role' => 'admin'];
+    $id = handbook_save($pdo, $state, $admin, ['version' => '0.7.0', 'article' => 'alt', 'content' => ['html' => '<p>Neu.</p>'], 'revision' => 0], 1000)['id'];
+    $publish = ['draft_id' => $id, 'do' => 'publish', 'text' => 'x'];
+    $moved = $state;
+    $moved['versions']['0.7.0']['files']['alt.html'] = "<p>Von Hand geändert.</p>\n";
+    expect_mod_error(409, static fn() => handbook_decide($pdo, static fn(): array => $moved, $admin, $publish, 1001), 'auf der Website geändert');
+    $stale = $discord_fake([hub_test_reply(200, ['data' => null, 'errors' => [['type' => 'STALE_DATA', 'message' => 'Expected branch to point to']]])]);
+    expect_mod_error(409, static fn() => handbook_decide($pdo, static fn(): array => $state, $admin, $publish, 1001, $stale), 'noch einmal');
+    expect_same(1, count(handbook_overview($pdo, $state, $admin, '')['drafts']));
+});
+
+test_case('Handbuch-Team: eigene Rolle, sonst keine Rechte in der Zentrale', static function () use ($discord_cfg, $discord_fake): void {
+    $pdo = hub_test_db();
+    $cfg = ['admin_role_id' => '999', 'handbook_role_id' => '555'] + $discord_cfg;
+    $member = static fn(array $roles): callable => $discord_fake([hub_test_reply(200, ['access_token' => 'T']), hub_test_reply(200, ['id' => '42', 'username' => 'team']), hub_test_reply(200, ['roles' => $roles])]);
+    expect_same('denied', admin_test_login($pdo, $cfg, $member(['1']))['admin']);
+    $session = admin_test_login($pdo, $cfg, $member(['555']))['session'];
+    expect_same('editor', admin_page_user($pdo, $cfg, [ADMIN_COOKIE => $session], 1020)['role']);
+    expect_same(null, operator_discord_user($pdo, $cfg, [], [ADMIN_COOKIE => $session], 1020)['user'], 'Kein Betreiber');
+    $session = admin_test_login($pdo, $cfg, $member(['555', '999']))['session'];
+    expect_same('admin', admin_page_user($pdo, $cfg, [ADMIN_COOKIE => $session], 1020)['role']);
 });
 
 foreach ($tests as $name => $test) {

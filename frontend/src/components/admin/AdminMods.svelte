@@ -1,5 +1,7 @@
 <script lang="ts">
+  import { askConfirm } from '../../lib/state.svelte';
   import {
+    deleteMod,
     fetchMods,
     formatBytes,
     MOD_ASSET_SOURCE_LABELS,
@@ -61,6 +63,17 @@
       error = '';
     } catch (cause) {
       image = null;
+      error = (cause as Error).message;
+    }
+  }
+
+  async function remove(mod: AdminMod): Promise<void> {
+    if (!(await askConfirm(`Mod „${mod.name ?? mod.mod_id}“ aus der Liste löschen? Name und hochgeladene Karte sind dann weg. Meldet sich das Spiel wieder, steht die Kennung neu in der Liste.`))) return;
+    try {
+      await deleteMod(key, mod.mod_id);
+      notice = `${mod.mod_id} gelöscht.`;
+      await load(key);
+    } catch (cause) {
       error = (cause as Error).message;
     }
   }
@@ -158,6 +171,7 @@
             <td class="number">{mod.sessions}</td>
             <td class="row-actions">
               <button class="ghost" onclick={() => edit(mod)}>Bearbeiten</button>
+              <button class="ghost" disabled={mod.sessions > 0} title={mod.sessions > 0 ? 'Es laufen noch Sitzungen mit dieser Mod' : undefined} onclick={() => remove(mod)}>Löschen</button>
               {#if routingEditorAvailable}
                 <a class="ghost" href={routingEditorUrl(mod.mod_id)} target="_blank" rel="noopener">Straßennetz</a>
               {/if}

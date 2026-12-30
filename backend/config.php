@@ -46,6 +46,12 @@ if (!defined('DISCORD_REDIRECT_URI')) define('DISCORD_REDIRECT_URI', trim((strin
 // Betreiber der Zentrale: wer diese Rolle hat oder mit seiner Discord-ID in der Liste steht (Komma getrennt).
 if (!defined('DISCORD_ADMIN_ROLE_ID')) define('DISCORD_ADMIN_ROLE_ID', trim((string)(getenv('DISCORD_ADMIN_ROLE_ID') ?: '')));
 if (!defined('DISCORD_ADMIN_USER_IDS')) define('DISCORD_ADMIN_USER_IDS', trim((string)(getenv('DISCORD_ADMIN_USER_IDS') ?: '')));
+// Wer diese Rolle hat, darf in der Zentrale nur das Handbuch bearbeiten. Freigeben müssen Admins.
+if (!defined('DISCORD_HANDBOOK_ROLE_ID')) define('DISCORD_HANDBOOK_ROLE_ID', trim((string)(getenv('DISCORD_HANDBOOK_ROLE_ID') ?: '')));
+// Handbuch-Editor: Repo der Website und ein GitHub-Token, das nur dort Inhalte schreiben darf. Leer: Editor aus.
+if (!defined('HANDBOOK_REPO')) define('HANDBOOK_REPO', trim((string)(getenv('HANDBOOK_REPO') ?: 'elbmp/elbmp.de')));
+if (!defined('HANDBOOK_GITHUB_TOKEN')) define('HANDBOOK_GITHUB_TOKEN', trim((string)(getenv('HANDBOOK_GITHUB_TOKEN') ?: '')));
+if (!defined('HANDBOOK_GITHUB_API')) define('HANDBOOK_GITHUB_API', 'https://api.github.com/graphql');
 if (!defined('ENABLE_REALTIME_STREAM')) define('ENABLE_REALTIME_STREAM', env_flag('ENABLE_REALTIME_STREAM', true));
 if (!defined('STATE_CACHE_SECONDS')) define('STATE_CACHE_SECONDS', max(0, (int)(getenv('STATE_CACHE_SECONDS') ?: 5)));
 if (!defined('SESSION_TTL_SECONDS')) define('SESSION_TTL_SECONDS', max(900, (int)(getenv('SESSION_TTL_SECONDS') ?: 3600)));

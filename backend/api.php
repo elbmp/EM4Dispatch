@@ -24,6 +24,7 @@ require_once __DIR__ . '/src/actions/session_tick.php';
 require_once __DIR__ . '/src/actions/admin.php';
 require_once __DIR__ . '/src/actions/mod_downloads.php';
 require_once __DIR__ . '/src/actions/hub_login.php';
+require_once __DIR__ . '/src/actions/handbook.php';
 
 if ($_SERVER['REQUEST_METHOD'] === 'OPTIONS') {
     if (!current_cors_request_allowed()) {
@@ -86,6 +87,7 @@ const ACTIONS = [
     'admin_mods'             => 'action_admin_mods',
     'admin_sessions'         => 'action_admin_sessions',
     'admin_session_delete'   => 'action_admin_session_delete',
+    'admin_mod_delete'       => 'action_admin_mod_delete',
     'mod_catalog'            => 'action_mod_catalog',
     'mod_manifest'           => 'action_mod_manifest',
     'changelog'              => 'action_changelog',
@@ -109,6 +111,11 @@ const ACTIONS = [
     'admin_mod_installs'     => 'action_admin_mod_installs',
     'mod_installed'          => 'action_mod_installed',
     'public_stats'           => 'action_public_stats',
+    'admin_handbook'         => 'action_admin_handbook',
+    'admin_handbook_article' => 'action_admin_handbook_article',
+    'admin_handbook_save'    => 'action_admin_handbook_save',
+    'admin_handbook_draft'   => 'action_admin_handbook_draft',
+    'admin_handbook_diff'    => 'action_admin_handbook_diff',
     'admin_discord_roles'    => 'action_admin_discord_roles',
     'hub_login'              => 'action_hub_login',
     'hub_logout'             => 'action_hub_logout',
