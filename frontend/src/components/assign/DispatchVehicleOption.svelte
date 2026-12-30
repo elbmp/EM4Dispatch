@@ -11,6 +11,7 @@
     disabled,
     mode,
     onToggle,
+    blocker = () => '',
     onModeChange,
   }: {
     vehicle: Vehicle;
@@ -20,6 +21,8 @@
     disabled: boolean;
     mode: string;
     onToggle: () => void;
+    /** Warum ein Modus gerade nicht geht, leer wenn er geht. */
+    blocker?: (mode: string) => string;
     onModeChange: (mode: string) => void;
   } = $props();
 
@@ -38,8 +41,10 @@
     {#if distance}<span class="distance">{distance}</span>{/if}
   </label>
   {#if vehicle.modes}
-    <select value={mode} data-tooltip="Ausrückmodus" aria-label={`Ausrückmodus für ${vehicleDisplayName(vehicle)}`} {disabled} onchange={(event) => onModeChange(event.currentTarget.value)}>
-      {#each vehicle.modes.split(',') as option (option)}<option value={option}>{option}</option>{/each}
+    {@const options = vehicle.modes.split(',')}
+    <select value={mode} data-tooltip={options.map(blocker).find(Boolean) ?? 'Ausrückmodus'} aria-label={`Ausrückmodus für ${vehicleDisplayName(vehicle)}`} disabled={disabled || !mode} onchange={(event) => onModeChange(event.currentTarget.value)}>
+      {#if !mode}<option value="">Wie besetzt</option>{/if}
+      {#each options as option (option)}<option value={option} disabled={Boolean(blocker(option))}>{option}</option>{/each}
     </select>
   {/if}
 </div>

@@ -7,6 +7,7 @@ gehen, und einem kurzen Titel in der Überschrift.
 ## 2026-12-31 Karte, Kliniken und Wetter
 
 ### Neu
+- Elbstadt: Beim RW der Wache 2 und beim GW-W der Wache 3 ist die volle Besatzung gesperrt, solange die Springer oder Taucher mit einem anderen Fahrzeug unterwegs sind. Ein Hinweis nennt das Fahrzeug. Ist RW oder GW-W selbst unterwegs, bleibt die Besatzung, wie sie ist.
 - Elbstadt: Bei Unwetter steht neben der Spielzeit ein Hinweis. Die Hubschrauber fliegen dann nicht.
 - Elbstadt: Die Stadtwerke stehen als „TD“ in der Schnellwahl neben Polizei, Bestatter und Abschlepper.
 
