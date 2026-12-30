@@ -523,6 +523,13 @@
   .fold[aria-expanded='false'] :global(svg) {
     transform: rotate(-90deg);
   }
+  /* Der Knopf steht unter der Liste, sie klappt nach oben zu. */
+  .fold.older[aria-expanded='false'] :global(svg) {
+    transform: none;
+  }
+  .fold.older[aria-expanded='true'] :global(svg) {
+    transform: rotate(180deg);
+  }
   .fold.older {
     margin-top: 10px;
     padding: 6px 10px;

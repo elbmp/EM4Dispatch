@@ -5,7 +5,7 @@
   import { isHospitalTransportUnit } from '../lib/classify';
   import { acknowledgeLog, dismissLog } from '../lib/polling';
   import { buildSpeechRequestEntries, speechRequestName, type SpeechRequestEntry } from '../lib/speech-requests';
-  import { app, canWrite, focusVehicle, openAssign } from '../lib/state.svelte';
+  import { app, canWrite, focusVehicle, followVehicle, openAssign } from '../lib/state.svelte';
 
   let acknowledging = $state<Set<string>>(new Set());
   let dismissing = $state<Set<string>>(new Set());
@@ -44,7 +44,7 @@
 
   function openRequest(entry: SpeechRequestEntry): void {
     openEvent(entry);
-    if (entry.vehicle) focusVehicle(entry.vehicle);
+    if (entry.vehicle) followVehicle(entry.vehicle);
   }
 
   async function acknowledge(entry: SpeechRequestEntry): Promise<void> {

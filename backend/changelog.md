@@ -4,6 +4,18 @@ Der Hub und die Startseite von Elbstadt zeigen diese Abschnitte, ausgeliefert ü
 `adapter.php/v1/changelog`. Neue Einträge kommen nach oben, mit dem Tag, an dem sie live
 gehen, und einem kurzen Titel in der Überschrift.
 
+## 2026-12-31 Karte, Kliniken und Wetter
+
+### Neu
+- Elbstadt: Bei Unwetter steht neben der Spielzeit ein Hinweis. Die Hubschrauber fliegen dann nicht.
+
+### Behoben
+- Elbstadt: Zu den Kliniken Berg und Lichtenau außerhalb der Karte zeigt die Klinikzuweisung den Weg über die Straße statt der Luftlinie.
+- Elbstadt: Die Suche nach ITW zeigt keine Einsatzleitwagen mehr an.
+- Ist das Springen der Karte abgeschaltet, bleibt sie auch stehen, wenn du einen Sprechwunsch öffnest oder bestätigst.
+- Elbstadt: Fahrzeuge, die zur Klinik Berg oder nach Lichtenau von der Karte gefahren sind, stehen im Status 8 nicht mehr am Kartenrand.
+- Die Straßen heißen in den Einsätzen und auf dem Stadtplan jetzt gleich: Auenwerder und Bahnhofstraße.
+
 ## 2026-12-30 Kampfmittelbeseitigung und Stadtplan
 
 ### Neu

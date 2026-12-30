@@ -39,6 +39,23 @@ beforeEach(() => {
 afterEach(() => cleanup());
 
 describe('Klinikzuweisung', () => {
+  it('rechnet in Elbstadt zur Klinik außerhalb der Karte über die Straße', () => {
+    app.mapBounds = { min_x: -16384, min_y: -16384, max_x: 16384, max_y: 16384 };
+    app.routing = {
+      meters_per_world_unit: 0.1,
+      nodes: [{ id: 'a', x: 0, y: 0 }, { id: 'b', x: 0, y: -5952 }, { id: 'c', x: 16173, y: -5952 }],
+      edges: [{ id: 'ab', from: 'a', to: 'b', kind: 'road' }, { id: 'bc', from: 'b', to: 'c', kind: 'road' }],
+    };
+    app.hospitals = [{ id: 4, name: 'Krankenhaus Lichtenau', x: 26173, y: -5952, ward_total: 12, ward_available: 6, icu_total: 6, icu_available: 3 }];
+    app.modId = 'AUBMP';
+    render(HospitalAssignmentModal);
+    expect(screen.getByText('2,7 km · Luftlinie (Fallback)')).toBeTruthy();
+    cleanup();
+    app.modId = 'AUBPlus';
+    render(HospitalAssignmentModal);
+    expect(screen.getByText('3,2 km · Straße')).toBeTruthy();
+  });
+
   it('zeigt alle Entfernungen und hebt die nächste Klinik hervor', () => {
     render(HospitalAssignmentModal);
 

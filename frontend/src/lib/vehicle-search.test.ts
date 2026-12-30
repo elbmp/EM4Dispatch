@@ -15,6 +15,14 @@ describe('matchesTerms', () => {
     expect(matchesTerms(vehicle(3, '1-DLK-1', '7'), ['drehleiter'])).toBe(false);
   });
 
+  it('zeigt bei ITW keine Einsatzleitwagen', () => {
+    const elw = { ...vehicle(1, '1-ELW-1', '7'), name: '01/11-01' };
+    const itw = { ...vehicle(2, '42-ITW-1', '7'), name: '42/86-01' };
+    expect(matchesTerms(elw, ['itw'])).toBe(false);
+    expect(matchesTerms(itw, ['itw'])).toBe(true);
+    for (const query of ['elw', 'einsatzleitwagen', 'leitw']) expect(matchesTerms(elw, [query]), query).toBe(true);
+  });
+
   it('findet die Kampfmittelbeseitigung über Namen und Kürzel', () => {
     const kmb = { ...vehicle(1, 'KMB', ''), name: 'Kampfmittelbeseitigung' };
     for (const query of ['kmb', 'KMB', 'Kampfmittelbeseitigung', 'kampfm']) expect(matchesTerms(kmb, searchTerms(query)), query).toBe(true);

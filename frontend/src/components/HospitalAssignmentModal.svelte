@@ -5,8 +5,9 @@
   import { focusTrap } from '../lib/focus';
   import { hospitalBedFor } from '../lib/hospital-capacity';
   import { reservationAffectsCapacity } from '../lib/hospital-reservations';
+  import { isElbstadt } from '../lib/mod-brand';
   import { refreshState } from '../lib/polling';
-  import { createRouteCalculator, formatDistance, type RouteDistance } from '../lib/routing';
+  import { createRouteCalculator, formatDistance, metricDistance, offMapExit, usesDirectLine, type RouteDistance } from '../lib/routing';
   import { app, canWrite, showNotice } from '../lib/state.svelte';
   import type { Hospital as HospitalRow } from '../lib/types';
   import EmptyState from './EmptyState.svelte';
@@ -20,6 +21,9 @@
 
   function distanceFor(hospital: HospitalRow): RouteDistance | null {
     if (!vehicle) return null;
+    const exit = isElbstadt(app.modId) && !usesDirectLine(vehicle) ? offMapExit(hospital, app.mapBounds) : null;
+    const road = exit && routeFromVehicle?.(exit, vehicle);
+    if (road && !road.fallback) return { ...road, meters: road.meters + metricDistance(exit, hospital, app.routing) };
     return routeFromVehicle?.(hospital, vehicle) ?? null;
   }
 

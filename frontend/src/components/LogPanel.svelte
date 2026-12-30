@@ -2,7 +2,7 @@
   import FaIcon from './FaIcon.svelte';
   import { Check, FolderOpen, Search } from '../lib/fontawesome-icons';
   import { vehicleDisplayNameForIdentifier } from '../lib/classify';
-  import { vehicleKindText } from '../lib/vehicle-search';
+  import { hasTerm, vehicleKindText } from '../lib/vehicle-search';
   import { dismissLog } from '../lib/polling';
   import { logKind } from '../lib/log-kinds';
   import { isSpeechRequest } from '../lib/speech-requests';
@@ -24,7 +24,7 @@
   const rows = $derived.by(() => {
     const needle = query.trim().toLocaleLowerCase('de');
     return allRows
-      .filter((item) => !needle || `${item.vehicle} ${kindText(item)} ${item.text}`.toLocaleLowerCase('de').includes(needle))
+      .filter((item) => !needle || hasTerm(`${item.vehicle} ${kindText(item)} ${item.text}`.toLocaleLowerCase('de'), needle))
       .sort((a, b) => compareRows(a, b, sort));
   });
   let dismissing = $state<Set<number>>(new Set());

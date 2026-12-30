@@ -135,7 +135,7 @@ function metricScale(config: RoutingConfig): { x: number; y: number } {
   };
 }
 
-function metricDistance(a: Point, b: Point, config: RoutingConfig): number {
+export function metricDistance(a: Point, b: Point, config: RoutingConfig): number {
   const scale = metricScale(config);
   return Math.hypot((Number(a.x) - Number(b.x)) * scale.x, (Number(a.y) - Number(b.y)) * scale.y);
 }
@@ -679,6 +679,14 @@ export function createRouteCalculator(end: Point, config: RoutingConfig): (start
     const meters = startProjection.connectorMeters + graphWorld + endProjection.connectorMeters;
     return { meters, mode: 'road', fallback: false };
   };
+}
+
+// Elbstadt: Zu den Kliniken Berg (Westen) und Lichtenau (Osten) führt je eine Straße aus der Karte.
+const OFF_MAP_EXITS = { west: { x: -16199, y: -6085 }, east: { x: 16173, y: -5952 } };
+
+export function offMapExit(target: Point, bounds: { min_x: number; max_x: number }): Point | null {
+  if (target.x < bounds.min_x) return OFF_MAP_EXITS.west;
+  return target.x > bounds.max_x ? OFF_MAP_EXITS.east : null;
 }
 
 export function routeDistance(start: Point, end: Point, vehicle: Vehicle, config: RoutingConfig): RouteDistance | null {

@@ -4,7 +4,7 @@
   import { onMount } from 'svelte';
   import { api } from '../lib/api';
   import { alarmGroups, alarmVehicleCount, defaultMode, hasLoeschzug, hasMapPosition, isHiddenUnit, loeschzugFor, vehicleAlarmPriority, vehicleDisplayName, vehicleDisplayNameForIdentifier, type StationGroup } from '../lib/classify';
-  import { vehicleSearchText } from '../lib/vehicle-search';
+  import { hasTerm, vehicleSearchText } from '../lib/vehicle-search';
   import { focusTrap } from '../lib/focus';
   import { refreshState } from '../lib/polling';
   import { createRouteCalculator, formatDistance, roadLocationLabel, type RouteDistance } from '../lib/routing';
@@ -95,7 +95,7 @@
       }
     }
     const hay = label.toLowerCase();
-    return q.toLowerCase().split(/\s+/).filter(Boolean).every((token) => hay.includes(token));
+    return q.toLowerCase().split(/\s+/).filter(Boolean).every((token) => hasTerm(hay, token));
   }
 
   function selectLoeschzug(group: StationGroup): void {

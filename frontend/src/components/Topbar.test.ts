@@ -163,6 +163,19 @@ describe('Kopfzeile', () => {
     expect(screen.queryByText('+1')).toBeNull();
   });
 
+  it('zeigt Unwetter an, wenn die Hubschrauber auf Status 6 sind', () => {
+    const props = { onResetLayout: vi.fn(), onOpenWorkspaceEditor: vi.fn(), workspaceName: 'Standard' };
+    app.modId = 'AUBPlus';
+    app.clock = { time_hours: 12, time_minutes: 0 };
+    app.vehicles = [{ id: 1, game_vehicle_id: 'Christoph_84', name: 'Christoph 84', type: 'RTH', modes: null, x: 0, y: 0, status: 2, assigned_player_id: null }];
+    render(Topbar, { props });
+    expect(screen.queryByText('Unwetter')).toBeNull();
+    cleanup();
+    app.vehicles = [{ ...app.vehicles[0], status: 6 }];
+    render(Topbar, { props });
+    expect(screen.getByText('Unwetter')).toBeTruthy();
+  });
+
   it('färbt die Lagehinweise nach ihrer Art', () => {
     render(Topbar, { props: { onResetLayout: vi.fn(), onOpenWorkspaceEditor: vi.fn(), workspaceName: 'Standard' } });
 
@@ -182,5 +195,12 @@ describe('Kopfzeile', () => {
 
     await fireEvent.click(screen.getByRole('button', { name: '1 Sprechwünsche warten, 4-RTW-B öffnen' }));
     expect(app.assignEvent?.id).toBe(7);
+    expect(app.focusPoint).not.toBeNull();
+
+    app.focusPoint = null;
+    app.mapFollowsEvent = false;
+    await fireEvent.click(screen.getByRole('button', { name: '1 Sprechwünsche warten, 4-RTW-B öffnen' }));
+    app.mapFollowsEvent = true;
+    expect(app.focusPoint).toBeNull();
   });
 });

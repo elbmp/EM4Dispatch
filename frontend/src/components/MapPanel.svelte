@@ -7,8 +7,9 @@
   import { dismissibleDetails } from '../lib/dismissible-details';
   import { MapLayerScheduler, drawMarkerLayer, eventUnitProgress, NO_UNITS, type MapLayer } from '../lib/map-layers';
   import { mapStyleSource } from '../lib/map-style';
+  import { isElbstadt } from '../lib/mod-brand';
   import { drawMotorwaySigns, motorwayLanes } from '../lib/motorway-signs';
-  import { canvasToWorld, imageDrawRect, mapContentDrawRect, screenPointInMapContent, toScreen, worldToCanvas, type MapView, type Point } from '../lib/mapview';
+  import { canvasToWorld, imageDrawRect, leftMap, mapContentDrawRect, screenPointInMapContent, toScreen, worldToCanvas, type MapView, type Point } from '../lib/mapview';
   import { cloneRoutingConfig, formatDistance, nearestRoadSnap, parseRoutingConfig, roadLocationLabel, roadRoutePreview, validateRoutingNetwork, type BmaZone, type RoadEdge, type RoadKind, type RoadNode, type RoadRoutePreview, type RoadSnap, type RoutingConfig, type RoutingNetworkReport } from '../lib/routing';
   import { app, askConfirm, assignedEventForVehicle, canWrite, openAssign, openVehicleMenu, setHighlightedEvent, setHighlightedVehicle, showNotice } from '../lib/state.svelte';
   import { statusCode, statusDisplay } from '../lib/status';
@@ -118,7 +119,7 @@
   let standaloneEditorOpened = false;
   const stations = $derived([...new Set(app.vehicles.map(station))].sort((a, b) => a.localeCompare(b, 'de', { numeric: true })));
   const visibleEvents = $derived(showEvents ? app.events.filter((event) => event.status === 'active' && !hiddenCategories.has(eventCategory(event.name))) : []);
-  const visibleVehicles = $derived(showVehicles ? app.vehicles.filter((vehicle) => !hiddenStatuses.has(Number(vehicle.status)) && !hiddenStations.has(station(vehicle))) : []);
+  const visibleVehicles = $derived(showVehicles ? app.vehicles.filter((vehicle) => !hiddenStatuses.has(Number(vehicle.status)) && !hiddenStations.has(station(vehicle)) && !(isElbstadt(app.modId) && leftMap(vehicle, app.mapBounds))) : []);
   const hoverEvent = $derived(visibleEvents.find((event) => event.id === hoverEventId) ?? null);
   const tooltipEvent = $derived(hoverEvent ?? visibleEvents.find((event) => event.id === app.highlightedEventId) ?? null);
   const hoverVehicle = $derived(visibleVehicles.find((v) => v.id === hoverVehicleId) ?? null);

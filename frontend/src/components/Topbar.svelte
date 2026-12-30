@@ -8,8 +8,9 @@
   import { dismissible } from '../lib/dismissible-details';
   import { configureSounds, getDefaultSoundProfile, getSoundProfileOptions, loadSoundManifest, testSound } from '../lib/sounds';
   import { modBrand } from '../lib/mod-brand';
+  import { groundedHelicopters } from '../lib/weather';
   import { MAP_STYLE_KINDS, type MapStyleKind } from '../lib/map-style';
-  import { app, focusVehicle, openAssign, persistSoundSettings, setColorMode, setMapFollowsEvent, setMapStyle, showNotice } from '../lib/state.svelte';
+  import { app, followVehicle, openAssign, persistSoundSettings, setColorMode, setMapFollowsEvent, setMapStyle, showNotice } from '../lib/state.svelte';
   import { decodeEntities } from '../lib/text';
   import { userFacingError } from '../lib/user-facing-error';
   import { adapterIndicator } from '../lib/adapter-status';
@@ -30,7 +31,7 @@
     const entry = nextSpeech;
     if (!entry) return;
     if (entry.event) openAssign(entry.event);
-    if (entry.vehicle) focusVehicle(entry.vehicle);
+    if (entry.vehicle) followVehicle(entry.vehicle);
     if (waitingSpeech.includes(entry)) void acknowledgeLog(entry.row.id).catch((error: Error) => (app.lastError = error.message));
   }
 
@@ -163,6 +164,10 @@
     return 'default';
   }
 
+  // Wolke mit Blitz, selbst gezeichnet
+  const STORM = [512, 512, 'M144 304a112 112 0 0 1-20-222A136 136 0 0 1 384 98a104 104 0 0 1-8 206H331l27-80h-94l-88 80zM282 256h34l-32 96h76L216 512l36-112h-70z'] as const;
+  const grounded = $derived(groundedHelicopters(app.modId, app.vehicles, app.clock));
+
   const stateIssue = $derived(app.lastError ? userFacingError(app.lastError, 'state') : null);
   const logIssue = $derived(app.logError ? userFacingError(app.logError, 'logs') : null);
 
@@ -201,6 +206,13 @@
     <FaIcon icon={Clock} size={14} />
     <span>{clockText}</span>
   </div>
+
+  {#if grounded.length}
+    <div class="weather" data-tooltip={`Bei Unwetter fliegen die Hubschrauber nicht: ${grounded.map((v) => v.name || v.game_vehicle_id).join(' und ')} auf Status 6.`}>
+      <FaIcon icon={STORM} size={15} />
+      <span>Unwetter</span>
+    </div>
+  {/if}
 
   {#if nextSpeech}
     {@const name = speechRequestName(nextSpeech)}
@@ -342,7 +354,7 @@
       <label class="monitor-setting map-follow">
         <span>
           <strong>Karte springt zum angeklickten Einsatz</strong>
-          <small>Ausgeschaltet bleibt der Kartenausschnitt stehen</small>
+          <small>Gilt auch für Sprechwünsche. Ausgeschaltet bleibt der Kartenausschnitt stehen</small>
         </span>
         <input
           type="checkbox"
@@ -414,7 +426,8 @@
   .brand-name { font-size: 17px; font-weight: 700; letter-spacing: 0.03em; line-height: 1; }
   .brand-second { font-weight: 300; color: var(--text-dim); }
   .build-version { color: var(--text-dim); font-size: 9px; line-height: 1; }
-  .clock, .mod-chip { display: flex; align-items: center; gap: 6px; padding: 4px 9px; border: 1px solid var(--border); border-radius: var(--radius-sm); background: var(--panel); font-variant-numeric: tabular-nums; font-weight: 600; }
+  .clock, .mod-chip, .weather { display: flex; align-items: center; gap: 6px; padding: 4px 9px; border: 1px solid var(--border); border-radius: var(--radius-sm); background: var(--panel); font-variant-numeric: tabular-nums; font-weight: 600; }
+  .weather { font-size: 12px; white-space: nowrap; border-color: var(--attention-border); background: var(--attention-bg); color: var(--attention-text); }
   .mod-chip { font-size: 12px; white-space: nowrap; }
   .speech-chip { padding: 2px 9px 2px 3px; font-size: 12px; font-weight: 600; white-space: nowrap; background: var(--panel); border-color: var(--border); }
   .speech-chip.waiting { border-color: var(--status-5-border); background: color-mix(in srgb, var(--status-5-start) 22%, var(--panel)); }

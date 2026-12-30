@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { canvasToWorld, fitMapPoints, focusMapView, groupNearby, screenPointInMapContent, spreadLabels, toScreen, worldToCanvas, type MapView } from './mapview';
+import { canvasToWorld, fitMapPoints, focusMapView, groupNearby, leftMap, screenPointInMapContent, spreadLabels, toScreen, worldToCanvas, type MapView } from './mapview';
 
 const bounds = { min_x: 0, min_y: 0, max_x: 1000, max_y: 500 };
 const baseView: MapView = {
@@ -9,6 +9,17 @@ const baseView: MapView = {
   zoom: 1,
   pan: { x: 0, y: 0 },
 };
+
+describe('Fahrzeuge außerhalb der Karte', () => {
+  const city = { min_x: -16384, min_y: -16384, max_x: 16384, max_y: 16384 };
+
+  it('blendet Status 8 nur am linken und rechten Rand aus', () => {
+    expect(leftMap({ x: 16173, y: -5952, status: 8 }, city)).toBe(true); // Lichtenau
+    expect(leftMap({ x: -16199, y: -6085, status: 8 }, city)).toBe(true); // Berg
+    expect(leftMap({ x: 11610, y: -13136, status: 8 }, city)).toBe(false); // D. Hansen Klinik
+    expect(leftMap({ x: 16173, y: -5952, status: 7 }, city)).toBe(false);
+  });
+});
 
 describe('Kartenausschnitt', () => {
   it('projiziert die Spielwelt in den inneren Bereich einer gerahmten Karte', () => {
