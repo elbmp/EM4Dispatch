@@ -61,6 +61,13 @@ export function worldToCanvas(pt: Point, bounds: MapBounds, view: MapView): Poin
   return { x: d.x + nx * d.w, y: d.y + ny * d.h };
 }
 
+// Zu einer Klinik außerhalb der Karte fährt ein Fahrzeug bis kurz vor den Rand und ist dann unsichtbar,
+// gemeldet bleibt diese Stelle mit Status 8. Die Punkte liegen gut 200 Einheiten vor der Grenze.
+export function leftMap(vehicle: Point & { status: number | string }, bounds: MapBounds): boolean {
+  const margin = (bounds.max_x - bounds.min_x) * 0.01;
+  return Number(vehicle.status) === 8 && (vehicle.x < bounds.min_x + margin || vehicle.x > bounds.max_x - margin);
+}
+
 export function canvasToWorld(pos: Point, bounds: MapBounds, view: MapView): Point {
   const sceneX = (pos.x - view.pan.x) / view.zoom;
   const sceneY = (pos.y - view.pan.y) / view.zoom;

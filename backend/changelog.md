@@ -8,6 +8,7 @@ gehen, und einem kurzen Titel in der Überschrift.
 
 ### Behoben
 - Ist das Springen der Karte abgeschaltet, bleibt sie auch stehen, wenn du einen Sprechwunsch öffnest oder bestätigst.
+- Elbstadt: Fahrzeuge, die zur Klinik Berg oder nach Lichtenau von der Karte gefahren sind, stehen im Status 8 nicht mehr am Kartenrand.
 - Die Straßen heißen in den Einsätzen und auf dem Stadtplan jetzt gleich: Auenwerder und Bahnhofstraße.
 
 ## 2026-12-30 Kampfmittelbeseitigung und Stadtplan
