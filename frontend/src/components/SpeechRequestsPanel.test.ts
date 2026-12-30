@@ -14,6 +14,7 @@ beforeEach(() => {
   vi.useFakeTimers();
   resetSessionData();
   app.sessionToken = '758c';
+  app.mapFollowsEvent = true;
   app.stateHealthy = true;
   app.lastSuccessfulSync = Date.now();
   app.vehicles = [
@@ -90,6 +91,19 @@ describe('Sprechwunsch-Tabelle', () => {
     expect(app.assignEvent).toBeNull();
     expect(app.highlightedVehicleId).toBe(4);
     expect(app.focusPoint).toMatchObject({ x: 0, y: 0 });
+  });
+
+  it('lässt die Karte bei ausgeschaltetem Springen stehen', async () => {
+    app.mapFollowsEvent = false;
+    render(SpeechRequestsPanel);
+
+    await fireEvent.click(screen.getByText('4-RTW-B'));
+    await vi.advanceTimersByTimeAsync(220);
+
+    expect(app.assignEvent?.id).toBe(1030);
+    expect(app.highlightedVehicleId).toBe(4);
+    expect(mocks.acknowledgeLog).toHaveBeenCalledWith(21);
+    expect(app.focusPoint).toBeNull();
   });
 
   it('erledigt einen Sprechwunsch mit Doppelklick', async () => {

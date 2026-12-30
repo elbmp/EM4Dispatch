@@ -156,6 +156,12 @@ export function focusVehicle(v: Vehicle): void {
   if (focusVehicleAcrossWindows(v.id)) focusVehicleLocally(v);
 }
 
+/** Für Klicks auf eine Meldung: Die Karte springt nur mit, wenn die Einstellung es erlaubt. */
+export function followVehicle(v: Vehicle): void {
+  if (app.mapFollowsEvent) focusVehicle(v);
+  else setHighlightedVehicle(v.id);
+}
+
 export function focusVehicleFromSync(vehicleId: number): void {
   const vehicle = app.vehicles.find((item) => item.id === vehicleId);
   if (vehicle) focusVehicleLocally(vehicle);

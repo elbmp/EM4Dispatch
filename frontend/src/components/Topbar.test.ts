@@ -182,5 +182,12 @@ describe('Kopfzeile', () => {
 
     await fireEvent.click(screen.getByRole('button', { name: '1 Sprechwünsche warten, 4-RTW-B öffnen' }));
     expect(app.assignEvent?.id).toBe(7);
+    expect(app.focusPoint).not.toBeNull();
+
+    app.focusPoint = null;
+    app.mapFollowsEvent = false;
+    await fireEvent.click(screen.getByRole('button', { name: '1 Sprechwünsche warten, 4-RTW-B öffnen' }));
+    app.mapFollowsEvent = true;
+    expect(app.focusPoint).toBeNull();
   });
 });

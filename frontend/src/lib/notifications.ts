@@ -1,7 +1,7 @@
 import { focusWindow, inHub, tellHub } from './hub';
 import { modBrand } from './mod-brand';
 import { buildSpeechRequestEntries, isSpeechRequest, type SpeechRequestEntry } from './speech-requests';
-import { app, canWrite, focusVehicle, openAssign } from './state.svelte';
+import { app, canWrite, followVehicle, openAssign } from './state.svelte';
 import type { EventItem, LogRow } from './types';
 
 export function desktopNotificationsAvailable(): boolean {
@@ -88,7 +88,7 @@ export function notifySpeechRequests(logs: LogRow[], answers: { call: Answer; do
     const onClick = (action: string) => {
       if (!action) {
         if (entry.event) openAssign(entry.event);
-        if (entry.vehicle) focusVehicle(entry.vehicle);
+        if (entry.vehicle) followVehicle(entry.vehicle);
         return;
       }
       const answer = action === 'done' ? answers.done : answers.call;

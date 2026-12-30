@@ -4,6 +4,12 @@ Der Hub und die Startseite von Elbstadt zeigen diese Abschnitte, ausgeliefert ü
 `adapter.php/v1/changelog`. Neue Einträge kommen nach oben, mit dem Tag, an dem sie live
 gehen, und einem kurzen Titel in der Überschrift.
 
+## 2026-12-31 Karte und Straßennamen
+
+### Behoben
+- Ist das Springen der Karte abgeschaltet, bleibt sie auch stehen, wenn du einen Sprechwunsch öffnest oder bestätigst.
+- Die Straßen heißen in den Einsätzen und auf dem Stadtplan jetzt gleich: Auenwerder und Bahnhofstraße.
+
 ## 2026-12-30 Kampfmittelbeseitigung und Stadtplan
 
 ### Neu

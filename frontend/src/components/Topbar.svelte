@@ -9,7 +9,7 @@
   import { configureSounds, getDefaultSoundProfile, getSoundProfileOptions, loadSoundManifest, testSound } from '../lib/sounds';
   import { modBrand } from '../lib/mod-brand';
   import { MAP_STYLE_KINDS, type MapStyleKind } from '../lib/map-style';
-  import { app, focusVehicle, openAssign, persistSoundSettings, setColorMode, setMapFollowsEvent, setMapStyle, showNotice } from '../lib/state.svelte';
+  import { app, followVehicle, openAssign, persistSoundSettings, setColorMode, setMapFollowsEvent, setMapStyle, showNotice } from '../lib/state.svelte';
   import { decodeEntities } from '../lib/text';
   import { userFacingError } from '../lib/user-facing-error';
   import { adapterIndicator } from '../lib/adapter-status';
@@ -30,7 +30,7 @@
     const entry = nextSpeech;
     if (!entry) return;
     if (entry.event) openAssign(entry.event);
-    if (entry.vehicle) focusVehicle(entry.vehicle);
+    if (entry.vehicle) followVehicle(entry.vehicle);
     if (waitingSpeech.includes(entry)) void acknowledgeLog(entry.row.id).catch((error: Error) => (app.lastError = error.message));
   }
 
@@ -342,7 +342,7 @@
       <label class="monitor-setting map-follow">
         <span>
           <strong>Karte springt zum angeklickten Einsatz</strong>
-          <small>Ausgeschaltet bleibt der Kartenausschnitt stehen</small>
+          <small>Gilt auch für Sprechwünsche. Ausgeschaltet bleibt der Kartenausschnitt stehen</small>
         </span>
         <input
           type="checkbox"
