@@ -120,8 +120,9 @@ merkt ihn für den Tab. Falsche Eingaben zählen wie falsche PINs in die Sperre.
 
 Der Handbuch-Editor braucht zusätzlich ein GitHub-Token: ein fine-grained Token
 nur für das Repo der Website (`HANDBOOK_REPO`), Berechtigung Contents auf Read
-and write, sonst nichts. Es steht als `HANDBOOK_GITHUB_TOKEN` in der
-`config.local.php`. Läuft es ab, meldet der Editor, dass GitHub die Anfrage
+and write, sonst nichts. Es steht als `HANDBOOK_GITHUB_TOKEN` dort, wo auch
+`DISCORD_ADMIN_ROLE_ID` steht: in der `config.local.php` oder als
+Umgebungsvariable des Containers. Läuft es ab, meldet der Editor, dass GitHub die Anfrage
 nicht angenommen hat. `DISCORD_HANDBOOK_ROLE_ID` ist die Rolle, die nur das
 Handbuch bearbeiten darf. Die Tabellen legt `maintenance.php migrate` an.
 

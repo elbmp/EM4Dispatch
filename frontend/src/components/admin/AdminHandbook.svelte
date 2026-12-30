@@ -33,6 +33,7 @@
   let comment = $state('');
   let error = $state('');
   let busy = $state(false);
+  let progress = $state('');
 
   const reviews = $derived(overview?.drafts.filter((draft) => draft.status === 'review').length ?? 0);
   const listed = $derived([...(overview?.drafts ?? [])].sort((a, b) => Number(b.status === 'review') - Number(a.status === 'review') || b.updated_at.localeCompare(a.updated_at)));
@@ -82,6 +83,29 @@
     await run(() => setHandbookDraft(key, draft.id, action, action === 'return' ? comment.trim() : ''));
   }
 
+  /** Einzeln nacheinander: Jede Freigabe bleibt ein eigener Eintrag im Verlauf, und was der Server ablehnt, hält die übrigen nicht auf. */
+  async function publishAll(): Promise<void> {
+    await load();
+    const waiting = listed.filter((draft) => draft.status === 'review').reverse();
+    if (error || waiting.length === 0) return;
+    if (!(await askConfirm(`${waiting.length === 1 ? 'Einen Entwurf' : `${waiting.length} Entwürfe`} freigeben? ${waiting.map((draft) => `„${draft.title}“`).join(', ')}`))) return;
+    const failed: string[] = [];
+    busy = true;
+    for (const [index, draft] of waiting.entries()) {
+      progress = `${index + 1} von ${waiting.length}`;
+      try {
+        await setHandbookDraft(key, draft.id, 'publish');
+      } catch (cause) {
+        failed.push(`„${draft.title}“: ${(cause as Error).message}`);
+      }
+    }
+    shown = null;
+    await load();
+    if (failed.length > 0) error = `Nicht freigegeben: ${failed.join(' ')}`;
+    progress = '';
+    busy = false;
+  }
+
   /** Ein neuer Entwurf mit dem Stand vor der Änderung. Live geht er erst mit der Freigabe. */
   async function restore(change: HandbookChange): Promise<void> {
     if (drafts.has(change.article)) {
@@ -127,6 +151,7 @@
     </select>
     {#if view === 'articles'}<input type="text" class="filter" placeholder="Artikel suchen" aria-label="Artikel suchen" bind:value={filter} />
       <button class="menu" onclick={() => edit(STRUCTURE.id)}><FaIcon icon={SlidersHorizontal} size={15} />Menü bearbeiten</button>{/if}
+    {#if view === 'drafts' && role === 'admin' && reviews > 0}<button class="menu primary" disabled={busy} onclick={publishAll}>{progress ? `Gibt frei, ${progress}` : 'Alle freigeben'}</button>{/if}
   </div>
 
   {#if view === 'articles'}
