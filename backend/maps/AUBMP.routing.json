@@ -2987,35 +2987,35 @@
       "from": "n_msnstvt9_73",
       "to": "n_msnsuitn_81",
       "kind": "road",
-      "name": "Auerwerder"
+      "name": "Auenwerder"
     },
     {
       "id": "e_msnsujt5_84",
       "from": "n_msnsuitn_81",
       "to": "n_msnsujt4_83",
       "kind": "road",
-      "name": "Auerwerder"
+      "name": "Auenwerder"
     },
     {
       "id": "e_msnsukcm_86",
       "from": "n_msnsujt4_83",
       "to": "n_msnsukcm_85",
       "kind": "road",
-      "name": "Auerwerder"
+      "name": "Auenwerder"
     },
     {
       "id": "e_msnsukxc_88",
       "from": "n_msnsukcm_85",
       "to": "n_msnsukxc_87",
       "kind": "road",
-      "name": "Auerwerder"
+      "name": "Auenwerder"
     },
     {
       "id": "e_msnsulny_8a",
       "from": "n_msnsukxc_87",
       "to": "n_msnsulnx_89",
       "kind": "road",
-      "name": "Auerwerder"
+      "name": "Auenwerder"
     },
     {
       "id": "e_msnsuxth_8c",
