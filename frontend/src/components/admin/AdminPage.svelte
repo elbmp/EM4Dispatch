@@ -323,6 +323,7 @@
     color: #fff;
   }
   .onblue:hover {
+    border-color: transparent !important;
     background: rgb(255 255 255 / 14%) !important;
   }
   .onblue svg {
@@ -335,6 +336,7 @@
     stroke-linejoin: round;
   }
   .round {
+    justify-content: center;
     width: 40px;
     height: 40px;
     padding: 0;
