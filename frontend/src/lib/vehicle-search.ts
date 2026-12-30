@@ -26,6 +26,11 @@ const KIND_WORDS: Record<string, string> = {
   RTW: 'Rettungswagen', NEF: 'Notarzt', ITW: 'Intensivtransport',
 };
 
+// „itw“ steckt auch in „Einsatzleitwagen“, wer den ITW sucht, will keine ELW sehen.
+export function hasTerm(text: string, term: string): boolean {
+  return (term === 'itw' ? text.replaceAll('einsatzleitwagen', '') : text).includes(term);
+}
+
 export function vehicleKindText(vehicle: Vehicle): string {
   const kind = optaTypeLabel(vehicle);
   return kind ? `${kind} ${KIND_WORDS[kind] ?? ''}` : '';
@@ -37,7 +42,7 @@ export function vehicleSearchText(vehicle: Vehicle): string {
 
 export function matchesTerms(vehicle: Vehicle, terms: string[]): boolean {
   const label = vehicleSearchText(vehicle).toLocaleLowerCase('de');
-  return terms.every((term) => label.includes(term));
+  return terms.every((term) => hasTerm(label, term));
 }
 
 // "2 hlf 1 dlk" -> two HLF and one DLK. Only a query that starts with a count counts.
