@@ -74,6 +74,8 @@ export const app = $state({
   highlightedEventId: null as number | null,
   highlightedVehicleId: null as number | null,
   assignEvent: null as EventItem | null,
+  // In diesem Browser schon geöffnete Einsätze, die übrigen ohne Fahrzeug hebt die Liste hervor
+  openedEventIds: [] as number[],
   currentEventHostedRemotely: false,
   dispatchVehicleIds: [] as number[],
   createEventPos: null as { x: number; y: number } | null,
@@ -310,6 +312,7 @@ export function resetSessionData(): void {
   app.highlightedEventId = null;
   app.highlightedVehicleId = null;
   app.assignEvent = null;
+  app.openedEventIds = [];
   app.currentEventHostedRemotely = false;
   app.dispatchVehicleIds = [];
   app.createEventPos = null;
@@ -355,6 +358,7 @@ export function openAssign(ev: EventItem): void {
 function setCurrentEvent(ev: EventItem, hostedRemotely: boolean): void {
   if (app.assignEvent?.id !== ev.id) app.dispatchVehicleIds = [];
   app.assignEvent = ev;
+  if (!app.openedEventIds.includes(ev.id)) app.openedEventIds = [...app.openedEventIds, ev.id];
   app.currentEventHostedRemotely = hostedRemotely;
   if (app.mapFollowsEvent) focusEventLocally(ev);
 }
