@@ -172,6 +172,17 @@ describe('Fahrzeugmenü', () => {
     expect(mocks.api).toHaveBeenCalledWith('events_unassign', { event_id: 1000, vehicle_ids: [1] });
   });
 
+  it('lässt in Elbstadt kein Fahrzeug einrücken, das schon an der Einsatzstelle ist', () => {
+    app.modId = 'ELBMP';
+    render(VehicleContextMenu);
+    expect(screen.queryByRole('menuitem', { name: 'Einrücken lassen' })).toBeNull();
+    cleanup();
+
+    app.vehicles = [{ ...app.vehicles[0], status: 3 }];
+    render(VehicleContextMenu);
+    expect(screen.getByRole('menuitem', { name: 'Einrücken lassen' })).toBeTruthy();
+  });
+
   it('hält lange Zieleinsätze innerhalb der festen Menübreite', async () => {
     const user = userEvent.setup();
     app.events = [

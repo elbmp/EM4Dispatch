@@ -433,7 +433,7 @@
                   {#if !isHiddenUnit(a)}<StatusBadge value={a.status} />{/if}
                   {a.name || a.game_vehicle_id}{#each a.alarm_modes ?? [] as mode}<span class="assigned-mode">{` (${mode})`}</span>{/each}
                   {#if cancelPending(liveVehicle(a))}<span class="assigned-mode"> (Abbruch angefordert)</span>{/if}
-                  {#if canSendHome(liveVehicle(a))}
+                  {#if canSendHome(liveVehicle(a), app.modId)}
                     <button class="ghost" data-tooltip="Einrücken lassen" aria-label="Einrücken lassen" disabled={returning.has(a.id)} onclick={() => void sendHome(a.id)}>
                       <FaIcon icon={Undo2} size={12} />
                     </button>

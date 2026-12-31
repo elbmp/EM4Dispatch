@@ -1,3 +1,5 @@
+import { isElbstadt } from './mod-brand';
+
 export const STATUS_LABELS: Readonly<Record<number, string>> = {
   0: 'Alarmiert',
   1: 'Einsatzbereit Funk',
@@ -54,8 +56,8 @@ export function cancelPending(vehicle: CancelableVehicle): boolean {
   return statusCode(vehicle.status) === 0 && Boolean(vehicle.cancel_requested_at);
 }
 
-// "Einrücken lassen" in den Listen: auf Anfahrt und schon in C.
-export function canSendHome(vehicle: CancelableVehicle): boolean {
+// "Einrücken lassen": auf Anfahrt und schon in C, in Elbstadt auch frei unterwegs in Status 1.
+export function canSendHome(vehicle: CancelableVehicle, modId: string | null): boolean {
   const code = statusCode(vehicle.status);
-  return code === 3 || (code === 0 && !cancelPending(vehicle));
+  return code === 3 || (code === 1 && isElbstadt(modId)) || (code === 0 && !cancelPending(vehicle));
 }

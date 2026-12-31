@@ -290,7 +290,7 @@
                         <FaIcon icon={Hospital} size={14} />
                       </button>
                     {/if}
-                    {#if canSendHome(v)}
+                    {#if canSendHome(v, app.modId)}
                       <button class="ghost row-action" data-tooltip="Einrücken lassen" aria-label={`${displayName(v)} einrücken lassen`} disabled={returning.has(v.id) || !canWrite()} onclick={(e) => { e.stopPropagation(); void sendHome(v); }}>
                         <FaIcon icon={Undo2} size={14} />
                       </button>
