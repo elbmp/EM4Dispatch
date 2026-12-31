@@ -757,7 +757,7 @@
                 </span>
               {/if}
               <div class="row-actions">
-                {#if canSendHome(vehicle)}
+                {#if canSendHome(vehicle, app.modId)}
                   <button
                     class="ghost row-action"
                     data-tooltip="Einrücken lassen"

@@ -3,19 +3,27 @@ import { canSendHome, cancelPending, statusClass, statusCode, statusDisplay, sta
 
 describe('Einrücken lassen', () => {
   it('geht auf Anfahrt und schon in C', () => {
-    expect(canSendHome({ status: 3 })).toBe(true);
-    expect(canSendHome({ status: 0 })).toBe(true);
-    expect(canSendHome({ status: 'C' })).toBe(true);
-    expect(canSendHome({ status: 2 })).toBe(false);
-    expect(canSendHome({ status: 4 })).toBe(false);
+    expect(canSendHome({ status: 3 }, null)).toBe(true);
+    expect(canSendHome({ status: 0 }, null)).toBe(true);
+    expect(canSendHome({ status: 'C' }, null)).toBe(true);
+    expect(canSendHome({ status: 2 }, null)).toBe(false);
+    expect(canSendHome({ status: 4 }, null)).toBe(false);
+  });
+
+  it('geht nur in Elbstadt auch in Status 1', () => {
+    expect(canSendHome({ status: 1 }, 'ELBMP')).toBe(true);
+    expect(canSendHome({ status: 1 }, null)).toBe(false);
+    expect(canSendHome({ status: 1 }, 'AUBMP')).toBe(false);
+    expect(canSendHome({ status: 2 }, 'ELBMP')).toBe(false);
+    expect(canSendHome({ status: 4 }, 'ELBMP')).toBe(false);
   });
 
   it('wartet in C auf das Spiel, sobald der Abbruch angefordert ist', () => {
     const requested = { status: 0, cancel_requested_at: '2026-12-05 10:00:00' };
     expect(cancelPending(requested)).toBe(true);
-    expect(canSendHome(requested)).toBe(false);
+    expect(canSendHome(requested, null)).toBe(false);
     expect(cancelPending({ ...requested, status: 2 })).toBe(false);
-    expect(canSendHome({ ...requested, status: 3 })).toBe(true);
+    expect(canSendHome({ ...requested, status: 3 }, null)).toBe(true);
   });
 });
 

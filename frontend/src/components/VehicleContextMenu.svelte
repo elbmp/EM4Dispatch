@@ -235,7 +235,7 @@
         </div>
       {/if}
     {/if}
-    {#if canSendHome(vehicle) || (Number(vehicle.status) === 4 && !isElbstadt(app.modId))}
+    {#if canSendHome(vehicle, app.modId) || (Number(vehicle.status) === 4 && !isElbstadt(app.modId))}
       <button class="item" role="menuitem" disabled={!canWrite()} onclick={() => void sendHome()}>
         <FaIcon icon={Undo2} size={14} />
         Einrücken lassen
