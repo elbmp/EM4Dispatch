@@ -1,5 +1,6 @@
 import { mount } from 'svelte';
 import './styles/app.css';
+import './styles/elbstadt.css';
 import App from './App.svelte';
 
 // After a deploy a tab that stayed open still asks for the old build's lazy chunks,

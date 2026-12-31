@@ -18,7 +18,7 @@
   });
 </script>
 
-<section class="panel">
+<section class="panel bma-panel">
   <div class="panel-header"><h2>BMAs</h2></div>
   <div class="panel-body table-wrap" aria-live="polite">
     <table aria-label="Brandmeldeanlagen">

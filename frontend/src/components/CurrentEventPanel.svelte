@@ -1,6 +1,7 @@
 <script lang="ts">
   import { SvelteSet } from 'svelte/reactivity';
   import { calledVehicleIds } from '../lib/speech-requests';
+  import CallSign from './CallSign.svelte';
   import FaIcon from './FaIcon.svelte';
   import {
     Bell,
@@ -588,12 +589,12 @@
     <div class="incident-command" aria-label="Einsatzleitung">
       <span class="incident-leader"
         ><i class="leader-dot fire" aria-hidden="true"></i><span class="leader-label">Einsatzleiter FW</span><span
-          class="leader-name">{fireLeaderVehicle ? displayName(fireLeaderVehicle) : 'nicht bestimmt'}</span
+          class="leader-name">{#if fireLeaderVehicle}<CallSign name={displayName(fireLeaderVehicle)} />{:else}nicht bestimmt{/if}</span
         ></span
       >
       <span class="incident-leader"
         ><i class="leader-dot rescue" aria-hidden="true"></i><span class="leader-label">Einsatzleiter RD</span><span
-          class="leader-name">{medicalLeaderVehicle ? displayName(medicalLeaderVehicle) : 'nicht bestimmt'}</span
+          class="leader-name">{#if medicalLeaderVehicle}<CallSign name={displayName(medicalLeaderVehicle)} />{:else}nicht bestimmt{/if}</span
         ></span
       >
       <label class="incident-player">
@@ -652,7 +653,7 @@
                 <span class="mark" aria-hidden="true">{#if marked.has(vehicle.id)}<FaIcon icon={Check} size={12} />{/if}</span>
                 {#if !isHiddenUnit(vehicle)}<StatusBadge value={vehicle.status} alarmFrom={vehicle.alarm_from_status} called={calledIds.has(vehicle.id)} />{/if}
                 <span class="result-identity"
-                  ><strong>{displayName(vehicle)}</strong><small
+                  ><strong><CallSign name={displayName(vehicle)} /></strong><small
                     >{optaTypeLabel(vehicle) || (vehicle.type && vehicle.type.toLocaleLowerCase('de') !== 'none'
                       ? vehicle.type
                       : vehicle.game_vehicle_id)}</small
@@ -733,7 +734,7 @@
                   onclick={() => stageVehicle(vehicle)}
                 >
                   <span class="vehicle-title"
-                    >{displayName(vehicle)}{#if optaTypeLabel(vehicle)}<small class="vehicle-kind">{optaTypeLabel(vehicle)}</small>{/if}{#each modesAssignedTo(vehicle.id) as mode}<span class="assigned-mode"
+                    ><CallSign name={displayName(vehicle)} />{#if optaTypeLabel(vehicle)}<small class="vehicle-kind">{optaTypeLabel(vehicle)}</small>{/if}{#each modesAssignedTo(vehicle.id) as mode}<span class="assigned-mode"
                         >{` (${mode})`}</span
                       >{/each}</span
                   >
@@ -745,7 +746,7 @@
               {:else}
                 <span class="vehicle-name assigned-vehicle-name">
                   <span class="vehicle-title"
-                    >{displayName(vehicle)}{#if optaTypeLabel(vehicle)}<small class="vehicle-kind">{optaTypeLabel(vehicle)}</small>{/if}{#each modesAssignedTo(vehicle.id) as mode}<span class="assigned-mode"
+                    ><CallSign name={displayName(vehicle)} />{#if optaTypeLabel(vehicle)}<small class="vehicle-kind">{optaTypeLabel(vehicle)}</small>{/if}{#each modesAssignedTo(vehicle.id) as mode}<span class="assigned-mode"
                         >{` (${mode})`}</span
                       >{/each}</span
                   >
@@ -784,7 +785,7 @@
               {#if !isHiddenUnit(vehicle)}<StatusBadge value={vehicle.status} alarmFrom={vehicle.alarm_from_status} called={calledIds.has(vehicle.id)} />{:else}<span aria-hidden="true"
                 ></span>{/if}
               <div class="vehicle-name with-mode">
-                <span>{displayName(vehicle)}{#if optaTypeLabel(vehicle)}<small class="vehicle-kind">{optaTypeLabel(vehicle)}</small>{/if}</span>
+                <span><CallSign name={displayName(vehicle)} />{#if optaTypeLabel(vehicle)}<small class="vehicle-kind">{optaTypeLabel(vehicle)}</small>{/if}</span>
                 {#if vehicle.modes}
                   {@const options = vehicle.modes.split(',')}
                   {@const chosen = modeOf(vehicle)}
@@ -835,7 +836,7 @@
             <div class="timeline-row {entry.kind}">
               <span class="timeline-icon"><FaIcon icon={TimelineIcon} size={12} aria-hidden="true" /></span>
               <div class="timeline-content">
-                <div><strong>{entry.source}</strong><time>{entry.at.slice(11, 16)}</time></div>
+                <div><strong><CallSign name={entry.source} /></strong><time>{entry.at.slice(11, 16)}</time></div>
                 <span>{entry.text}</span>
               </div>
             </div>

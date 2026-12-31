@@ -1,6 +1,6 @@
 <script lang="ts">
   import FaIcon from './FaIcon.svelte';
-  import { ArrowUpDown, Play, Search, Send, Siren, Undo2, X } from '../lib/fontawesome-icons';
+  import { ArrowUpDown, Play, Search, Send, Siren, TruckFire, Undo2, X } from '../lib/fontawesome-icons';
   import { onMount } from 'svelte';
   import { api } from '../lib/api';
   import { alarmGroups, alarmVehicleCount, hasLoeschzug, hasMapPosition, isHiddenUnit, loeschzugFor, vehicleAlarmPriority, vehicleDisplayName, vehicleDisplayNameForIdentifier, type StationGroup } from '../lib/classify';
@@ -508,8 +508,8 @@
               <span class="station-label">{g.label}</span>
               {#if hasLoeschzug(g)}
                 <button class="zug" data-tooltip="Zugfahrzeuge dieser Wache auswählen" disabled={busy} onclick={() => selectLoeschzug(g)}>
-                  <FaIcon icon={Play} size={12} />
-                  Zugalarm
+                  <FaIcon icon={isElbstadt(app.modId) ? TruckFire : Play} size={isElbstadt(app.modId) ? 14 : 12} />
+                  {isElbstadt(app.modId) ? 'Zug' : 'Zugalarm'}
                 </button>
               {/if}
             </div>

@@ -56,7 +56,7 @@ afterEach(() => cleanup());
 
 describe('Kopfzeile', () => {
   it.each([
-    ['ELBMP', './elbstadt.png', 'Elbstadt112'],
+    ['ELBMP', './elbstadt-weiss.svg', 'Elbstadt112'],
     ['AUBMP', './em4dispatch.png', 'EM4Dispatch'],
     [null, './em4dispatch.png', 'EM4Dispatch'],
   ])('zeigt bei Mod %s das passende Zeichen und den Namen', (modId, logo, name) => {

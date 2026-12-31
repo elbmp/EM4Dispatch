@@ -1,6 +1,7 @@
 <script lang="ts">
   import { onMount } from 'svelte';
-  import { vehicleDisplayName } from '../lib/classify';
+  import { CATEGORY_ICONS } from '../lib/category-icons';
+  import { eventCategory, vehicleDisplayName } from '../lib/classify';
   import {
     fitMapPoints,
     focusMapView,
@@ -11,10 +12,13 @@
     type MapView,
     type Point,
   } from '../lib/mapview';
+  import { eventUnitProgress, NO_UNITS, type EventUnitProgress } from '../lib/map-layers';
   import { DEFAULT_MAP_STYLE, mapStyleSource, type MapStyle } from '../lib/map-style';
+  import { usesElbstadtLook } from '../lib/mod-brand';
   import { app } from '../lib/state.svelte';
   import { statusClass, statusCode, statusDisplay } from '../lib/status';
   import type { EventItem, Vehicle } from '../lib/types';
+  import FaIcon from './FaIcon.svelte';
 
   export interface AlarmMonitorIncident {
     event: EventItem;
@@ -32,20 +36,23 @@
     calledIds?: ReadonlySet<number>;
     mapStyle?: MapStyle;
   } = $props();
+  const elbstadt = $derived(usesElbstadtLook(app.modId));
   const styledMap = $derived(mapStyleSource(app.mapImageUrl, mapStyle, app.mapStyles));
 
   let frame: HTMLDivElement;
   let image = $state<HTMLImageElement>();
-  let eventPoints = $state<Array<{ incident: AlarmMonitorIncident; point: Point }>>([]);
+  let eventPoints = $state<
+    Array<{ incident: AlarmMonitorIncident; point: Point; labelLeft: boolean; labelRoom: number; units: EventUnitProgress }>
+  >([]);
   // Wie bei rescuetrack: eine Fahne je Ort und Status, mehrere Fahrzeuge
   // am selben Ort stehen untereinander in derselben Fahne.
   let vehicleFlags = $state<
     Array<{ key: string; status: string; color: string; names: string[]; point: Point; labelOffset: number }>
   >([]);
-  // Größe der Fahne, ohne sie zu messen: 12 px Schrift, 15 px je Zeile.
-  const LABEL_CHARACTER_WIDTH = 7;
-  const LABEL_PADDING = 36;
-  const LABEL_LINE = 15;
+  // Größe der Beschriftungen, ohne sie zu messen: 12 px Schrift, 15 px je Zeile.
+  const SMALL_LABELS = { character: 7, padding: 36, line: 15, eventCharacter: 7 };
+  // Für Elbstadt auf großen Bildschirmen 15 px, dieselbe Grenze steht in elbstadt-monitor.css.
+  const LARGE_LABELS = { character: 8.8, padding: 38, line: 19, eventCharacter: 8.4 };
   let mapTransform = $state('none');
 
   function updatePositions(): void {
@@ -67,10 +74,22 @@
           baseView,
         );
     mapTransform = `translate(${view.pan.x}px, ${view.pan.y}px) scale(${view.zoom})`;
-    eventPoints = incidents.map((incident) => ({
-      incident,
-      point: toScreen(worldToCanvas(incident.event, app.mapBounds, view), view),
-    }));
+    const labels = elbstadt && window.innerWidth > 1600 ? LARGE_LABELS : SMALL_LABELS;
+    const units = eventUnitProgress(app.assignments, app.vehicles);
+    const occupied: Array<{ x: number; y: number; width: number; height: number }> = [];
+    eventPoints = incidents.map((incident) => {
+      const point = toScreen(worldToCanvas(incident.event, app.mapBounds, view), view);
+      // Der Name steht rechts neben dem Kopf der Nadel, reicht der Platz dort nicht, auf der breiteren Seite.
+      const nameWidth = Math.min(320, (incident.event.name || 'Einsatz').length * labels.eventCharacter + 18);
+      const labelLeft = point.x + 25 + nameWidth > width && point.x > width / 2;
+      const labelRoom = Math.max(60, (labelLeft ? point.x : width - point.x) - 31);
+      const labelWidth = Math.min(nameWidth, labelRoom);
+      if (elbstadt) {
+        occupied.push({ x: point.x - 20, y: point.y - 50, width: 40, height: 50 });
+        occupied.push({ x: labelLeft ? point.x - 25 - labelWidth : point.x + 25, y: point.y - 43, width: labelWidth, height: 28 });
+      }
+      return { incident, point, labelLeft, labelRoom, units: units.get(incident.event.id) ?? NO_UNITS };
+    });
     const points = incidents.flatMap((incident) =>
       incident.vehicles.map((vehicle) => {
         const point = toScreen(worldToCanvas(vehicle, app.mapBounds, view), view);
@@ -95,9 +114,12 @@
       flags.map((flag) => ({
         x: flag.point.x,
         y: flag.point.y,
-        width: Math.max(...flag.names.map((name) => name.length)) * LABEL_CHARACTER_WIDTH + LABEL_PADDING,
-        height: flag.names.length * LABEL_LINE + 6,
+        width: Math.max(...flag.names.map((name) => name.length)) * labels.character + labels.padding,
+        height: flag.names.length * labels.line + 6,
       })),
+      undefined,
+      undefined,
+      occupied,
     );
     vehicleFlags = flags.map((flag, index) => ({ ...flag, labelOffset: offsets[index] }));
   }
@@ -110,6 +132,7 @@
     void app.mapContentRect;
     void app.mapImageUrl;
     void app.positionRevision;
+    void elbstadt;
     requestAnimationFrame(updatePositions);
   });
 
@@ -141,9 +164,31 @@
     <span
       class="event-marker"
       class:focused={marker.incident.event.id === focusEventId}
-      style={`left:${marker.point.x}px;top:${marker.point.y}px`}
+      class:label-left={marker.labelLeft}
+      style={`left:${marker.point.x}px;top:${marker.point.y}px;--label-room:${marker.labelRoom}px`}
     >
-      <span aria-hidden="true"></span>
+      {#if elbstadt}
+        {@const category = eventCategory(marker.incident.event.name)}
+        <span class="pin {category}" aria-hidden="true">
+          <svg class="pin-shape" viewBox="0 0 38 49">
+            <path d="M19 48C15.5 41 2 32 2 19A17 17 0 1 1 36 19C36 32 22.5 41 19 48Z" />
+            {#if marker.units.assigned}
+              <circle class="track" cx="19" cy="19" r="13" />
+              <circle
+                cx="19"
+                cy="19"
+                r="13"
+                pathLength="1"
+                stroke-dasharray={`${marker.units.arrived / marker.units.assigned} 1`}
+                transform="rotate(-90 19 19)"
+              />
+            {/if}
+          </svg>
+          <span class="pin-icon"><FaIcon icon={CATEGORY_ICONS[category]} size={marker.units.assigned ? 14 : 18} /></span>
+        </span>
+      {:else}
+        <span aria-hidden="true"></span>
+      {/if}
       <strong>{marker.incident.event.name || 'Einsatz'}</strong>
     </span>
   {/each}
@@ -152,6 +197,7 @@
     <span
       class="vehicle-marker"
       class:grouped={flag.names.length > 1}
+      data-status={flag.status}
       style={`left:${flag.point.x}px;top:${flag.point.y}px;--vehicle-color:${flag.color}`}
       title={`Status ${flag.status}: ${flag.names.join(', ')}`}
     >

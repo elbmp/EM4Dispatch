@@ -71,7 +71,7 @@
   </div>
 {/snippet}
 
-<section class="panel">
+<section class="panel hospitals-panel">
   <div class="panel-header">
     <h2>Krankenhäuser</h2>
   </div>

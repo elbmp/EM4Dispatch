@@ -1,0 +1,285 @@
+/* Alarmmonitor für Elbstadt. Farben und Schrift kommen aus elbstadt.css.
+   Die Schriftgrößen folgen dem Bildschirm, weil der Monitor in der Wache aus einigen Metern gelesen wird. */
+:root[data-brand='elbstadt'] {
+  & .fire { --band: var(--cat-fire); }
+  & .hazard { --band: var(--cat-hazard); --band-text: var(--cat-hazard-ink); }
+  & .water { --band: var(--cat-water); }
+  & .thl { --band: var(--cat-thl); }
+  & .medical { --band: var(--cat-medical); }
+  & :is(.info, .other) { --band: var(--cat-info); }
+
+  /* ---------- Einrichtung ---------- */
+  & .monitor-entry { place-items: center start; padding: 24px 7vw; background: linear-gradient(90deg, rgb(9 24 39 / 0.86), rgb(9 24 39 / 0.5) 45%, rgb(9 24 39 / 0.08) 80%), url('../assets/elbstadt/titelbild.webp') 60% 70% / cover; color: var(--text); }
+  & .entry-dialog { width: min(480px, 100%); border: 0; border-radius: 14px; background: var(--panel); }
+  & .entry-heading { padding: 26px 28px 0; border-bottom: 0; }
+  & .entry-logo { display: none; }
+  & .entry-heading h1 { font-size: 25px; line-height: 1.2; letter-spacing: -0.01em; }
+  & .entry-heading p { color: var(--text-dim); font-size: 15px; }
+  & .entry-dialog > :is(label, fieldset, button, details, .entry-error) { margin-inline: 28px; }
+  & .entry-dialog > .room-field { margin-top: 18px; }
+  & :is(.room-field, .entry-dialog legend) { color: var(--text); font-size: 14px; font-weight: 700; }
+  & .room-field input { height: 54px; padding: 0 13px; border: 1px solid var(--border-strong); border-radius: 9px; font: 700 26px var(--font); letter-spacing: 0.22em; }
+  & .station-options { grid-template-columns: repeat(4, 1fr) 108px; }
+  & :is(.station-options button, .station-modifier) { border: 1px solid var(--border-strong); border-radius: 9px; background: var(--bg-raised); color: var(--text); }
+  & .station-options button { min-height: 68px; padding: 0; font-size: 12px; }
+  & .station-options button span { font-size: 24px; font-weight: 700; line-height: 1.1; }
+  & .station-modifier { font-size: 14px; font-weight: 700; }
+  & .station-modifier small { color: var(--text-dim); font-size: 13px; }
+  & :is(.station-options button, .station-modifier).active { border-color: var(--toggle-on); background: var(--toggle-on); color: var(--toggle-on-text); }
+  & .station-modifier.active small { color: inherit; }
+  & .entry-connect { width: calc(100% - 56px); min-height: 46px; border-color: transparent; border-radius: 9px; background: var(--primary); font-size: 16px; }
+  & .entry-connect:hover:not(:disabled) { background: var(--primary-hover); }
+  & .entry-error { border: 0; border-radius: var(--radius-sm); background: var(--alert-row); color: var(--text); }
+  & .entry-dialog details { border-top: 0; color: var(--text-dim); }
+  & .entry-dialog details :is(summary, label) { font-size: 14px; }
+  & .control-room-link { margin: 0 28px; border-top-color: var(--border); color: var(--text); font-size: 15px; }
+  & .control-room-link:hover { color: var(--accent); }
+  & .monitor-loading { background: var(--bg); color: var(--text); }
+  & .monitor-loading > span:not(.spinner) { color: var(--text-dim); }
+
+  /* ---------- Kopfleiste ---------- */
+  & .monitor-screen { --monitor-border: var(--border); background: var(--bg); color: var(--text); }
+  & .monitor-header { gap: 18px; padding: 0 16px; border-bottom: 0; background: var(--bar); color: #fff; }
+  & .monitor-brand img { width: 26px; height: 42px; border-radius: 0; }
+  & .monitor-brand strong { font-size: 19px; letter-spacing: -0.01em; }
+  & .monitor-brand span { margin-top: 3px; color: var(--bar-dim); font-size: 12px; }
+  & .station-switch { gap: 2px; padding: 6px 14px 7px; border: 0; border-radius: 8px; background: var(--bar-field); }
+  & .station-switch:hover:not(:disabled) { background: rgb(255 255 255 / 0.24); }
+  & .station-switch span:first-child { font-size: 20px; font-weight: 700; line-height: 1.15; }
+  & .station-switch span:last-child { color: var(--bar-dim); font: 12px var(--font); }
+  & .monitor-clock strong { font-size: clamp(26px, 1.75vw, 40px); }
+  & .monitor-clock span { color: var(--bar-dim); font-size: 13px; }
+  & .header-actions { gap: 2px; }
+  & .header-actions :is(summary, a, .fullscreen-action) { min-height: 34px; gap: 7px; padding: 0 11px; border: 0; border-radius: var(--radius-sm); background: none; color: #fff; font-size: 14px; }
+  & .header-actions :is(summary:hover, details[open] > summary, a:hover, .fullscreen-action:hover) { background: var(--bar-hover); }
+
+  & .sound-settings-panel { width: 340px; padding: 6px 0 4px; border: 0; border-radius: var(--radius); background: var(--panel); box-shadow: 0 0 0 1px var(--border-strong), var(--shadow); color: var(--text); }
+  & .sound-panel-heading { padding: 10px 16px; border-bottom-color: var(--border); }
+  & .sound-settings-panel :is(.sound-panel-heading strong, .sound-option-copy strong, .choice-label) { color: var(--text); font-size: 14px; font-weight: 700; }
+  & .sound-settings-panel :is(.sound-panel-heading span span, .sound-option-copy span) { color: var(--text-dim); font-size: 12.5px; }
+  & .sound-panel-heading b { color: var(--text-dim); font-size: 13px; }
+  & .sound-option { padding: 11px 16px; }
+  & .sound-settings-panel :is(.sound-option + .sound-option, .sound-select + .sound-option, .sound-option + .sound-volume) { border-top-color: var(--border); }
+  & .sound-option input[type='checkbox'] { border-color: var(--border-strong); background: var(--field); }
+  & .sound-option input[type='checkbox']::after { background: var(--text-dim); }
+  & .sound-option input[type='checkbox']:checked { border-color: #2a6fb5; background: #2a6fb5; }
+  & .sound-option input[type='checkbox']:checked::after { background: #fff; }
+  & :is(.sound-select, .sound-volume) { padding: 0 16px 12px; color: var(--text-dim); font-size: 12.5px; }
+  & .sound-volume { padding-top: 11px; }
+  & .sound-volume b { color: var(--text); }
+  & .sound-volume input { accent-color: #2a6fb5; }
+  & .sound-select select:disabled { background: var(--field); color: var(--text-dim); opacity: 0.6; }
+  & .sound-test { width: calc(100% - 32px); margin: 0 16px 12px; border: 0; background: var(--field); color: var(--text); }
+  & .sound-test:hover:not(:disabled) { background: var(--field-hover); }
+  & .choice-label { padding: 10px 16px 0; }
+  & .choice { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; padding: 7px 16px 12px; }
+  & .choice button { justify-content: center; gap: 8px; min-height: 38px; border: 1px solid var(--border-strong); background: var(--bg-raised); color: var(--text); font-size: 14px; }
+  & .choice button[aria-pressed='true'] { border-color: #2a6fb5; background: #2a6fb5; color: #fff; font-weight: 700; }
+
+  /* ---------- Lagetafel ---------- */
+  & .status-board { gap: 8px; padding: 8px 8px 0; border-bottom: 0; background: none; }
+  & .status-board .tile { min-height: 42px; padding: 4px 14px; border-radius: var(--radius-sm); background: var(--panel); color: var(--text-dim); font-size: clamp(13px, 0.95vw, 22px); font-weight: 400; line-height: 1.15; }
+  & .status-board .tile.on { box-shadow: none; font-weight: 700; }
+  & .status-board .critical.on { background: var(--cat-fire); color: #fff; }
+  & .status-board .warning.on { background: #f0b354; color: #2c1d00; }
+  & .status-board .traffic.on { background: var(--info); color: var(--info-text); }
+
+  /* ---------- Einsatz ---------- */
+  & .monitor-body { gap: 8px; padding: 8px; }
+  & :is(.incident-panel, .map-panel, .vehicle-board, .alarm-queue) { overflow: hidden; border: 0; border-radius: 12px; background: var(--panel); }
+  & .incident-panel:not(.wall-mode) { display: flex; flex-direction: column; }
+  & .monitor-body.alarm-focus .incident-panel { box-shadow: none; }
+  & .incident-type { flex: none; gap: 12px; height: clamp(46px, min(3.4vw, 6vh), 76px); padding: 0 clamp(14px, 1.4vw, 32px); border-bottom: 0; background: var(--band); color: var(--band-text, #fff); white-space: nowrap; }
+  & .incident-type svg { scale: 1.15; }
+  & .incident-type :is(span, time) { color: inherit; font: 700 clamp(17px, 1.35vw, 32px) var(--font); }
+  & .focus-note { padding: 3px 12px 4px; border: 0; border-radius: 6px; background: #fff; color: #14212c; font-size: clamp(15px, 1.2vw, 28px); font-weight: 700; }
+  & .incident-copy { flex: 1 0 auto; display: flex; align-self: stretch; align-items: center; padding: 14px clamp(16px, 2.4vw, 60px); }
+  & .incident-number { color: var(--text-dim); font: 400 clamp(16px, 1.3vw, 30px)/1.3 var(--font); }
+  & .incident-copy h1 { margin: 0.12em 0 0.22em; font-size: clamp(34px, min(4.5vw, 12.5vh - 49px), 120px); line-height: 1.04; letter-spacing: -0.02em; }
+  & .incident-position { display: flex; align-items: center; gap: 0.4em; color: var(--text); font-size: clamp(19px, 1.7vw, 40px); }
+  & .dispatch-list { flex: 0 1 auto; min-height: 0; padding: 0 clamp(14px, 1.4vw, 32px) clamp(12px, 1.2vw, 26px); border-top: 0; }
+  & .dispatch-list h2 { color: var(--text-dim); font-size: clamp(14px, 0.95vw, 22px); font-weight: 400; }
+  & .dispatch-list .additional-heading { border-top: 0; padding-top: 0; }
+  & .dispatch-grid { grid-template-columns: repeat(auto-fill, minmax(clamp(210px, 14.5vw, 360px), 1fr)); gap: 8px; }
+  & .dispatch-unit { grid-template-columns: clamp(46px, 3vw, 72px) minmax(0, 1fr); min-height: clamp(38px, min(3.3vw, 5.8vh), 78px); overflow: hidden; border: 0; border-radius: var(--radius-sm); background: var(--field); }
+  & .unit-status { font-size: clamp(20px, 1.35vw, 32px); font-weight: 700; }
+  & :is(.unit-status, .status-block, .wall-units b).status-0 { color: #1d1600; }
+  & .unit-name { padding: 0 10px 0 12px; font-size: clamp(18px, 1.25vw, 30px); }
+  & .unit-kind { margin-left: 0.3em; font-size: 0.84em; opacity: 1; }
+  & .unit-mode { padding: 0 10px 5px 12px; color: var(--text-dim); font-size: clamp(13px, 0.85vw, 19px); }
+
+  /* ---------- Mehrere Einsätze ---------- */
+  & .incident-panel.wall-mode { border-radius: 0; background: none; }
+  & .incident-wall { gap: 8px; background: none; }
+  & :is(.wall-event, .wall-event.latest) { display: flex; flex-direction: column; border-radius: 12px; background: var(--panel); }
+  & .wall-event header { flex: none; gap: 9px; min-height: clamp(38px, 2.4vw, 56px); padding: 0 14px; border-bottom: 0; background: var(--band); color: var(--band-text, #fff); font-size: clamp(15px, 1vw, 24px); font-weight: 700; }
+  & .wall-event header time { color: inherit; font: inherit; }
+  & .wall-copy { flex: 1 0 auto; display: flex; flex-direction: column; justify-content: center; align-self: stretch; padding: 8px 16px; }
+  & .wall-copy > span { color: var(--text-dim); font: 400 clamp(14px, 0.95vw, 22px) var(--font); }
+  & .incident-wall .wall-copy h1 { margin: 2px 0 4px; font-size: clamp(20px, min(1.95vw, 3.5vh), 48px); line-height: 1.12; letter-spacing: -0.01em; text-wrap: balance; }
+  & .incident-wall.many .wall-copy { padding-block: 4px; }
+  & .incident-wall.many .wall-copy h1 { font-size: clamp(16px, min(1.3vw, 2.3vh), 34px); }
+  & .incident-wall.many .wall-event header { min-height: clamp(34px, 2vw, 48px); }
+  & .incident-wall.many .wall-copy :is(p, span) { font-size: clamp(13px, 0.9vw, 22px); }
+  & .incident-wall.many .wall-copy p { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  & .incident-wall.many .wall-units { grid-template-columns: repeat(auto-fill, minmax(clamp(104px, 6.1vw, 170px), 1fr)); gap: 4px; padding-bottom: 8px; }
+  & .incident-wall.many .wall-units > span { min-height: clamp(23px, 1.4vw, 36px); padding-right: 2px; font-size: clamp(12px, 0.68vw, 17px); letter-spacing: -0.03em; }
+  & .incident-wall.many .wall-units > span > b { min-width: 1.7em; margin-right: 0.3em; }
+  & .wall-copy p { color: var(--text); font: 400 clamp(15px, 1.1vw, 26px)/1.25 var(--font); }
+  & .wall-units { display: grid; grid-template-columns: repeat(auto-fill, minmax(clamp(112px, 9.1vw, 220px), 1fr)); gap: 5px; padding: 0 10px 10px; border-top: 0; }
+  & .wall-units > span { height: auto; min-height: clamp(27px, 1.8vw, 44px); border: 0; border-radius: var(--radius-sm); background: var(--field); font-size: clamp(13px, 0.87vw, 20px); font-weight: 700; }
+  & .wall-units > span > b { min-width: 2em; margin-right: 0.55em; font-size: 1.05em; font-weight: 700; }
+  & .wall-units :is(.wall-group-label, .wall-empty) { grid-column: 1 / -1; min-height: 0; padding: 3px 4px 0; background: none; color: var(--text-dim); font-size: clamp(12.5px, 0.75vw, 17px); font-weight: 400; }
+
+  /* ---------- Ruhe ---------- */
+  & .standby { color: var(--text-dim); font-size: clamp(20px, 1.5vw, 36px); }
+  & .incident-panel .standby { flex: 1; }
+  & .standby-label { color: var(--text); font-size: 1.25em; font-weight: 700; }
+  & .standby strong { color: var(--text); font-size: clamp(96px, 14vw, 340px); letter-spacing: -0.04em; }
+  & .standby span:last-child { font-size: inherit; }
+  & .map-standby { display: flex; align-items: flex-end; justify-content: flex-start; padding: 18px 20px; background: linear-gradient(transparent 55%, rgb(9 24 39 / 0.85)), url('../assets/elbstadt/titelbild.webp') 66% 60% / cover; color: #fff; font-weight: 700; }
+  & .map-standby svg { display: none; }
+  & .map-standby span { font-size: clamp(18px, 1.3vw, 30px); }
+
+  /* ---------- Fahrzeuge der Wache ---------- */
+  & :is(.vehicle-board, .alarm-queue) { display: flex; flex-direction: column; }
+  & .monitor-body.alarm-focus :is(.vehicle-board, .alarm-queue) { display: none; }
+  & .section-title { flex: none; min-height: 40px; padding: 0 14px; border-bottom: 0; background: none; }
+  & .section-title h2 { color: var(--text); font-size: clamp(14px, 0.95vw, 22px); }
+  & .section-title span { color: var(--text-dim); font: 14px var(--font); }
+  & .vehicle-list { height: auto; gap: 6px; padding: 0 10px 10px; background: none; }
+  & .vehicle-row { grid-template: 'status name type' 1fr 'status text text' 1fr / clamp(38px, 2.4vw, 60px) minmax(0, 1fr) auto; column-gap: 10px; padding-right: 12px; border-radius: var(--radius-sm); background: var(--field); color: var(--text); }
+  & .vehicle-row .vehicle-main { display: contents; }
+  & .status-block { grid-area: status; height: 100%; font-size: clamp(18px, 1.1vw, 28px); font-weight: 700; }
+  & .vehicle-row .vehicle-name { grid-area: name; align-self: end; padding: 0; font-size: clamp(14px, 0.95vw, 23px); font-weight: 700; line-height: 1.25; }
+  & .vehicle-type { grid-area: type; align-self: end; max-width: none; margin: 0; color: inherit; font-size: clamp(14px, 0.95vw, 23px); line-height: 1.25; }
+  & :is(.status-text, .destination) { grid-area: text; align-self: start; padding: 0; color: var(--text-dim); font-size: clamp(12.5px, 0.7vw, 17px); line-height: 1.25; }
+  & .vehicle-main:has(.destination) .status-text { display: none; }
+  & .destination { color: var(--accent); font-weight: 700; }
+  & .destination.intensive { color: var(--danger-text); }
+  & .vehicle-board.dense .vehicle-row { grid-template-columns: clamp(38px, 2vw, 50px) auto minmax(0, 1fr); column-gap: 0; padding-right: 4px; }
+  & .vehicle-board.dense .vehicle-name { padding: 0 5px 0 9px; font-size: clamp(13px, 0.8vw, 20px); }
+  & .vehicle-board.dense .vehicle-type { font-size: clamp(13px, 0.8vw, 20px); }
+  & .vehicle-board.dense :is(.status-text, .destination) { padding-left: 9px; }
+  & .vehicle-row.status-j-call { box-shadow: inset 0 0 0 2px var(--status-called-border); }
+  & .vehicle-row.status-c-alert { animation: none; background: var(--alert-row); }
+  & .vehicle-row.status-c-alert .status-block { animation: none; background: #b4232d; color: #fff; }
+  & .vehicle-row.status-c-alert .status-text { color: var(--text); }
+
+  /* ---------- Alarmierungen und Kliniken ---------- */
+  & :is(.queue-list, .capacity-list) { flex: 1; height: auto; min-height: 0; }
+  & .queue-row { grid-template-columns: auto auto minmax(0, 1fr) auto; gap: 14px; min-height: clamp(36px, 3.9vh, 54px); padding: 0 14px; border-top: 1px solid var(--border); border-bottom: 0; font-size: clamp(15px, 0.95vw, 22px); }
+  & .queue-row.current { background: none; box-shadow: none; }
+  & .queue-row .queue-label { display: block; width: auto; height: auto; background: none; color: var(--text); font: inherit; }
+  & .queue-row time { color: var(--text-dim); font: inherit; }
+  & .queue-row span { font-weight: 700; }
+  & .queue-row strong { display: block; width: auto; height: auto; background: none; font-size: inherit; font-weight: 400; }
+  & .queue-row strong::after { content: ' Fz.'; }
+  & :is(.capacity-columns, .capacity-row) { grid-template-columns: minmax(0, 1fr) 96px 96px; gap: 12px; padding-right: 14px; border-bottom: 0; }
+  & .capacity-columns { min-height: 26px; color: var(--text-dim); font-size: 13px; }
+  & .capacity-columns span:not(:first-child) { text-align: left; }
+  & :is(.capacity-columns span:first-child, .capacity-row > strong) { padding-inline: 14px 0; }
+  & .capacity-row { min-height: clamp(34px, 3.9vh, 54px); border-top: 1px solid var(--border); }
+  & .capacity-row strong { color: var(--text); font-size: clamp(15px, 0.95vw, 22px); }
+  & .capacity-indicator { display: grid; place-items: center; align-self: center; height: auto; padding: 4px 0; border-radius: 5px; color: #fff; font-size: 14px; font-weight: 700; line-height: 1.3; }
+  & .capacity-indicator + .capacity-indicator { border-left: 0; }
+  & .capacity-indicator.ok { background: #1a7a48; }
+  & .capacity-indicator.low { background: #e0c63b; color: #1d1a00; }
+  & .capacity-indicator:is(.full, .over) { background: #c80000; }
+  & .board-empty { color: var(--text-dim); }
+
+  & .monitor-footer { padding: 0 16px 6px; background: none; color: var(--text-dim); font-size: 13px; }
+  & .monitor-footer span:first-child { color: var(--good-text); }
+  & .monitor-footer span.offline { color: var(--danger-text); }
+
+  /* ---------- Karte ---------- */
+  & .map-panel .map { background: var(--field); }
+  & .map-panel :is(.map-missing, .map-missing strong) { color: var(--text-dim); font-family: var(--font); }
+  & .map-panel .event-marker { z-index: auto; translate: none; width: 0; height: 0; }
+  & .map-panel .event-marker > .pin { position: absolute; z-index: 5; left: -19px; bottom: -1px; width: 38px; height: 49px; rotate: none; border: 0; background: none; box-shadow: none; color: var(--band-text, #fff); transform-origin: 50% 100%; }
+  & .map-panel .event-marker.focused > .pin { scale: 1.2; }
+  & .pin .pin-shape { width: 38px; height: 49px; overflow: visible; filter: drop-shadow(0 1px 2px rgb(0 0 0 / 0.65)); }
+  & .pin .pin-shape path { fill: var(--band); stroke: #fff; stroke-width: 2; }
+  & .pin .pin-shape circle { fill: none; stroke: currentColor; stroke-width: 3; }
+  & .pin .pin-shape .track { opacity: 0.35; }
+  & .pin .pin-icon { position: absolute; left: 0; top: 0; display: grid; place-items: center; width: 38px; height: 38px; }
+  & .map-panel .event-marker strong { position: absolute; z-index: 3; left: 25px; top: -29px; max-width: min(320px, var(--label-room)); translate: 0 -50%; padding: 3px 9px 4px; border: 0; border-radius: 5px; background: rgb(9 24 39 / 0.92); font-size: 15px; font-weight: 700; line-height: 20px; }
+  & .map-panel .event-marker.label-left strong { left: auto; right: 25px; }
+  & .map-panel :is(.vehicle-flag, .grouped .vehicle-flag) { left: 0; top: 0; padding: 3px 10px 3px 0; border-radius: 0 5px 5px 5px; box-shadow: 0 0 0 1.5px rgb(9 24 39 / 0.7); font: 600 15px/19px var(--font); }
+  & .map-panel .vehicle-marker[data-status$='C'] .vehicle-flag { color: #1d1600; }
+  & .map-panel .vehicle-flag b { padding: 0 8px 0 9px; font-size: 17px; font-weight: 700; }
+  & .map-panel .vehicle-marker.grouped::before { content: none; }
+  & .map-panel :is(.vehicle-flag, .grouped .vehicle-flag)::before { content: ''; left: -5px; top: -5px; width: 10px; height: 10px; box-sizing: border-box; border: 2px solid #fff; border-radius: 50%; background: var(--vehicle-color); }
+  & .map-panel .coordinates { right: auto; left: 10px; bottom: 10px; padding: 4px 10px; border-radius: 6px; background: rgb(9 24 39 / 0.85); color: #fff; font: 13.5px var(--font); }
+}
+
+@media (min-width: 901px) {
+  :root[data-brand='elbstadt'] {
+    & .monitor-screen { grid-template-rows: 68px auto minmax(0, 1fr) 26px; }
+    & .monitor-body:not(.alarm-focus) { grid-template-rows: minmax(0, 1fr) auto; }
+    /* Viele Fahrzeuge dürfen die Karte nicht verdrängen, die Reihen werden dann niedriger. */
+    & .vehicle-list { grid-auto-rows: clamp(40px, min(5.75vh, 34vh / var(--vehicle-rows)), 78px); }
+    /* Die Liste richtet sich nach der Fahrzeugtafel daneben, sonst schöbe jeder Einsatz die Karte zusammen. */
+    & .alarm-queue:not(.capacity-panel) { contain: size; contain-intrinsic-block-size: 160px; }
+  }
+}
+
+@media (min-width: 901px) and (max-width: 1600px) {
+  :root[data-brand='elbstadt'] {
+    & .monitor-clock span { font-size: 12px; }
+    & .header-actions :is(summary, a, .fullscreen-action) { padding: 0 8px; }
+    & .wall-event header { gap: 7px; padding: 0 10px; font-size: 14px; }
+    & .wall-units { grid-template-columns: repeat(auto-fill, minmax(116px, 1fr)); gap: 4px; padding: 0 8px 8px; }
+    & .wall-units > span { padding-right: 2px; font-size: 12.5px; }
+    & .wall-units > span > b { min-width: 1.8em; margin-right: 0.4em; }
+    /* Hier wäre der Statustext abgeschnitten. Die Ziffer sagt dasselbe, der Fahrzeugtyp nicht. */
+    & .vehicle-board.dense .vehicle-row { grid-template: 'status name' 1fr 'status type' 1fr / 38px minmax(0, 1fr); }
+    & .vehicle-board.dense .status-text { display: none; }
+    & .vehicle-board.dense .destination { grid-area: type; }
+    & .vehicle-board.dense .vehicle-row:has(.destination) .vehicle-type { display: none; }
+    & .vehicle-board.dense .vehicle-type { align-self: start; padding-left: 9px; font-size: 12.5px; }
+    & .map-panel :is(.vehicle-flag, .grouped .vehicle-flag) { padding-right: 7px; font-size: 12px; line-height: 15px; }
+    & .map-panel .vehicle-flag b { padding: 0 6px 0 7px; font-size: 14px; }
+    & .map-panel .event-marker strong { font-size: 12.5px; }
+  }
+}
+
+@media (max-width: 900px) {
+  :root[data-brand='elbstadt'] {
+    & .status-board { gap: 6px; }
+    & .status-board .tile { min-height: 38px; padding: 3px 10px; gap: 8px; }
+    & .incident-panel { min-height: 380px; }
+    & .incident-panel.wall-mode { min-height: 0; }
+    & .map-panel :is(.map, .map-standby) { height: 320px; }
+    & .map-panel .coordinates { left: auto; right: 10px; }
+    & :is(.vehicle-board, .alarm-queue) { min-height: 0; }
+    & .queue-list { min-height: 80px; }
+    & .incident-copy h1 { font-size: 38px; }
+  }
+}
+
+@media (max-width: 540px) {
+  :root[data-brand='elbstadt'] {
+    & .monitor-entry { padding: 16px; }
+    & .station-options { grid-template-columns: repeat(4, 1fr); }
+    & .station-options button:last-child { grid-column: 1 / -1; min-height: 48px; }
+    & .monitor-header { gap: 8px; }
+    & .monitor-clock span { display: none; }
+    & .station-switch { min-width: 0; }
+    & .station-switch span:first-child { font-size: 16px; }
+    & .header-actions .summary-label { display: none; }
+    & .sound-settings-panel { position: fixed; top: 70px; right: 10px; width: min(340px, 100vw - 20px); }
+    & .status-board .tile { flex-direction: column; justify-content: center; gap: 3px; padding: 6px 4px; font-size: 12px; text-align: center; }
+    & .status-board .tile span { white-space: normal; hyphens: auto; overflow-wrap: anywhere; }
+    & .incident-type { flex-wrap: wrap; gap: 4px 9px; height: auto; padding: 8px 12px; }
+    & .incident-type :is(span, time) { font-size: 15px; }
+    & .focus-note { padding: 2px 7px 3px; font-size: 13.5px; }
+    & .incident-copy h1 { font-size: 36px; }
+    & .vehicle-list { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  :root[data-brand='elbstadt'] .vehicle-row.status-c-alert { animation: elbstadt-alert 1.2s step-end infinite; }
+  @keyframes elbstadt-alert { 50% { background: var(--field); } }
+}
