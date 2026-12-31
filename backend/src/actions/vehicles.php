@@ -84,9 +84,6 @@ function action_vehicles_assign_player(PDO $pdo): void {
     respond_json(200, ['ok' => true]);
 }
 
-// Disponent setzt ein Fahrzeug außer Dienst (Status 6) oder holt es zurück.
-// Der Override hält, bis das Spiel Status 2 meldet oder der Disponent ihn
-// aufhebt. Vom Spiel gemeldete Status 6 bleiben unangetastet.
 // Status 1 bis 4 von Hand. Angezeigt wird erst, was das Spiel danach meldet.
 function action_vehicles_set_status(PDO $pdo): void {
     $data = get_json_input();
@@ -115,6 +112,9 @@ function action_vehicles_set_status(PDO $pdo): void {
     respond_json(200, ['ok' => true]);
 }
 
+// Disponent setzt ein Fahrzeug außer Dienst (Status 6) oder holt es zurück.
+// Der Override hält, bis das Spiel Status 2 meldet oder der Disponent ihn
+// aufhebt. Vom Spiel gemeldete Status 6 bleiben unangetastet.
 function action_vehicles_set_unavailable(PDO $pdo): void {
     $data = get_json_input();
     $session = require_session($pdo, $data['session_token'] ?? null, $data['pin'] ?? null, true);
