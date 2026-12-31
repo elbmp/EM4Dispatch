@@ -589,7 +589,7 @@ test_case('Einsatzleiter FW folgt der Reihenfolge HLF, ELW und B-Dienst', static
     $vehicles[] = ['id' => 3, 'game_vehicle_id' => '2_ELW_1', 'type' => 'ELW', 'status' => 4, 'first_status_4_at' => '2026-08-18 10:06:00'];
     expect_same(3, select_fire_incident_leader($vehicles));
 
-    // 4-ELW-1 ist ein C-Dienst wie die anderen ELW, der erste ELW vor Ort bleibt
+    // In AUBMP ist 4-ELW-1 ein C-Dienst wie die anderen ELW, der erste ELW vor Ort bleibt
     $vehicles[] = ['id' => 4, 'game_vehicle_id' => '4_ELW_1', 'type' => 'ELW', 'status' => 4, 'first_status_4_at' => '2026-08-18 10:08:00'];
     expect_same(3, select_fire_incident_leader($vehicles));
 
@@ -602,6 +602,21 @@ test_case('Einsatzleiter FW folgt der Reihenfolge HLF, ELW und B-Dienst', static
     expect_same(4, select_fire_incident_leader($vehicles));
     $vehicles[3]['status'] = 1;
     expect_same(1, select_fire_incident_leader($vehicles));
+});
+
+test_case('In Elbstadt führt der B-Dienst auf 4-ELW-1 vor den anderen ELW', static function (): void {
+    $vehicles = [
+        ['id' => 1, 'game_vehicle_id' => '1_ELW_1', 'type' => 'ELW', 'status' => 4, 'first_status_4_at' => '2026-08-18 10:02:00'],
+        ['id' => 2, 'game_vehicle_id' => '4_ELW_1', 'type' => 'ELW', 'status' => 3, 'first_status_4_at' => null],
+    ];
+    expect_same(1, select_fire_incident_leader($vehicles, true));
+
+    $vehicles[1] = ['status' => 4, 'first_status_4_at' => '2026-08-18 10:08:00'] + $vehicles[1];
+    expect_same(2, select_fire_incident_leader($vehicles, true));
+    expect_same(1, select_fire_incident_leader($vehicles));
+
+    $vehicles[] = ['id' => 3, 'game_vehicle_id' => '1_KDOW_1', 'type' => 'KDOW', 'status' => 4, 'first_status_4_at' => '2026-08-18 10:10:00'];
+    expect_same(3, select_fire_incident_leader($vehicles, true));
 });
 
 test_case('Einsatzleiter FW wird erst nach Status 4 automatisch bestimmt', static function (): void {

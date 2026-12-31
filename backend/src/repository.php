@@ -550,12 +550,15 @@ function reconcile_event_leaders(PDO $pdo, $session_id, bool $record_feedback = 
         WHERE session_id = ? AND event_id = ? AND role = ?');
     $insert = $pdo->prepare("INSERT INTO event_leaders (session_id, event_id, vehicle_id, role, source)
         VALUES (?, ?, ?, ?, 'automatic')");
+    $mod = $pdo->prepare('SELECT mod_id FROM sessions WHERE id = ?');
+    $mod->execute([$session_id]);
+    $elbstadt = in_array($mod->fetchColumn(), ELBSTADT_MOD_IDS, true);
 
     foreach ($events->fetchAll(PDO::FETCH_COLUMN) as $event_id) {
         $vehicles->execute([$session_id, $event_id]);
         $assignedVehicles = $vehicles->fetchAll();
         $candidates = [
-            'fire' => select_fire_incident_leader($assignedVehicles),
+            'fire' => select_fire_incident_leader($assignedVehicles, $elbstadt),
             'medical' => select_medical_incident_leader($assignedVehicles),
         ];
 
