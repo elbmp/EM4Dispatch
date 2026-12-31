@@ -3,9 +3,11 @@
   import { ArrowUpDown, Play, Search, Send, Siren, Undo2, X } from '../lib/fontawesome-icons';
   import { onMount } from 'svelte';
   import { api } from '../lib/api';
-  import { alarmGroups, alarmVehicleCount, defaultMode, hasLoeschzug, hasMapPosition, isHiddenUnit, loeschzugFor, vehicleAlarmPriority, vehicleDisplayName, vehicleDisplayNameForIdentifier, type StationGroup } from '../lib/classify';
+  import { alarmGroups, alarmVehicleCount, hasLoeschzug, hasMapPosition, isHiddenUnit, loeschzugFor, vehicleAlarmPriority, vehicleDisplayName, vehicleDisplayNameForIdentifier, type StationGroup } from '../lib/classify';
   import { hasTerm, vehicleSearchText } from '../lib/vehicle-search';
   import { focusTrap } from '../lib/focus';
+  import { modeBlocker, possibleMode } from '../lib/crew-mode';
+  import { isElbstadt } from '../lib/mod-brand';
   import { refreshState } from '../lib/polling';
   import { createRouteCalculator, formatDistance, roadLocationLabel, type RouteDistance } from '../lib/routing';
   import { app, canWrite, clearCurrentEvent, openVehicleMenu, showNotice } from '../lib/state.svelte';
@@ -200,9 +202,13 @@
   // Nur was im Dialog umgestellt wurde, der Rest folgt weiter dem Spiel.
   let modes = $state<Record<number, string>>({});
 
+  function blockerOf(vehicle: Vehicle, mode: string): string {
+    return isElbstadt(app.modId) ? modeBlocker(vehicle, mode, app.vehicles, app.assignments) : '';
+  }
+
   function modeOf(vehicle: Vehicle): string {
     const current = app.vehicles.find((item) => item.id === vehicle.id) ?? vehicle;
-    return modes[vehicle.id] ?? defaultMode(current, lastModes[vehicle.game_vehicle_id]);
+    return possibleMode(current, modes[vehicle.id], (mode) => blockerOf(current, mode), lastModes[vehicle.game_vehicle_id]);
   }
 
   const selectedVehicleCount = $derived(selected.reduce((count, id) => {
@@ -317,7 +323,8 @@
       for (const id of selected) {
         if (!chosenModes[id]) continue;
         const v = vehicles.find((x) => x.id === id);
-        if (v) lastModes[v.game_vehicle_id] = chosenModes[id];
+        // Ein Ersatz, weil die Springer fehlten, ist keine neue Vorliebe.
+        if (v && !v.modes?.split(',').some((mode) => blockerOf(v, mode))) lastModes[v.game_vehicle_id] = chosenModes[id];
       }
       localStorage.setItem(LAST_MODES_KEY, JSON.stringify(lastModes));
       clearCurrentEvent();
@@ -515,6 +522,7 @@
                   distance={distanceText(v)}
                   disabled={busy}
                   mode={modeOf(v)}
+                  blocker={(mode) => blockerOf(app.vehicles.find((item) => item.id === v.id) ?? v, mode)}
                   onToggle={() => toggle(v)}
                   onModeChange={(mode) => (modes = { ...modes, [v.id]: mode })}
                 />

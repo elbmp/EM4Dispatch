@@ -7,9 +7,10 @@ gehen, und einem kurzen Titel in der Überschrift.
 ## 2026-12-31 Karte, Kliniken und Wetter
 
 ### Neu
+- Elbstadt: Beim RW der Wache 2 und beim GW-W der Wache 3 ist die volle Besatzung gesperrt, solange die Springer oder Taucher mit einem anderen Fahrzeug unterwegs sind. Ein Hinweis nennt das Fahrzeug. Ist RW oder GW-W selbst unterwegs, bleibt die Besatzung, wie sie ist.
 - Elbstadt: Bei Unwetter steht neben der Spielzeit ein Hinweis. Die Hubschrauber fliegen dann nicht.
-- Elbstadt: Die Stadtwerke stehen als „SW“ in der Schnellwahl neben Polizei, Bestatter und Abschlepper.
 - Elbstadt: Ab der nächsten Version der Mod setzt du im Fahrzeugmenü die Status 1, 2, 3, 4 und 6. Lehnt das Spiel ab, steht der Grund dabei, etwa „Patient an Bord“.
+- Elbstadt: Die Stadtwerke stehen als „TD“ in der Schnellwahl neben Polizei, Bestatter und Abschlepper.
 
 ### Behoben
 - Elbstadt: Zu den Kliniken Berg und Lichtenau außerhalb der Karte zeigt die Klinikzuweisung den Weg über die Straße statt der Luftlinie.

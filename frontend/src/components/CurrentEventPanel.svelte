@@ -23,7 +23,6 @@
   import {
     alarmVehicleCount,
     hasMapPosition,
-    defaultMode,
     isActionUnit,
     isHiddenUnit,
     isHospitalTransportUnit,
@@ -46,6 +45,7 @@
   import { decodeEntities } from '../lib/text';
   import { acceptsReassign, canReassign, dropReassign, startReassignDrag } from '../lib/reassign';
   import { isElbstadt } from '../lib/mod-brand';
+  import { modeBlocker, possibleMode } from '../lib/crew-mode';
   import { VEHICLE_DRAG_TYPE, matchesTerms, parseCountQuery, pickByCount, searchTerms } from '../lib/vehicle-search';
   import { canSendHome, cancelPending } from '../lib/status';
   import type { EventFeedback, HospitalReservation, StateResponse, Vehicle } from '../lib/types';
@@ -77,7 +77,7 @@
     { label: 'POL', gameVehicleId: 'FUSTW', name: 'Streifenwagen' },
     { label: 'BEST', gameVehicleId: 'BSW', name: 'Bestatter' },
     { label: 'ASF', gameVehicleId: 'ASF', name: 'Abschleppwagen' },
-    ...(isElbstadt(app.modId) ? [{ label: 'SW', gameVehicleId: 'TD', name: 'Stadtwerke' }] : []),
+    ...(isElbstadt(app.modId) ? [{ label: 'TD', gameVehicleId: 'TD', name: 'Stadtwerke' }] : []),
   ]);
 
   const currentEvent = $derived(
@@ -270,8 +270,12 @@
     return vehicleDisplayName(vehicle);
   }
 
+  function blockerOf(vehicle: Vehicle, mode: string): string {
+    return isElbstadt(app.modId) ? modeBlocker(vehicle, mode, app.vehicles, app.assignments) : '';
+  }
+
   function modeOf(vehicle: Vehicle): string {
-    return modes[vehicle.id] ?? defaultMode(vehicle);
+    return possibleMode(vehicle, modes[vehicle.id], (mode) => blockerOf(vehicle, mode));
   }
 
   function modesAssignedTo(vehicleId: number): string[] {
@@ -782,12 +786,17 @@
               <div class="vehicle-name with-mode">
                 <span>{displayName(vehicle)}{#if optaTypeLabel(vehicle)}<small class="vehicle-kind">{optaTypeLabel(vehicle)}</small>{/if}</span>
                 {#if vehicle.modes}
+                  {@const options = vehicle.modes.split(',')}
+                  {@const chosen = modeOf(vehicle)}
                   <select
-                    value={modeOf(vehicle)}
+                    value={chosen}
                     aria-label={`Ausrückmodus für ${displayName(vehicle)}`}
+                    data-tooltip={options.map((mode) => blockerOf(vehicle, mode)).find(Boolean)}
+                    disabled={!chosen}
                     onchange={(event) => (modes = { ...modes, [vehicle.id]: event.currentTarget.value })}
                   >
-                    {#each vehicle.modes.split(',') as mode (mode)}<option value={mode}>{mode}</option>{/each}
+                    {#if !chosen}<option value="">Wie besetzt</option>{/if}
+                    {#each options as mode (mode)}<option value={mode} disabled={Boolean(blockerOf(vehicle, mode))}>{mode}</option>{/each}
                   </select>
                 {/if}
               </div>

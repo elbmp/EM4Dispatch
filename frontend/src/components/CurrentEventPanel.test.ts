@@ -155,6 +155,40 @@ describe('Aktueller Einsatz', () => {
     });
   });
 
+  it('bietet in Elbstadt nur Springer an, die frei sind', async () => {
+    const base = app.vehicles[0];
+    const fleet = (tlf: number, rw = 2) => [
+      { ...base, game_vehicle_id: '2_RW_1', name: '02/52-01', type: '7', status: rw, modes: 'Mit Angriffstrupp,Ohne Angriffstrupp', mode: null },
+      { ...base, id: 51, game_vehicle_id: '2_TLF_1', name: '02/25-01', status: tlf, modes: null },
+      { ...base, id: 52, game_vehicle_id: '2_ITW_9', name: '02/86-01', status: 6, modes: null },
+    ];
+    app.assignments = [];
+    app.dispatchVehicleIds = [4];
+    app.vehicles = fleet(4);
+    app.modId = 'AUBMP';
+    mocks.api.mockImplementation(async (action: string) => (action === 'state' ? { vehicles: app.vehicles } : { feedback: [] }));
+    render(CurrentEventPanel);
+    const mode = () => screen.getByRole<HTMLSelectElement>('combobox', { name: /^Ausrückmodus/ });
+    const free = () => [...mode().options].map((option) => !option.disabled);
+    expect(mode().value).toBe('Mit Angriffstrupp');
+    expect(free()).toEqual([true, true]);
+
+    app.modId = 'AUBPlus';
+    await waitFor(() => expect(mode().value).toBe('Ohne Angriffstrupp'));
+    expect(free()).toEqual([false, true]);
+    expect(mode().dataset.tooltip).toBe('Die Springer sind mit 02/25-01 unterwegs');
+
+    app.vehicles = fleet(2);
+    await waitFor(() => expect(mode().value).toBe('Mit Angriffstrupp'));
+
+    app.vehicles = fleet(2, 1);
+    await waitFor(() => expect(mode().disabled).toBe(true));
+    expect(mode().selectedOptions[0].textContent).toBe('Wie besetzt');
+    await fireEvent.click(screen.getByRole('button', { name: /^Alarmieren/ }));
+    await waitFor(() => expect(mocks.api).toHaveBeenCalledWith('events_assign', expect.objectContaining({ modes: {} })));
+    app.modId = null;
+  });
+
   it('behält beim ITW die letzte Wahl, wie das Spiel sie meldet', async () => {
     app.assignments = [];
     app.vehicles = [{ ...app.vehicles[0], game_vehicle_id: '42_ITW_1', name: '42-ITW-1', type: 'ITW', status: 2, modes: 'Mit Notarzt,Ohne Notarzt', mode: 'Mit Notarzt' }];
