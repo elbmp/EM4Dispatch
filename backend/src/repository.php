@@ -226,12 +226,13 @@ function upsert_vehicles(PDO $pdo, $session_id, array $vehicles, ?bool &$leaders
     $savedByGameId = [];
     foreach ($lookup->fetchAll() as $row) $savedByGameId[(string)$row['game_vehicle_id']] = $row;
 
-    $upsert = $pdo->prepare('INSERT INTO vehicles (session_id, game_vehicle_id, name, type, modes, mode, lanes, x, y, status, game_status, unavailable_override, alarm_from_status, cancel_requested_at)
-        VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+    $upsert = $pdo->prepare('INSERT INTO vehicles (session_id, game_vehicle_id, name, type, modes, mode, lanes, x, y, status, game_status, unavailable_override, alarm_from_status, cancel_requested_at, home_x, home_y)
+        VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
         ON DUPLICATE KEY UPDATE id = LAST_INSERT_ID(id), name = VALUES(name), type = VALUES(type),
             modes = VALUES(modes), mode = VALUES(mode), lanes = VALUES(lanes), x = VALUES(x), y = VALUES(y), status = VALUES(status),
             game_status = VALUES(game_status), unavailable_override = VALUES(unavailable_override),
             alarm_from_status = VALUES(alarm_from_status), cancel_requested_at = VALUES(cancel_requested_at),
+            home_x = VALUES(home_x), home_y = VALUES(home_y),
             updated_at = CURRENT_TIMESTAMP');
     $history = $pdo->prepare('INSERT INTO vehicle_status_history
         (session_id, vehicle_id, game_vehicle_id, vehicle_name, status) VALUES (?, ?, ?, ?, ?)');
@@ -259,10 +260,14 @@ function upsert_vehicles(PDO $pdo, $session_id, array $vehicles, ?bool &$leaders
             'y' => check_options('y', $saved, $vehicle, 0),
             'status' => $effective['status'],
             'game_status' => $effective['game_status'],
-            'unavailable_override' => $effective['override'] ? 1 : 0,
+            'unavailable_override' => $effective['override'],
             'alarm_from_status' => vehicle_alarm_from_status($saved, (int)$effective['status']),
             'cancel_requested_at' => $saved ? ($saved['cancel_requested_at'] ?? null) : null,
+            'home_x' => $saved['home_x'] ?? null,
+            'home_y' => $saved['home_y'] ?? null,
         ];
+        // Mit Status 2 steht ein Fahrzeug an seinem Standort, auch OrgL und KdoW mit wechselndem Platz.
+        if ($incomingStatus === 2) [$row['home_x'], $row['home_y']] = [$row['x'], $row['y']];
         $cancelAge = $saved && isset($saved['cancel_age']) ? (int)$saved['cancel_age'] : null;
         $cancelStep = vehicle_cancel_followup($cancelAge, (int)$effective['game_status']);
         if ($cancelStep === 'resend' || $cancelStep === 'expired') $row['cancel_requested_at'] = null;
@@ -274,7 +279,7 @@ function upsert_vehicles(PDO $pdo, $session_id, array $vehicles, ?bool &$leaders
         $upsert->execute([
             $session_id, $gameId, $row['name'], $row['type'], $row['modes'], $row['mode'], $row['lanes'], $row['x'], $row['y'],
             $row['status'], $row['game_status'], $row['unavailable_override'], $row['alarm_from_status'],
-            $row['cancel_requested_at'],
+            $row['cancel_requested_at'], $row['home_x'], $row['home_y'],
         ]);
         $vehicleId = $saved ? (int)$saved['id'] : (int)$pdo->lastInsertId();
         if ($cancelStep === 'release' || $cancelStep === 'resend') $returnedVehicleIds[] = $vehicleId;
@@ -307,8 +312,8 @@ function upsert_vehicles(PDO $pdo, $session_id, array $vehicles, ?bool &$leaders
                 $history->execute([$session_id, $vehicleId, $gameId, $row['name'], $status]);
             }
             if ($status === 8) $arrivedVehicleIds[] = $vehicleId;
-            if (in_array($status, [1, 2], true)) $clearedVehicleIds[] = $vehicleId;
-            if ($status === 2) $returnedVehicleIds[] = $vehicleId;
+            if ($status === 1 || vehicle_returned($effective)) $clearedVehicleIds[] = $vehicleId;
+            if (vehicle_returned($effective)) $returnedVehicleIds[] = $vehicleId;
             // 4 heißt an der Einsatzstelle, 7 und 8 liegen dahinter (Patient
             // aufgenommen, am Transportziel). Status 1 ist abgerückt: die
             // Zuordnung bleibt bestehen, die Arbeit vor Ort ist aber getan.
@@ -672,6 +677,11 @@ function open_speech_request_occurrence_id(PDO $pdo, $session_id, string $game_v
 
 function upsert_message(PDO $pdo, $session_id, array $m) {
     $entity_id = $m['entity_id'] ?? null;
+    if (isset($m['refused_status'])) {
+        $stmt = $pdo->prepare('SELECT name FROM vehicles WHERE session_id = ? AND game_vehicle_id = ?');
+        $stmt->execute([$session_id, (string)$entity_id]);
+        $m = status_refusal_message($m, trim((string)$stmt->fetchColumn()) ?: (string)$entity_id);
+    }
     $message = $m['message'] ?? null;
     $is_speech_request = message_is_speech_request($m);
 

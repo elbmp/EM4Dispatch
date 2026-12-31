@@ -55,6 +55,23 @@ beforeEach(() => {
 afterEach(() => cleanup());
 
 describe('Einsatzübersicht', () => {
+  it('hebt in Elbstadt Einsätze hervor, die niemand geöffnet und besetzt hat', async () => {
+    app.modId = 'AUBPlus';
+    app.assignments = [{ event_id: 13, vehicle_id: 1 } as (typeof app.assignments)[number]];
+    const { container } = render(EventsPanel);
+    const names = () => [...container.querySelectorAll('.row.unseen .name')].map((node) => node.textContent);
+    expect(names()).toEqual(['Absicherung Stadtfest', 'Unklarer Stoffaustritt', 'Unklare Rauchentwicklung']);
+
+    await fireEvent.click(screen.getByText('Unklare Rauchentwicklung'));
+    expect(names()).toEqual(['Absicherung Stadtfest', 'Unklarer Stoffaustritt']);
+  });
+
+  it('lässt die Liste in anderen Mods, wie sie ist', () => {
+    app.modId = 'AUBMP';
+    const { container } = render(EventsPanel);
+    expect(container.querySelector('.row.unseen')).toBeNull();
+  });
+
   it('kennzeichnet Leitstellen-Einsaetze mit einem Signalmast', () => {
     const { container } = render(EventsPanel);
 

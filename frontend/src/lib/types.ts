@@ -35,6 +35,9 @@ export interface Vehicle {
   // Spielstatus und Disponenten-Override (Status 6 außer Dienst)
   game_status?: number | null;
   unavailable_override?: number | boolean;
+  /** Wo das Fahrzeug zuletzt mit Status 2 stand. */
+  home_x?: number | null;
+  home_y?: number | null;
   // Status vor der Alarmierung, solange Status 0 anliegt (Anzeige "2C")
   alarm_from_status?: number | null;
   // Abbruch in C angefordert, siehe cancelPending
@@ -155,6 +158,7 @@ export interface AdapterStatus {
   round: boolean;
   version: string;
   age: number;
+  game_features?: { commands?: number[] };
 }
 
 /** Wie die Leitstelle ihn hält: mit dem Zeitpunkt der Meldung in Browser-Zeit. */
@@ -163,6 +167,8 @@ export interface AdapterView {
   round: boolean;
   version: string;
   seenAt: number;
+  /** Codes, die die Mod annimmt. */
+  commands?: number[];
 }
 
 export interface LogRow {

@@ -4,6 +4,7 @@
   import { Axe, Biohazard, CircleCheck, Cross, Flame, Grid3X3, MessageSquareText, RadioTower, Search, TriangleAlert, Waves } from '../lib/fontawesome-icons';
   import { api } from '../lib/api';
   import { eventCategory, type EventCategory } from '../lib/classify';
+  import { isElbstadt } from '../lib/mod-brand';
   import { refreshState } from '../lib/polling';
   import { app, askConfirm, canWrite, openAssign, setHighlightedEvent, showNotice } from '../lib/state.svelte';
   import { acceptsReassign, dropReassign } from '../lib/reassign';
@@ -92,6 +93,10 @@
     return assignedCount(event.id) === 0 ? 'new' : 'current';
   }
 
+  function isUnseen(event: EventItem): boolean {
+    return isElbstadt(app.modId) && assignedCount(event.id) === 0 && !app.openedEventIds.includes(event.id);
+  }
+
   function toggleTableView(): void {
     tableView = !tableView;
     localStorage.setItem('eventsView', tableView ? 'table' : 'cards');
@@ -136,7 +141,7 @@
       {@const iconTitle = isControlRoomEvent ? 'Leitstellen-Einsatz' : categoryTitle[cat]}
       {@const isAvailableInGame = !isControlRoomEvent || (ev.game_event_id !== null && String(ev.game_event_id).trim() !== '')}
       {@const age = ageText(ev.created_at, now)}
-      <div class="row {cat}" role="group" class:control-room={isControlRoomEvent} class:highlighted={app.highlightedEventId === ev.id} class:open={app.assignEvent?.id === ev.id} class:drop={dropEventId === ev.id} onmouseenter={() => setHighlightedEvent(ev.id)} onmouseleave={() => setHighlightedEvent(null)} ondragover={(e) => { if (acceptsReassign(e)) dropEventId = ev.id; }} ondragleave={(e) => { if (!(e.relatedTarget instanceof Node && e.currentTarget.contains(e.relatedTarget))) dropEventId = null; }} ondrop={(e) => { dropEventId = null; void dropReassign(e, ev.id); }}>
+      <div class="row {cat}" role="group" class:control-room={isControlRoomEvent} class:unseen={isUnseen(ev)} class:highlighted={app.highlightedEventId === ev.id} class:open={app.assignEvent?.id === ev.id} class:drop={dropEventId === ev.id} onmouseenter={() => setHighlightedEvent(ev.id)} onmouseleave={() => setHighlightedEvent(null)} ondragover={(e) => { if (acceptsReassign(e)) dropEventId = ev.id; }} ondragleave={(e) => { if (!(e.relatedTarget instanceof Node && e.currentTarget.contains(e.relatedTarget))) dropEventId = null; }} ondrop={(e) => { dropEventId = null; void dropReassign(e, ev.id); }}>
         <button class="event-open" onclick={() => openAssign(ev)}>
           {#if tableView}<span class="cell-id">{ev.id}</span>{/if}
           <span class="cat {cat}" class:control-room={isControlRoomEvent} data-tooltip={iconTitle} aria-label={iconTitle}><FaIcon icon={Icon} size={tableView ? 14 : 16} /></span>
@@ -148,6 +153,7 @@
           <span class="details">
             <span class="name">{ev.name || 'Einsatz'}</span>
             <span class="meta">
+              {#if isUnseen(ev)}<strong class="unseen-label">Neu</strong> · {/if}
               {#if age}{age} · {/if}#{ev.id} · {assignedCount(ev.id)} {assignedCount(ev.id) === 1 ? 'Fahrzeug' : 'Fahrzeuge'}
               {#if isControlRoomEvent} · {isAvailableInGame ? 'Leitstelle' : 'wird ans Spiel übertragen'}{/if}
             </span>
@@ -215,11 +221,19 @@
   .row.water { border-left-color: var(--water); }
   .row.medical { border-left-color: var(--good); }
   .row.control-room { border-left-color: var(--accent); }
+  .row.unseen { position: relative; border-top-color: var(--warn); border-right-color: var(--warn); border-bottom-color: var(--warn); background: color-mix(in srgb, var(--warn) 24%, var(--bg-raised)); }
+  .row.unseen::after { content: ''; position: absolute; inset: -1px; border-radius: inherit; background: var(--warn); opacity: 0; pointer-events: none; animation: unseen 1.6s ease-in-out infinite alternate; }
+  .row.unseen > * { position: relative; z-index: 1; }
+  .row.unseen :is(.name, .meta, .cell-id, .cell-age, .cell-count) { color: var(--text); }
+  .row.unseen .name { font-weight: 750; }
+  .unseen-label { font-weight: 750; }
+  @keyframes unseen { to { opacity: 0.22; } }
   .row.drop { outline: 2px dashed var(--accent); outline-offset: -2px; }
   .row.open { border-color: var(--accent); background: var(--row-selected); box-shadow: inset 3px 0 0 var(--accent); }
 
   .table { padding: 0; }
   .table .row { display: grid; grid-template-columns: minmax(0, 1fr) 28px; gap: 4px; margin: 0; padding: 2px 6px 2px 8px; border-radius: 0; border-width: 0 0 1px 3px; border-bottom-color: var(--border); background: transparent; }
+  .table .row.unseen { border-bottom-color: var(--warn); background: color-mix(in srgb, var(--warn) 24%, transparent); }
   .table .row.open { border-top: 0; border-right: 0; border-bottom-color: var(--accent); background: var(--row-selected); }
   .table-head, .table .event-open { display: grid; grid-template-columns: 34px 16px minmax(0, 1fr) 72px 24px; align-items: center; gap: 6px; }
   .table-head { position: sticky; top: 0; z-index: 1; padding: 3px 38px 3px 11px; background: var(--panel-header); border-bottom: 1px solid var(--border-strong); color: var(--text-dim); font-size: 11.5px; font-weight: 600; }

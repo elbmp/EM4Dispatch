@@ -635,7 +635,7 @@ export async function pollLogs(): Promise<void> {
 
 export function adapterView(status: AdapterStatus | null, receivedAt: number): AdapterView | null {
   if (!status) return null;
-  return { game: status.game, round: status.round, version: status.version, seenAt: receivedAt - status.age * 1000 };
+  return { game: status.game, round: status.round, version: status.version, seenAt: receivedAt - status.age * 1000, commands: status.game_features?.commands ?? [] };
 }
 
 export async function refreshStatusHistory(): Promise<void> {

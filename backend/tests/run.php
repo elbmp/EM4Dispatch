@@ -220,8 +220,10 @@ test_case('Abgleich schickt Freischaltung und nur offene Vormerkungen', static f
     expect_same([], game_sync_payloads([505], []));
 });
 
-test_case('Spielbefehl 507 ist bekannt', static function (): void {
-    expect_same([505, 506, 507], GAME_COMMAND_CODES);
+test_case('Spielbefehle sind bekannt, Sperren kommen mit jedem Abgleich', static function (): void {
+    expect_same([505, 506, 507, 508], GAME_COMMAND_CODES);
+    expect_same([['code' => 501, 'fields' => [508]], ['code' => 508, 'fields' => ['1_RTW_1', 6, 1]]], game_sync_payloads([501, 508], [], ['1_RTW_1']));
+    expect_same([['code' => 501, 'fields' => [506]]], game_sync_payloads([501, 506], [], ['1_RTW_1']));
 });
 
 test_case('Alarmierung prüft das Sondersignal', static function (): void {
@@ -792,20 +794,50 @@ test_case('Revisionscache: liefert gespeicherte Revisionen oder null', static fu
 });
 
 test_case('Wirkstatus: ohne Override gilt der Spielstatus', static function (): void {
-    expect_same(['status' => 3, 'game_status' => 3, 'override' => false], vehicle_effective_status(['status' => 2, 'game_status' => 2, 'unavailable_override' => 0], 3));
-    expect_same(['status' => 2, 'game_status' => 2, 'override' => false], vehicle_effective_status(false, 2));
-    expect_same(['status' => 2, 'game_status' => 2, 'override' => false], vehicle_effective_status(false, null));
+    expect_same(['status' => 3, 'game_status' => 3, 'override' => 0], vehicle_effective_status(['status' => 2, 'game_status' => 2, 'unavailable_override' => 0], 3));
+    expect_same(['status' => 2, 'game_status' => 2, 'override' => 0], vehicle_effective_status(false, 2));
+    expect_same(['status' => 2, 'game_status' => 2, 'override' => 0], vehicle_effective_status(false, null));
 });
 
 test_case('Wirkstatus: Override hält Status 6, bis das Spiel Status 2 meldet', static function (): void {
     $saved = ['status' => 6, 'game_status' => 4, 'unavailable_override' => 1];
-    expect_same(['status' => 6, 'game_status' => 3, 'override' => true], vehicle_effective_status($saved, 3));
-    expect_same(['status' => 6, 'game_status' => 4, 'override' => true], vehicle_effective_status($saved, null));
-    expect_same(['status' => 2, 'game_status' => 2, 'override' => false], vehicle_effective_status($saved, 2));
+    expect_same(['status' => 6, 'game_status' => 3, 'override' => 1], vehicle_effective_status($saved, 3));
+    expect_same(['status' => 6, 'game_status' => 4, 'override' => 1], vehicle_effective_status($saved, null));
+    expect_same(['status' => 2, 'game_status' => 2, 'override' => 0], vehicle_effective_status($saved, 2));
+});
+
+test_case('Wirkstatus: Eine Sperre im Spiel endet erst mit der Freigabe', static function (): void {
+    $saved = ['status' => 6, 'game_status' => 1, 'unavailable_override' => 2];
+    expect_same(['status' => 6, 'game_status' => 2, 'override' => 2], vehicle_effective_status($saved, 2));
+    expect_true(vehicle_returned(vehicle_effective_status($saved, 2)));
+    expect_true(vehicle_returned(vehicle_effective_status($saved, 6)));
+    expect_true(!vehicle_returned(vehicle_effective_status($saved, 4)));
+    expect_true(!vehicle_returned(vehicle_effective_status(['status' => 4, 'unavailable_override' => 0], 6)));
+});
+
+test_case('Status von Hand: Standort und Einsatz entscheiden', static function (): void {
+    $home = ['x' => 100, 'y' => 0, 'home_x' => 0, 'home_y' => 0, 'unavailable_override' => 0];
+    expect_same(null, vehicle_status_blocker($home, 2, false));
+    expect_same('Das Fahrzeug ist noch einem Einsatz zugeordnet.', vehicle_status_blocker($home, 2, true));
+    expect_same('Das Fahrzeug steht nicht an seinem Standort.', vehicle_status_blocker(['x' => 500] + $home, 2, false));
+    expect_same('Das Fahrzeug steht nicht an seinem Standort.', vehicle_status_blocker(['home_x' => null] + $home, 2, false));
+    expect_same(null, vehicle_status_blocker($home, 4, true));
+    expect_same('Das Fahrzeug ist keinem Einsatz zugeordnet.', vehicle_status_blocker($home, 3, false));
+    expect_same(null, vehicle_status_blocker($home, 1, false));
+    foreach ([0, 5, 6, 7, 8] as $status) expect_same('Diesen Status kannst du nicht setzen.', vehicle_status_blocker($home, $status, true));
+    expect_true(str_contains((string)vehicle_status_blocker(['unavailable_override' => 2] + $home, 1, false), 'außer Dienst'));
+});
+
+test_case('Abgelehnter Status nennt den Grund', static function (): void {
+    $m = status_refusal_message(['entity_id' => '1_RTW_1', 'message' => 'Status', 'refused_status' => 1, 'reason' => 'patient'], '01/83-01');
+    expect_same('Status 1 für 01/83-01 nicht übernommen: Patient an Bord', $m['long_message']);
+    expect_true(mb_strlen($m['message']) <= 20);
+    expect_same('Status 2 für X nicht übernommen: vom Spiel abgelehnt', status_refusal_message(['refused_status' => 2, 'reason' => 'neu'], 'X')['long_message']);
+    expect_same(['message' => 'Status'], status_refusal_message(['message' => 'Status'], 'X'));
 });
 
 test_case('Wirkstatus: Spielstatus 6 bleibt ohne Override ein Spielstatus', static function (): void {
-    expect_same(['status' => 6, 'game_status' => 6, 'override' => false], vehicle_effective_status(['status' => 4, 'game_status' => 4, 'unavailable_override' => 0], 6));
+    expect_same(['status' => 6, 'game_status' => 6, 'override' => 0], vehicle_effective_status(['status' => 4, 'game_status' => 4, 'unavailable_override' => 0], 6));
 });
 
 test_case('Layout-Codes: sechs Zeichen ohne verwechselbare Buchstaben', static function (): void {
