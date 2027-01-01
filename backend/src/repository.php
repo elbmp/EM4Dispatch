@@ -251,7 +251,7 @@ function upsert_vehicles(PDO $pdo, $session_id, array $vehicles, ?bool &$leaders
             : null;
         $effective = vehicle_effective_status($saved, $incomingStatus);
         $row = [
-            'name' => check_options('name', $saved, $vehicle, $gameId),
+            'name' => vehicle_call_sign((string)check_options('name', $saved, $vehicle, $gameId)),
             'type' => check_options('type', $saved, $vehicle, 'None'),
             'modes' => check_options('modes', $saved, $vehicle, null),
             'mode' => vehicle_mode($saved, $vehicle),

@@ -827,9 +827,14 @@ test_case('Status von Hand: Standort und Einsatz entscheiden', static function (
     expect_true(str_contains((string)vehicle_status_blocker(['unavailable_override' => 2] + $home, 1, false), 'außer Dienst'));
 });
 
+test_case('Rufnamen von Elbstadt stehen mit Bindestrich', static function (): void {
+    expect_same('64-83-01', vehicle_call_sign('64/83-01'));
+    foreach (['64-83-01', '1-HLF-1', 'VAW 48', 'GW-L 1/2'] as $name) expect_same($name, vehicle_call_sign($name));
+});
+
 test_case('Abgelehnter Status nennt den Grund', static function (): void {
-    $m = status_refusal_message(['entity_id' => '1_RTW_1', 'message' => 'Status', 'refused_status' => 1, 'reason' => 'patient'], '01/83-01');
-    expect_same('Status 1 für 01/83-01 nicht übernommen: Patient an Bord', $m['long_message']);
+    $m = status_refusal_message(['entity_id' => '1_RTW_1', 'message' => 'Status', 'refused_status' => 1, 'reason' => 'patient'], '01-83-01');
+    expect_same('Status 1 für 01-83-01 nicht übernommen: Patient an Bord', $m['long_message']);
     expect_true(mb_strlen($m['message']) <= 20);
     expect_same('Status 2 für X nicht übernommen: vom Spiel abgelehnt', status_refusal_message(['refused_status' => 2, 'reason' => 'neu'], 'X')['long_message']);
     expect_same(['message' => 'Status'], status_refusal_message(['message' => 'Status'], 'X'));
@@ -2101,7 +2106,7 @@ define('HANDBOOK_GITHUB_API', 'https://x.test/graphql');
 
 function handbook_test_book(): array {
     $station = ['id' => '1', 'anker' => 'wache-1', 'name' => 'Wache 1', 'ort' => 'Innenstadt', 'x' => 38.8, 'text' => ['Siehe <a href="#funk">Funk</a>.'],
-        'poolText' => 'Zwei Springer.', 'fz' => [['01/48-01', '1-HLF-1', '6 Leute', '2000 l Wasser']], 'ab' => [['AB-Rüst', 'AB-Ruest', '', 'Rüsthölzer']]];
+        'poolText' => 'Zwei Springer.', 'fz' => [['01-48-01', '1-HLF-1', '6 Leute', '2000 l Wasser']], 'ab' => [['AB-Rüst', 'AB-Ruest', '', 'Rüsthölzer']]];
     return [
         'files' => [
             'daten.js' => "const VERSION = '0.7.0', DATUM = '2026-12-30', KANAL = 'Beta';",

@@ -17,8 +17,8 @@ const SUBMOD_RD_STATIONS: Record<string, string> = { '21': '2', '41': '4', '42':
 // gehören aber zum Spieler der Wache 3.
 const WORKS_FIRE_PREFIX = 'VA99';
 export const WORKS_FIRE_STATION = '93';
-// Seit V0.5.9 nennt in Elbstadt der Rufname die Wache, nicht mehr die ID: 41_NEF_1 heißt 64/82-01.
-const OPTA_NAME = /^(\d\d)\/\d\d-\d\d$/;
+// Seit V0.5.9 nennt in Elbstadt der Rufname die Wache, nicht mehr die ID: 41_NEF_1 heißt 64-82-01.
+const OPTA_NAME = /^(\d\d)[-/]\d\d-\d\d$/;
 // KdoW (99) und OrgL (97) gehören zu keiner Wache.
 const DUTY_STATIONS = ['99', '97'];
 const ASB_STATION = '64';
@@ -126,9 +126,10 @@ export function canStage(v: Vehicle): boolean {
   return isHiddenUnit(v) || Number(v.status) === 1 || Number(v.status) === 2;
 }
 
-// OPTA-Rufnamen der Elbstadt-Submod ("64/82-01", in V0.5.8 auch "VAW 48") nennen den Fahrzeugtyp nicht mehr selbst.
+// OPTA-Rufnamen der Elbstadt-Submod ("64-82-01", in V0.5.8 auch "VAW 48") nennen den Fahrzeugtyp nicht mehr selbst.
 export function optaTypeLabel(v: Vehicle): string {
-  if (!/^(\d+\/\d+-\d+|VAW \d+)$/.test(v.name?.trim() ?? '')) return '';
+  const name = v.name?.trim() ?? '';
+  if (!OPTA_NAME.test(name) && !/^VAW \d+$/.test(name)) return '';
   return OPTA_TYPE_LABELS[idOf(v)] ?? OPTA_TYPE_LABELS[typeToken(v)] ?? typeToken(v);
 }
 
