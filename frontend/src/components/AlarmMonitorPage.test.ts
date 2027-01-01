@@ -290,6 +290,36 @@ describe('Spieler-Alarmmonitor', () => {
     expect(screen.getByRole('button', { name: 'Hörprobe abspielen' })).toBeTruthy();
   });
 
+  it('stellt für Elbstadt die Farben des Monitors getrennt von der Leitstelle um', async () => {
+    history.replaceState(null, '', '/?view=monitor&wache=1');
+    app.sessionToken = '758c';
+    app.stateHealthy = true;
+    app.modId = 'ELBMP';
+    app.colorMode = 'light';
+    localStorage.setItem('colorMode', 'light');
+    const user = userEvent.setup();
+
+    render(AlarmMonitorPage);
+    expect(document.documentElement.dataset.theme).toBe('dark');
+    await user.click(screen.getByText('Darstellung'));
+    await user.click(screen.getByRole('button', { name: 'Hell' }));
+    expect(document.documentElement.dataset.theme).toBe('light');
+    await user.click(screen.getByRole('button', { name: 'Dunkel' }));
+
+    expect(localStorage.getItem('monitorColorMode')).toBe('dark');
+    expect(localStorage.getItem('colorMode')).toBe('light');
+  });
+
+  it('bietet ohne Elbstadt keine Darstellung an', () => {
+    history.replaceState(null, '', '/?view=monitor&wache=1');
+    app.sessionToken = '758c';
+    app.stateHealthy = true;
+    app.modId = 'AUBMP';
+
+    render(AlarmMonitorPage);
+    expect(screen.queryByText('Darstellung')).toBeNull();
+  });
+
   it('zeigt mitalarmierte Fahrzeuge anderer Wachen nur beim Einsatz', () => {
     history.replaceState(null, '', '/?view=monitor&wache=1');
     app.sessionToken = '758c';

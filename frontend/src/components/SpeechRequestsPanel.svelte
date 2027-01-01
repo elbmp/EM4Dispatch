@@ -1,5 +1,6 @@
 <script lang="ts">
   import { onDestroy } from 'svelte';
+  import CallSign from './CallSign.svelte';
   import FaIcon from './FaIcon.svelte';
   import { Check, Crosshair, FolderOpen, Hospital } from '../lib/fontawesome-icons';
   import { isHospitalTransportUnit } from '../lib/classify';
@@ -157,7 +158,7 @@
             <td class="time">{timeOf(entry)}</td>
             <td>
               <span class="request-text"
-                >{vehicleName(entry)}{#if entry.call && !entry.urgent}<span class="call-tag">ANRUF</span>{/if}</span
+                ><CallSign name={vehicleName(entry)} />{#if entry.call && !entry.urgent}<span class="call-tag">ANRUF</span>{/if}</span
               >
             </td>
           </tr>

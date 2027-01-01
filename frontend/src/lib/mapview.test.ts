@@ -98,6 +98,11 @@ describe('Beschriftungen auf der Karte', () => {
     ).toEqual([0, 32]);
   });
 
+  it('weicht belegten Flächen aus', () => {
+    const pin = { x: 80, y: 90, width: 40, height: 50 };
+    expect(spreadLabels([{ x: 100, y: 100, width: 60 }, { x: 400, y: 100, width: 60 }], 22, 2, [pin])).toEqual([42, 0]);
+  });
+
   it('fasst nur nahe Punkte mit gleichem Schlüssel zusammen', () => {
     const groups = groupNearby(
       [

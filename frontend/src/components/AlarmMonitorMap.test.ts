@@ -51,6 +51,15 @@ describe('Alarmmonitor-Karte', () => {
     expect(container.querySelector('img')?.style.transform).toContain('scale(2.4)');
   });
 
+  it('markiert Einsätze für Elbstadt mit einer Nadel in der Farbe der Einsatzart', async () => {
+    app.modId = 'ELBMP';
+    const event = { id: 12, game_event_id: '49', name: 'Wohnungsbrand', x: 500, y: -250, status: 'active' as const, created_by: 'game' as const };
+
+    const { container } = render(AlarmMonitorMap, { props: { incidents: [{ event, vehicles: [] }] } });
+
+    await waitFor(() => expect(container.querySelector('.event-marker .pin')?.classList.contains('fire')).toBe(true));
+  });
+
   it('zeigt alarmierte Fahrzeuge wie überall mit C', async () => {
     const event = {
       id: 11,

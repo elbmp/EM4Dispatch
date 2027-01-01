@@ -1,22 +1,19 @@
 <script lang="ts">
   import { onMount } from 'svelte';
+  import '../styles/elbstadt-monitor.css';
   import { controlRoomPath, monitorPath } from '../lib/app-url';
   import AlarmMonitorMap from './AlarmMonitorMap.svelte';
   import FaIcon from './FaIcon.svelte';
   import {
-    Axe,
-    Biohazard,
-    Cross,
     ExternalLink,
-    Flame,
     LoaderCircle,
     Map as MapIcon,
-    MessageSquareText,
+    MapPin,
+    Moon,
     RadioTower,
-    TriangleAlert,
+    Sun,
     Volume2,
     VolumeX,
-    Waves,
     Wifi,
     WifiOff,
   } from '../lib/fontawesome-icons';
@@ -50,9 +47,10 @@
     testMonitorAlarm,
     type MonitorSoundSettings,
   } from '../lib/alarm-monitor-sound';
+  import { CATEGORY_ICONS } from '../lib/category-icons';
   import { eventCategory, type EventCategory, isHospitalTransportUnit, optaTypeLabel, vehicleDisplayName, vehicleTypeLabel } from '../lib/classify';
   import type { HospitalReservation, Vehicle } from '../lib/types';
-  import { modBrand } from '../lib/mod-brand';
+  import { modBrand, usesElbstadtLook } from '../lib/mod-brand';
   import { reloadUnattended } from '../lib/new-build';
   import { switchSession } from '../lib/polling';
   import { roadLocationLabel } from '../lib/routing';
@@ -98,6 +96,19 @@
   // Eigener Schlüssel: Monitor und Leitstelle laufen oft im selben Browser.
   const MONITOR_MAP_STYLE_STORAGE = 'monitorMapStyle';
   let monitorMapStyle = $state<MapStyle>(loadMapStyle(MONITOR_MAP_STYLE_STORAGE));
+
+  // Getrennt von der Leitstelle, die im selben Browser hell laufen kann. In der Fahrzeughalle ist dunkel der Normalfall.
+  const MONITOR_COLOR_STORAGE = 'monitorColorMode';
+  const elbstadt = $derived(usesElbstadtLook(app.modId));
+  let monitorColorMode = $state<MapStyleMode>(localStorage.getItem(MONITOR_COLOR_STORAGE) === 'light' ? 'light' : 'dark');
+  $effect.pre(() => {
+    document.documentElement.dataset.theme = elbstadt ? monitorColorMode : app.colorMode;
+  });
+
+  function setMonitorColorMode(mode: MapStyleMode): void {
+    monitorColorMode = mode;
+    localStorage.setItem(MONITOR_COLOR_STORAGE, mode);
+  }
 
   const stationVehicles = $derived(monitorVehicles(app.vehicles, selectedStations));
   const stationsLabel = $derived(monitorStationsLabel(selectedStations));
@@ -165,15 +176,6 @@
     medical: 'Rettungsdiensteinsatz',
     info: 'Info-Meldung',
     other: 'Einsatzalarm',
-  };
-  const categoryIcons = {
-    fire: Flame,
-    hazard: Biohazard,
-    water: Waves,
-    thl: Axe,
-    medical: Cross,
-    info: MessageSquareText,
-    other: TriangleAlert,
   };
   const timeText = $derived(now.toLocaleTimeString('de-DE', { hour: '2-digit', minute: '2-digit', second: '2-digit' }));
   const dateText = $derived(
@@ -375,7 +377,29 @@
     role="img"
     aria-label={`${label}: ${hospitalCapacityLabel(level)}`}
     title={`${label}: ${hospitalCapacityLabel(level)}`}
-  ></span>
+  >{#if elbstadt}{hospitalCapacityLabel(level)}{/if}</span>
+{/snippet}
+
+{#snippet brightness(label: string, value: MapStyleMode, choose: (mode: MapStyleMode) => void)}
+  <div class="choice-label">{label}</div>
+  <div class="choice" role="group" aria-label={label}>
+    <button aria-pressed={value === 'dark'} onclick={() => choose('dark')}><FaIcon icon={Moon} size={15} /> Dunkel</button>
+    <button aria-pressed={value === 'light'} onclick={() => choose('light')}><FaIcon icon={Sun} size={15} /> Hell</button>
+  </div>
+{/snippet}
+
+{#snippet mapStyleSelect(label: string)}
+  <label class="sound-select map-select">
+    <span>{label}</span>
+    <select
+      value={monitorMapStyle.kind}
+      onchange={(event) => updateMonitorMapStyle({ kind: event.currentTarget.value as MapStyleKind })}
+    >
+      {#each MAP_STYLE_KINDS as kind (kind.id)}
+        <option value={kind.id}>{kind.label}</option>
+      {/each}
+    </select>
+  </label>
 {/snippet}
 
 {#if setupOpen}
@@ -456,7 +480,7 @@
   <main class="monitor-screen">
     <header class="monitor-header">
       <div class="monitor-brand">
-        <img src={modBrand(app.modId).logo} alt="" />
+        <img src={modBrand(app.modId).mark} alt="" />
         <div><strong>Alarmmonitor</strong><span>{modBrand(app.modId).name.join('')} | {appCommit}</span></div>
       </div>
 
@@ -479,7 +503,7 @@
               icon={soundOn ? Volume2 : VolumeX}
               size={14}
             />
-            Alarmton
+            <span class="summary-label">Alarmton</span>
           </summary>
           <div class="sound-settings-panel">
             <div class="sound-panel-heading">
@@ -565,24 +589,28 @@
             ><FaIcon icon={Volume2} size={14} /> Hörprobe abspielen</button>
           </div>
         </details>
-        {#if app.mapStyles.length}
+        {#if elbstadt}
+          <details class="sound-settings map-settings">
+            <summary aria-label="Darstellung einstellen">
+              <FaIcon icon={monitorColorMode === 'dark' ? Moon : Sun} size={16} />
+              <span class="summary-label">Darstellung</span>
+            </summary>
+            <div class="sound-settings-panel">
+              {@render brightness('Farben des Alarmmonitors', monitorColorMode, setMonitorColorMode)}
+              {#if app.mapStyles.length}
+                {@render brightness('Karte', monitorMapStyle.mode, (mode) => updateMonitorMapStyle({ mode }))}
+                {@render mapStyleSelect('Kartenstil')}
+              {/if}
+            </div>
+          </details>
+        {:else if app.mapStyles.length}
           <details class="sound-settings map-settings">
             <summary aria-label="Kartenstil einstellen"><FaIcon icon={MapIcon} size={14} /> Karte</summary>
             <div class="sound-settings-panel">
               <div class="sound-panel-heading">
                 <span><strong>Kartenstil</strong><span>Darstellung auf diesem Gerät</span></span>
               </div>
-              <label class="sound-select map-select">
-                <span>Stil</span>
-                <select
-                  value={monitorMapStyle.kind}
-                  onchange={(event) => updateMonitorMapStyle({ kind: event.currentTarget.value as MapStyleKind })}
-                >
-                  {#each MAP_STYLE_KINDS as kind (kind.id)}
-                    <option value={kind.id}>{kind.label}</option>
-                  {/each}
-                </select>
-              </label>
+              {@render mapStyleSelect('Stil')}
               <label class="sound-select">
                 <span>Helligkeit</span>
                 <select
@@ -628,7 +656,7 @@
               )}
               <article class="wall-event {wallCategory}" class:latest={index === 0}>
                 <header>
-                  <FaIcon icon={categoryIcons[wallCategory]} size={17} />
+                  <FaIcon icon={CATEGORY_ICONS[wallCategory]} size={17} />
                   <span>{categoryLabels[wallCategory]}</span>
                   <time>{event.created_at ? formatAlarmTime(event.created_at).split(', ').at(-1) : '--:--'}</time>
                 </header>
@@ -663,7 +691,7 @@
           </div>
         {:else if displayEvent}
           <div class="incident-type">
-            <FaIcon icon={categoryIcons[category]} size={22} />
+            <FaIcon icon={CATEGORY_ICONS[category]} size={22} />
             <span>{categoryLabels[category]}</span>
             {#if focusEventId !== null}<strong class="focus-note">Neue Alarmierung</strong>{/if}
             <time>{formatAlarmTime(displayEvent.created_at)}</time>
@@ -673,6 +701,7 @@
               <span class="incident-number">Einsatz {displayEvent.game_event_id || `#${displayEvent.id}`}</span>
               <h1>{displayEvent.name || 'Einsatz ohne Stichwort'}</h1>
               <div class="incident-position">
+                {#if elbstadt}<FaIcon icon={MapPin} size="0.8em" />{/if}
                 <span title={`Position ${Number(displayEvent.x).toFixed(0)} / ${Number(displayEvent.y).toFixed(0)}`}>{eventLocation(displayEvent)}</span>
               </div>
             </div>
@@ -723,12 +752,12 @@
         {/if}
       </section>
 
-      <section class="vehicle-board">
+      <section class="vehicle-board" class:dense={vehicleGridColumns === 6}>
         <div class="section-title">
           <h2>Fahrzeuge · {stationsLabel}</h2>
           <span>{stationVehicles.length}</span>
         </div>
-        <div class="vehicle-list" style={`--vehicle-columns:${vehicleGridColumns}`}>
+        <div class="vehicle-list" style={`--vehicle-columns:${vehicleGridColumns};--vehicle-rows:${vehicleGridRows}`}>
           {#each stationVehicles as vehicle (vehicle.id)}
             {@const typeLabel = vehicleTypeLabel(vehicle)}
             {@const reservation = hospitalReservationFor(vehicle)}

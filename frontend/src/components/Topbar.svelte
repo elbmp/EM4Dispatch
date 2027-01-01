@@ -1,6 +1,7 @@
 <script lang="ts">
   import { onMount } from 'svelte';
   import { monitorUrl } from '../lib/app-url';
+  import CallSign from './CallSign.svelte';
   import FaIcon from './FaIcon.svelte';
   import { CircleAlert, ClipboardList, Clock, KeyRound, LayoutGrid, Map as MapIcon, Moon, Play, RadioTower, RefreshCw, Settings, Sun, Volume2, VolumeX, Wifi, WifiOff } from '../lib/fontawesome-icons';
   import { acknowledgeLog, pollLogs, refreshState, switchSession } from '../lib/polling';
@@ -195,7 +196,7 @@
 
 <header class="topbar">
   <div class="brand">
-    <img class="brand-logo" src={brand.logo} alt="" />
+    <img class="brand-logo" src={brand.mark} alt="" />
     <div class="brand-copy">
       <span class="brand-name">{brand.name[0]}<span class="brand-second">{brand.name[1]}</span></span>
       <span class="build-version" data-tooltip={versionTooltip}>{appCommit}</span>
@@ -224,7 +225,7 @@
       onclick={openNextSpeech}
     >
       <span class="status-badge status-5" aria-hidden="true">5</span>
-      {waitingSpeech.length ? `${waitingSpeech.length} wartet` : `${speechRequests.length} offen`}{name ? ` · ${name}` : ''}
+      <span>{waitingSpeech.length ? `${waitingSpeech.length} wartet` : `${speechRequests.length} offen`}{name ? ' · ' : ''}{#if name}<CallSign {name} />{/if}</span>
     </button>
   {/if}
 

@@ -102,7 +102,7 @@ export function eventUnitProgress(
 }
 
 // Ein Leitstellen-Einsatz ohne Spiel-ID ist im Spiel noch nicht angekommen.
-function eventIsPending(event: EventItem): boolean {
+export function eventIsPending(event: EventItem): boolean {
   return event.created_by === 'frontend' && !String(event.game_event_id ?? '').trim();
 }
 

@@ -112,9 +112,17 @@
 
 </script>
 
-<section class="panel">
+{#snippet statusFilters()}
+  <div class="event-filters" aria-label="Einsatzstatus">
+    <button class:active={filters.has('new')} aria-pressed={filters.has('new')} onclick={() => toggleFilter('new')}>Neu <span>{counts.new}</span></button>
+    <button class:active={filters.has('current')} aria-pressed={filters.has('current')} onclick={() => toggleFilter('current')}>Aktuell <span>{counts.current}</span></button>
+  </div>
+{/snippet}
+
+<section class="panel events-panel">
   <div class="panel-header">
     <h2>Einsätze</h2>
+    {#if isElbstadt(app.modId)}{@render statusFilters()}{/if}
     <span class="spacer"></span>
     <label class="event-search">
       <FaIcon icon={Search} size={13} />
@@ -126,10 +134,7 @@
     </button>
     <span class="count">{sorted.length}</span>
   </div>
-  <div class="event-filters" aria-label="Einsatzstatus">
-    <button class:active={filters.has('new')} aria-pressed={filters.has('new')} onclick={() => toggleFilter('new')}>Neu <span>{counts.new}</span></button>
-    <button class:active={filters.has('current')} aria-pressed={filters.has('current')} onclick={() => toggleFilter('current')}>Aktuell <span>{counts.current}</span></button>
-  </div>
+  {#if !isElbstadt(app.modId)}{@render statusFilters()}{/if}
   <div class="panel-body" class:table={tableView}>
     {#if tableView && sorted.length}
       <div class="table-head" aria-hidden="true"><span>Nr</span><span></span><span>Einsatz</span><span>Alter</span><span>Fz</span></div>

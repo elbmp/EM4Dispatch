@@ -6,6 +6,7 @@
   import { eventCategory, station, type EventCategory } from '../lib/classify';
   import { dismissibleDetails } from '../lib/dismissible-details';
   import { MapLayerScheduler, drawMarkerLayer, eventUnitProgress, NO_UNITS, type MapLayer } from '../lib/map-layers';
+  import { cutOutVehicle, drawElbstadtMarkers, hitsPin, pinScale, type VehicleCutout } from '../lib/elbstadt-markers';
   import { mapStyleSource } from '../lib/map-style';
   import { isElbstadt } from '../lib/mod-brand';
   import { drawMotorwaySigns, motorwayLanes } from '../lib/motorway-signs';
@@ -138,13 +139,16 @@
   const STATUS_LABELS = ['Alarmiert', 'Einsatzbereit Funk', 'Einsatzbereit Wache', 'Einsatz übernommen', 'An Einsatzstelle', 'Sprechwunsch', 'Nicht einsatzbereit', 'Patient aufgenommen', 'Am Transportziel'];
   type EventMarkerKind = EventCategory | 'control-room';
 
-  const scaleBar = $derived.by(() => {
+  const metersPerPixel = $derived.by(() => {
     const routing = editorOpen ? editorGraph : app.routing;
     const scale = Number(routing.meters_per_world_unit_x ?? routing.meters_per_world_unit);
     const worldWidth = app.mapBounds.max_x - app.mapBounds.min_x;
     if (!canvas || canvasSize.w <= 0 || !Number.isFinite(scale) || scale <= 0 || worldWidth <= 0) return null;
     const drawWidth = mapContentDrawRect(view()).w * zoom;
-    const metersPerPixel = worldWidth * scale / drawWidth;
+    return worldWidth * scale / drawWidth;
+  });
+  const scaleBar = $derived.by(() => {
+    if (metersPerPixel === null) return null;
     const targetMeters = metersPerPixel * 90;
     const power = 10 ** Math.floor(Math.log10(Math.max(1, targetMeters)));
     const normalized = targetMeters / power;
@@ -178,6 +182,17 @@
     return image.complete && image.naturalWidth > 0 ? image : null;
   }
 
+  const cutouts = new Map<HTMLImageElement, VehicleCutout | null>();
+  function cutoutFor(v: Vehicle): VehicleCutout | null {
+    const image = iconFor(v);
+    if (!image) return null;
+    if (!cutouts.has(image)) cutouts.set(image, cutOutVehicle(image));
+    return cutouts.get(image)!;
+  }
+
+  const elbstadt = $derived(isElbstadt(app.modId));
+  const pixelsPerMeter = $derived(metersPerPixel ? 1 / metersPerPixel : null);
+
   const MIN_ZOOM = 0.2;
   const MAX_CONTROL_ROOM_ZOOM = 6;
   const MAX_EDITOR_ZOOM = 4;
@@ -195,6 +210,12 @@
     }
     return cssVars.get(name)!;
   }
+  // Mit der Modifikation wechselt das Aussehen und damit die Farbwerte.
+  $effect(() => {
+    void app.modId;
+    cssVars.clear();
+    scheduleRender('markers');
+  });
 
   function statusColor(status: number | string): string {
     const code = statusCode(status);
@@ -202,6 +223,7 @@
   }
 
   function eventColor(category: EventMarkerKind): string {
+    if (elbstadt) return cssVar(`--cat-${category === 'control-room' ? 'thl' : category === 'other' ? 'info' : category}`, '#5b6974');
     if (category === 'fire') return cssVar('--danger', '#e85b62');
     if (category === 'hazard') return cssVar('--warn', '#f0a03c');
     if (category === 'water') return cssVar('--water', '#2aa6b7');
@@ -222,16 +244,21 @@
     other: '<path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3"/><path d="M12 9v4"/><path d="M12 17h.01"/>',
     'control-room': '<path d="M4.9 16.1C1 12.2 1 5.8 4.9 1.9"/><path d="M7.8 4.7a6.14 6.14 0 0 0-.8 7.5"/><circle cx="12" cy="9" r="2"/><path d="M16.2 4.8c2 2 2.26 5.11.8 7.47"/><path d="M19.1 1.9a9.96 9.96 0 0 1 0 14.1"/><path d="M9.5 18h5"/><path d="m8 22 4-11 4 11"/>',
   };
-  const eventIconCache = new Map<EventMarkerKind, HTMLImageElement>();
+  const eventIconCache = new Map<string, HTMLImageElement>();
+
+  function eventInk(kind: EventMarkerKind): string {
+    return elbstadt && kind === 'hazard' ? cssVar('--cat-hazard-ink', '#2c1d00') : '#fff';
+  }
 
   function eventIconFor(kind: EventMarkerKind): HTMLImageElement | null {
-    let image = eventIconCache.get(kind);
+    const ink = eventInk(kind);
+    let image = eventIconCache.get(kind + ink);
     if (!image) {
       image = new Image();
       image.onload = () => scheduleRender('markers');
-      const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${eventIconNodes[kind]}</svg>`;
+      const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="${ink}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${eventIconNodes[kind]}</svg>`;
       image.src = `data:image/svg+xml,${encodeURIComponent(svg)}`;
-      eventIconCache.set(kind, image);
+      eventIconCache.set(kind + ink, image);
     }
     return image.complete && image.naturalWidth > 0 ? image : null;
   }
@@ -1013,7 +1040,10 @@
     const v = view();
     for (const ev of visibleEvents) {
       const screen = toScreen(worldToCanvas(ev, app.mapBounds, v), v);
-      if (Math.hypot(screen.x - pos.x, screen.y - pos.y) <= hitRadius) {
+      const hit = elbstadt
+        ? hitsPin(pos.x - screen.x, pos.y - screen.y, pinScale(pixelsPerMeter, app.highlightedEventId === ev.id) * Math.min(1, v.zoom))
+        : Math.hypot(screen.x - pos.x, screen.y - pos.y) <= hitRadius;
+      if (hit) {
         return ev;
       }
     }
@@ -1621,22 +1651,32 @@
     const unitsPerEvent = eventUnitProgress(app.assignments, app.vehicles);
     const lanes = motorwayLanes(app.vehicles);
     if (lanes) drawMotorwaySigns(ctx, lanes, app.mapBounds, view());
-    drawMarkerLayer(ctx, {
+    const markers = {
       events: visibleEvents,
       vehicles: visibleVehicles,
       bounds: app.mapBounds,
       view: view(),
       highlightedEventId: app.highlightedEventId,
       highlightedVehicleId: app.highlightedVehicleId,
-      eventMarkerKind: (ev) => (ev.created_by === 'frontend' ? 'control-room' : eventCategory(ev.name)),
-      eventColor: (kind) => eventColor(kind as EventMarkerKind),
-      eventIcon: (kind) => eventIconFor(kind as EventMarkerKind),
-      eventProgress: (ev) => unitsPerEvent.get(ev.id) ?? NO_UNITS,
-      vehicleIcon: iconFor,
+      eventMarkerKind: (ev: EventItem) => (ev.created_by === 'frontend' ? 'control-room' : eventCategory(ev.name)),
+      eventColor: (kind: string) => eventColor(kind as EventMarkerKind),
+      eventIcon: (kind: string) => eventIconFor(kind as EventMarkerKind),
+      eventProgress: (ev: EventItem) => unitsPerEvent.get(ev.id) ?? NO_UNITS,
       statusColor,
       statusText: statusDisplay,
-      vehicleOutline: cssVar('--vehicle-outline', '#dfe7ff'),
-    });
+    };
+    if (elbstadt) {
+      drawElbstadtMarkers(ctx, {
+        ...markers,
+        vehicleCutout: cutoutFor,
+        eventInk: (kind) => eventInk(kind as EventMarkerKind),
+        statusInk: (status) => (statusCode(status) === 0 ? '#1d1600' : '#fff'),
+        font: cssVar('--font', 'sans-serif'),
+        pixelsPerMeter,
+      });
+    } else {
+      drawMarkerLayer(ctx, { ...markers, vehicleIcon: iconFor, vehicleOutline: cssVar('--vehicle-outline', '#dfe7ff') });
+    }
     ctx.restore();
   }
 </script>

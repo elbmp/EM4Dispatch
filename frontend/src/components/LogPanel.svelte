@@ -1,4 +1,5 @@
 <script lang="ts">
+  import CallSign from './CallSign.svelte';
   import FaIcon from './FaIcon.svelte';
   import { Check, FolderOpen, Search } from '../lib/fontawesome-icons';
   import { vehicleDisplayNameForIdentifier } from '../lib/classify';
@@ -83,7 +84,7 @@
   }
 </script>
 
-<section class="panel">
+<section class="panel log-panel">
   <div class="panel-header">
     <h2>FMS-Log</h2>
     <span class="spacer"></span>
@@ -107,7 +108,7 @@
         <div class="row status-change" role="listitem">
           <span class="time" data-tooltip={item.row.created_at}>{statusTime(item.row)}</span>
           <StatusBadge value={Number(item.row.status)} />
-          <span class="entity">{item.row.vehicle_name || item.row.game_vehicle_id}</span>
+          <span class="entity"><CallSign name={item.row.vehicle_name || item.row.game_vehicle_id} /></span>
           <span class="message dim">{statusLabel(Number(item.row.status))}</span>
         </div>
       {:else}
@@ -125,7 +126,7 @@
         <span class="time" data-tooltip={row.updated_at}>{timeOf(row)}</span>
         <span class="status-badge log-kind {kind.tone}" data-tooltip={kind.label} aria-label={`Meldungsart: ${kind.label}`}><FaIcon icon={kind.icon} size={12} /></span>
         {#if row.entity_id}
-          <span class="entity">{entityName(row)}</span>
+          <span class="entity"><CallSign name={entityName(row)} /></span>
         {:else}
           <span class="entity sender">{row.type === 'global' ? 'Lage' : ''}</span>
         {/if}

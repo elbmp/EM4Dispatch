@@ -1,7 +1,7 @@
 <script lang="ts">
   import { calledVehicleIds } from '../lib/speech-requests';
   import FaIcon from './FaIcon.svelte';
-  import { Check, Hospital, Play, Plus, Search, TrafficCone, TriangleAlert, Undo2 } from '../lib/fontawesome-icons';
+  import { Check, Hospital, Play, Plus, Search, TrafficCone, TriangleAlert, TruckFire, Undo2 } from '../lib/fontawesome-icons';
   import { api } from '../lib/api';
   import { isElbstadt } from '../lib/mod-brand';
   import { actionUnits, canStage, hasLoeschzug, isHospitalTransportUnit, loeschzugFor, stationColumns, stationColumnsMixed, stationGroups, tabLabel, vehicleDisplayName, vehicleTypeLabel, type MainTab, type StationGroup } from '../lib/classify';
@@ -165,7 +165,7 @@
   const calledIds = $derived(calledVehicleIds(app.logs, app.vehicles));
 </script>
 
-<section class="panel" class:elbstadt>
+<section class="panel vehicles-panel" class:elbstadt>
   <div class="panel-header">
     <h2>Fahrzeuge</h2>
     <span class="spacer"></span>
@@ -237,8 +237,8 @@
                     aria-label={`Zugalarm ${g.label} für Einsatz ${app.assignEvent.id} vormerken`}
                     onclick={() => stageZugalarm(g.key)}
                   >
-                    <FaIcon icon={Play} size={11} />
-                    Zugalarm
+                    <FaIcon icon={elbstadt ? TruckFire : Play} size={elbstadt ? 14 : 11} />
+                    {elbstadt ? 'Zug' : 'Zugalarm'}
                   </button>
                 {/if}
                 <span class="count">{elbstadt ? `${g.vehicles.filter(canStage).length} frei` : g.vehicles.length}</span>
