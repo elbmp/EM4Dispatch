@@ -179,7 +179,8 @@
     "99_03_01",
     "01_49_01",
     "99_01_01",
-    "1_VLF_1"
+    "1_VLF_1",
+    "02_87_09"
   ],
   "spelling_alphabet": {
     "a": "Anton",
@@ -211,5 +212,5 @@
   },
   "source": "AUBMP/4_LST/AUBMP.cfg",
   "pause_seconds": 0.5,
-  "files": 178
+  "files": 179
 }
