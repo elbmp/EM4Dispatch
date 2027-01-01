@@ -1,5 +1,6 @@
 <script lang="ts">
   import { SvelteSet } from 'svelte/reactivity';
+  import { eventNumber } from '../lib/event-number';
   import { calledVehicleIds } from '../lib/speech-requests';
   import CallSign from './CallSign.svelte';
   import FaIcon from './FaIcon.svelte';
@@ -560,7 +561,7 @@
 
   {#if currentEvent}
     <div class="event-summary">
-      <span class="event-number">{currentEvent.id}</span>
+      <span class="event-number">{eventNumber(currentEvent)}</span>
       <div class="event-title">
         <strong>{currentEvent.name || 'Einsatz'}</strong>
         <div class="event-meta">

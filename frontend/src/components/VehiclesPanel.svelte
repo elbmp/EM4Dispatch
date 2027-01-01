@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { eventNumber } from '../lib/event-number';
   import { calledVehicleIds } from '../lib/speech-requests';
   import FaIcon from './FaIcon.svelte';
   import { Check, Hospital, Play, Plus, Search, TrafficCone, TriangleAlert, TruckFire, Undo2 } from '../lib/fontawesome-icons';
@@ -234,7 +235,7 @@
                     class="zug-alarm"
                     disabled={!zugFor(zugGroup).length}
                     data-tooltip={`${g.label}: Zugfahrzeuge vormerken`}
-                    aria-label={`Zugalarm ${g.label} für Einsatz ${app.assignEvent.id} vormerken`}
+                    aria-label={`Zugalarm ${g.label} für Einsatz ${eventNumber(app.assignEvent)} vormerken`}
                     onclick={() => stageZugalarm(g.key)}
                   >
                     <FaIcon icon={elbstadt ? TruckFire : Play} size={elbstadt ? 14 : 11} />
@@ -299,8 +300,8 @@
                       <button
                         class="ghost row-action dispatch-action"
                         class:selected={app.dispatchVehicleIds.includes(v.id)}
-                        data-tooltip={app.dispatchVehicleIds.includes(v.id) ? 'Vormerkung entfernen' : `Für Einsatz ${app.assignEvent.id} vormerken, auch per Ziehen`}
-                        aria-label={`${displayName(v)} ${app.dispatchVehicleIds.includes(v.id) ? 'aus der Vormerkung entfernen' : `für Einsatz ${app.assignEvent.id} vormerken`}`}
+                        data-tooltip={app.dispatchVehicleIds.includes(v.id) ? 'Vormerkung entfernen' : `Für Einsatz ${eventNumber(app.assignEvent)} vormerken, auch per Ziehen`}
+                        aria-label={`${displayName(v)} ${app.dispatchVehicleIds.includes(v.id) ? 'aus der Vormerkung entfernen' : `für Einsatz ${eventNumber(app.assignEvent)} vormerken`}`}
                         onclick={(e) => { e.stopPropagation(); toggleDispatchVehicle(v.id); }}
                       >
                         {#if app.dispatchVehicleIds.includes(v.id)}<FaIcon icon={Check} size={15} />{:else}<FaIcon icon={Plus} size={15} />{/if}

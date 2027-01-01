@@ -1,5 +1,6 @@
 <script lang="ts">
   import { untrack } from 'svelte';
+  import { eventNumber } from '../lib/event-number';
   import FaIcon from './FaIcon.svelte';
   import { Axe, Biohazard, CircleCheck, Cross, Flame, Grid3X3, MessageSquareText, RadioTower, Search, TriangleAlert, Waves } from '../lib/fontawesome-icons';
   import { api } from '../lib/api';
@@ -52,7 +53,7 @@
     [...app.events]
       .filter((event) => event.status === 'active')
       .filter((event) => filters.has(eventFilter(event)))
-      .filter((event) => `${event.name ?? ''} ${event.id}`.toLocaleLowerCase('de').includes(query.trim().toLocaleLowerCase('de')))
+      .filter((event) => `${event.name ?? ''} ${eventNumber(event)}`.toLocaleLowerCase('de').includes(query.trim().toLocaleLowerCase('de')))
       .sort((a, b) => (b.created_at ?? '').localeCompare(a.created_at ?? '') || b.id - a.id)
   );
 
@@ -74,7 +75,7 @@
     finishing = new Set(finishing).add(ev.id);
     try {
       await api('events_finish', { event_id: ev.id });
-      showNotice(`Einsatz "${ev.name || ev.id}" abgeschlossen`);
+      showNotice(`Einsatz "${ev.name || eventNumber(ev)}" abgeschlossen`);
       await refreshState();
     } catch (err) {
       app.lastError = (err as Error).message;
@@ -148,7 +149,7 @@
       {@const age = ageText(ev.created_at, now)}
       <div class="row {cat}" role="group" class:control-room={isControlRoomEvent} class:unseen={isUnseen(ev)} class:highlighted={app.highlightedEventId === ev.id} class:open={app.assignEvent?.id === ev.id} class:drop={dropEventId === ev.id} onmouseenter={() => setHighlightedEvent(ev.id)} onmouseleave={() => setHighlightedEvent(null)} ondragover={(e) => { if (acceptsReassign(e)) dropEventId = ev.id; }} ondragleave={(e) => { if (!(e.relatedTarget instanceof Node && e.currentTarget.contains(e.relatedTarget))) dropEventId = null; }} ondrop={(e) => { dropEventId = null; void dropReassign(e, ev.id); }}>
         <button class="event-open" onclick={() => openAssign(ev)}>
-          {#if tableView}<span class="cell-id">{ev.id}</span>{/if}
+          {#if tableView}<span class="cell-id">{eventNumber(ev)}</span>{/if}
           <span class="cat {cat}" class:control-room={isControlRoomEvent} data-tooltip={iconTitle} aria-label={iconTitle}><FaIcon icon={Icon} size={tableView ? 14 : 16} /></span>
           {#if tableView}
             <span class="name">{ev.name || 'Einsatz'}</span>
@@ -159,7 +160,7 @@
             <span class="name">{ev.name || 'Einsatz'}</span>
             <span class="meta">
               {#if isUnseen(ev)}<strong class="unseen-label">Neu</strong> · {/if}
-              {#if age}{age} · {/if}#{ev.id} · {assignedCount(ev.id)} {assignedCount(ev.id) === 1 ? 'Fahrzeug' : 'Fahrzeuge'}
+              {#if age}{age} · {/if}#{eventNumber(ev)} · {assignedCount(ev.id)} {assignedCount(ev.id) === 1 ? 'Fahrzeug' : 'Fahrzeuge'}
               {#if isControlRoomEvent} · {isAvailableInGame ? 'Leitstelle' : 'wird ans Spiel übertragen'}{/if}
             </span>
           </span>

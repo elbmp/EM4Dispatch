@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { eventNumber } from '../lib/event-number';
   import FaIcon from './FaIcon.svelte';
   import { Route, Search, X } from '../lib/fontawesome-icons';
   import { eventCategory, vehicleDisplayName, vehicleTypeLabel } from '../lib/classify';
@@ -32,7 +33,7 @@
       .filter((event) => event.status === 'active' && event.id !== currentEvent?.id)
       .map((event) => ({ event, place: roadLocationLabel(event, app.routing), vehicles: app.assignments.filter((item) => Number(item.event_id) === event.id).length }))
       .filter(({ event, place }) => {
-        const text = `${event.name ?? ''} ${place ?? ''} ${event.id}`.toLocaleLowerCase('de');
+        const text = `${event.name ?? ''} ${place ?? ''} ${eventNumber(event)}`.toLocaleLowerCase('de');
         return terms.every((term) => text.includes(term));
       })
       .sort((a, b) => meters(a.event) - meters(b.event) || a.event.id - b.event.id);
@@ -81,7 +82,7 @@
         <FaIcon icon={Route} size={16} />
         <div>
           <h3 id="reassign-title">{vehicleDisplayName(vehicle)} {vehicleTypeLabel(vehicle)} zuordnen</h3>
-          <span>{currentEvent ? `Bisher: ${currentEvent.name || `Einsatz ${currentEvent.id}`}` : 'Bisher ohne Einsatz'}</span>
+          <span>{currentEvent ? `Bisher: ${currentEvent.name || `Einsatz ${eventNumber(currentEvent)}`}` : 'Bisher ohne Einsatz'}</span>
         </div>
         <button class="ghost" data-tooltip="Schließen" aria-label="Schließen" disabled={busy} onclick={close}><FaIcon icon={X} size={16} /></button>
       </header>

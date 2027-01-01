@@ -4,6 +4,15 @@ Der Hub und die Startseite von Elbstadt zeigen diese Abschnitte, ausgeliefert ü
 `adapter.php/v1/changelog`. Neue Einträge kommen nach oben, mit dem Tag, an dem sie live
 gehen, und einem kurzen Titel in der Überschrift.
 
+## 2027-01-01 Einsatznummern, Status 6 und Entfernungen
+
+### Geändert
+- Elbstadt: Einsätze tragen jetzt die kurze Nummer aus dem Spiel. Sie beginnt mit jeder Runde bei 1 und läuft über den Tageswechsel weiter. Ein Einsatz der Leitstelle heißt „neu“, bis das Spiel ihn übernommen hat.
+- Elbstadt: Setzt du ein Fahrzeug unterwegs auf Status 6, etwa zum Auffüllen, ist es auf der Wache von selbst wieder in Dienst. Setzt du die 6 erst auf der Wache, bleibt sie, bis du sie aufhebst.
+
+### Behoben
+- Elbstadt: Für Fahrzeuge der Wachen 6, 7, 11 und 31 rechnet die Entfernung ab der Stelle, an der sie auf die Karte fahren. Vorher stand bei allen dieselbe Strecke.
+
 ## 2027-01-01 Rufnamen
 
 ### Geändert

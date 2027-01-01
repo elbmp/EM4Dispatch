@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { eventNumber } from '../lib/event-number';
   import FaIcon from './FaIcon.svelte';
   import { ArrowUpDown, Play, Search, Send, Siren, TruckFire, Undo2, X } from '../lib/fontawesome-icons';
   import { onMount } from 'svelte';
@@ -382,7 +383,7 @@
       <span class="icon"><FaIcon icon={Siren} size={16} /></span>
       <div class="title">
         <h3 id="assign-title">Alarmierung – {ev.name || 'Einsatz'}</h3>
-        <span class="meta" title={`Position ${ev.x.toFixed(1)}, ${ev.y.toFixed(1)}`}>Nr. {ev.id} · {eventLocation ?? `Position ${ev.x.toFixed(1)}, ${ev.y.toFixed(1)}`}</span>
+        <span class="meta" title={`Position ${ev.x.toFixed(1)}, ${ev.y.toFixed(1)}`}>Nr. {eventNumber(ev)} · {eventLocation ?? `Position ${ev.x.toFixed(1)}, ${ev.y.toFixed(1)}`}</span>
       </div>
       <button class="ghost" data-tooltip="Schließen" aria-label="Schließen" disabled={busy} onclick={() => void close()}><FaIcon icon={X} size={18} /></button>
     </header>
