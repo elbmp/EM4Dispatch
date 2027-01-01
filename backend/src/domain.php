@@ -273,8 +273,8 @@ function vehicle_alarm_from_status($saved, int $new_status): ?int {
 // gesetzt (Status 6), bleibt dieser Status stehen, bis das Spiel Status 2
 // meldet; der echte Spielstatus läuft in game_status mit. Ein vom Spiel
 // gemeldeter Status 6 ist kein Override. Steht unavailable_override auf 2, ist
-// das Fahrzeug auch im Spiel gesperrt. Dann endet die 6 erst mit der Freigabe,
-// denn auch ein gesperrtes Fahrzeug meldet beim Einrücken kurz Status 2.
+// das Fahrzeug auch im Spiel gesperrt. Dann endet die 6 mit der Freigabe oder mit
+// vehicle_lock_ends(), denn auch ein gesperrtes Fahrzeug meldet beim Einrücken kurz Status 2.
 function vehicle_effective_status($saved, $incoming_status): array {
     $saved_game = $saved ? (int)($saved['game_status'] ?? $saved['status'] ?? 2) : 2;
     $game = $incoming_status === null ? $saved_game : (int)$incoming_status;
@@ -292,6 +292,13 @@ function vehicle_effective_status($saved, $incoming_status): array {
 // kurze 2 davor kann der Adapter mit der 6 zusammenfassen.
 function vehicle_returned(array $effective): bool {
     return $effective['status'] === 2 || ($effective['override'] === 2 && in_array($effective['game_status'], [2, 6], true));
+}
+
+// Unterwegs gesperrt (etwa zum Auffüllen) und jetzt auf der Wache: Die Sperre hat
+// ihren Zweck erfüllt. Wer auf der Wache sperrt, hebt von Hand wieder auf.
+function vehicle_lock_ends($saved, array $effective): bool {
+    return $saved && $effective['override'] === 2 && vehicle_returned($effective)
+        && !in_array((int)($saved['game_status'] ?? $saved['status'] ?? 2), [2, 6], true);
 }
 
 const VEHICLE_HOME_RADIUS = 400; // Spieleinheiten, zehn Meter

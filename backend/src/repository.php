@@ -250,6 +250,9 @@ function upsert_vehicles(PDO $pdo, $session_id, array $vehicles, ?bool &$leaders
             ? (int)$vehicle['status']
             : null;
         $effective = vehicle_effective_status($saved, $incomingStatus);
+        $returned = vehicle_returned($effective);
+        $unlocked = vehicle_lock_ends($saved, $effective);
+        if ($unlocked) $effective = ['status' => $effective['game_status'], 'override' => 0] + $effective;
         $row = [
             'name' => vehicle_call_sign((string)check_options('name', $saved, $vehicle, $gameId)),
             'type' => check_options('type', $saved, $vehicle, 'None'),
@@ -282,6 +285,11 @@ function upsert_vehicles(PDO $pdo, $session_id, array $vehicles, ?bool &$leaders
             $row['cancel_requested_at'], $row['home_x'], $row['home_y'],
         ]);
         $vehicleId = $saved ? (int)$saved['id'] : (int)$pdo->lastInsertId();
+        if ($unlocked) {
+            insert_game_command($pdo, (int)$session_id, 508, [(string)$gameId, 6, 0]);
+            record_vehicle_event_journal($pdo, $session_id, $vehicleId, 'vehicle_available', $row['name'] . ' ist auf der Wache und wieder in Dienst');
+            if ($changes !== null) $changes['commands'] = true;
+        }
         if ($cancelStep === 'release' || $cancelStep === 'resend') $returnedVehicleIds[] = $vehicleId;
         if ($cancelStep === 'resend') {
             insert_command($pdo, $session_id, 'unassign', [
@@ -312,8 +320,8 @@ function upsert_vehicles(PDO $pdo, $session_id, array $vehicles, ?bool &$leaders
                 $history->execute([$session_id, $vehicleId, $gameId, $row['name'], $status]);
             }
             if ($status === 8) $arrivedVehicleIds[] = $vehicleId;
-            if ($status === 1 || vehicle_returned($effective)) $clearedVehicleIds[] = $vehicleId;
-            if (vehicle_returned($effective)) $returnedVehicleIds[] = $vehicleId;
+            if ($status === 1 || $returned) $clearedVehicleIds[] = $vehicleId;
+            if ($returned) $returnedVehicleIds[] = $vehicleId;
             // 4 heißt an der Einsatzstelle, 7 und 8 liegen dahinter (Patient
             // aufgenommen, am Transportziel). Status 1 ist abgerückt: die
             // Zuordnung bleibt bestehen, die Arbeit vor Ort ist aber getan.

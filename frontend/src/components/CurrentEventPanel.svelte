@@ -33,7 +33,7 @@
   } from '../lib/classify';
   import { reservationAffectsCapacity } from '../lib/hospital-reservations';
   import { refreshState } from '../lib/polling';
-  import { createRouteCalculator, formatDistance, roadLocationLabel } from '../lib/routing';
+  import { createRouteCalculator, formatDistance, roadLocationLabel, routeStart, type RouteDistance } from '../lib/routing';
   import { buildSpeechRequestEntries } from '../lib/speech-requests';
   import {
     app,
@@ -141,12 +141,17 @@
       (currentEvent.game_event_id !== null && String(currentEvent.game_event_id).trim() !== ''),
   );
   const routeToEvent = $derived(currentEvent ? createRouteCalculator(currentEvent, app.routing) : null);
+  function distanceToEvent(vehicle: Vehicle): RouteDistance | null {
+    if (!routeToEvent || !hasMapPosition(vehicle)) return null;
+    const start = isElbstadt(app.modId) ? routeStart(vehicle) : vehicle;
+    return start && routeToEvent(start, vehicle);
+  }
   // Road distance stands in for travel time: the game reports no speeds. Units without a position go last.
   const nearestVehicles = $derived.by(() => {
     const meters = new Map(
       availableVehicles.map((vehicle) => [
         vehicle.id,
-        routeToEvent && hasMapPosition(vehicle) ? (routeToEvent(vehicle, vehicle)?.meters ?? Infinity) : Infinity,
+        distanceToEvent(vehicle)?.meters ?? Infinity,
       ]),
     );
     return [...availableVehicles].sort((a, b) => (meters.get(a.id) ?? Infinity) - (meters.get(b.id) ?? Infinity));
@@ -319,8 +324,7 @@
   }
 
   function distanceText(vehicle: Vehicle): string {
-    if (!routeToEvent || !hasMapPosition(vehicle)) return '';
-    return formatDistance(routeToEvent(vehicle, vehicle), false);
+    return formatDistance(distanceToEvent(vehicle), false);
   }
 
   function eventTime(): string {

@@ -814,6 +814,20 @@ test_case('Wirkstatus: Eine Sperre im Spiel endet erst mit der Freigabe', static
     expect_true(!vehicle_returned(vehicle_effective_status(['status' => 4, 'unavailable_override' => 0], 6)));
 });
 
+test_case('Wirkstatus: Eine unterwegs gesetzte Sperre endet auf der Wache, eine dort gesetzte bleibt', static function (): void {
+    $ends = static function (int $saved_game, int $incoming, int $level = 2): bool {
+        $saved = ['status' => 6, 'game_status' => $saved_game, 'unavailable_override' => $level];
+        return vehicle_lock_ends($saved, vehicle_effective_status($saved, $incoming));
+    };
+    expect_true($ends(1, 2));
+    expect_true($ends(4, 6), 'Der Adapter kann die kurze 2 mit der 6 zusammenfassen');
+    expect_true(!$ends(4, 1), 'Der Rückweg allein hebt nichts auf');
+    expect_true(!$ends(2, 6));
+    expect_true(!$ends(6, 2));
+    expect_true(!$ends(1, 2, 1), 'Ohne Sperre im Spiel endet die 6 schon mit Status 2');
+    expect_true(!vehicle_lock_ends(false, vehicle_effective_status(false, 2)));
+});
+
 test_case('Status von Hand: Standort und Einsatz entscheiden', static function (): void {
     $home = ['x' => 100, 'y' => 0, 'home_x' => 0, 'home_y' => 0, 'unavailable_override' => 0];
     expect_same(null, vehicle_status_blocker($home, 2, false));

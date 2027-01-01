@@ -9,7 +9,7 @@
   import { modeBlocker, possibleMode } from '../lib/crew-mode';
   import { isElbstadt } from '../lib/mod-brand';
   import { refreshState } from '../lib/polling';
-  import { createRouteCalculator, formatDistance, roadLocationLabel, type RouteDistance } from '../lib/routing';
+  import { createRouteCalculator, formatDistance, roadLocationLabel, routeStart, type RouteDistance } from '../lib/routing';
   import { app, canWrite, clearCurrentEvent, openVehicleMenu, showNotice } from '../lib/state.svelte';
   import { decodeEntities } from '../lib/text';
   import { canSendHome, cancelPending, statusCode } from '../lib/status';
@@ -115,7 +115,8 @@
 
   function distanceFor(v: Vehicle): RouteDistance | null {
     if (!hasMapPosition(v)) return null;
-    return routeToEvent(v, v);
+    const start = isElbstadt(app.modId) ? routeStart(v) : v;
+    return start && routeToEvent(start, v);
   }
 
   function distanceMeters(v: Vehicle): number | null {

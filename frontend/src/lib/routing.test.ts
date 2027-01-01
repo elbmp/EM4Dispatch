@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import type { Vehicle } from './types';
-import { formatDistance, nearestRoadSnap, parseRoutingConfig, roadLocation, roadLocationLabel, roadRoutePreview, routeDistance, usesDirectLine, validateRoutingNetwork, type RoutingConfig } from './routing';
+import { formatDistance, nearestRoadSnap, parseRoutingConfig, roadLocation, roadLocationLabel, roadRoutePreview, routeDistance, routeStart, usesDirectLine, validateRoutingNetwork, type RoutingConfig } from './routing';
 
 const landVehicle: Vehicle = {
   id: 1,
@@ -28,6 +28,15 @@ const graph: RoutingConfig = {
 };
 
 describe('Routing', () => {
+  it('rechnet auswärtige Fahrzeuge auf ihrer Wache ab der Zufahrt auf die Karte', () => {
+    const parked = (game_vehicle_id: string): Vehicle => ({ ...landVehicle, game_vehicle_id, x: -65500, y: 65500 });
+    expect(routeStart(parked('6_NEF_1'))!.x).toBeLessThan(-16000);
+    expect(routeStart(parked('7_NEF_1'))!.x).toBeGreaterThan(16000);
+    expect(routeStart(parked('Christoph_84'))).toBeNull();
+    const driving = { ...landVehicle, game_vehicle_id: '7_NEF_1', x: 500, y: 500 };
+    expect(routeStart(driving)).toBe(driving);
+  });
+
   it('folgt für Landfahrzeuge dem Straßengraphen', () => {
     const result = routeDistance({ x: 0, y: 0 }, { x: 1000, y: 1000 }, landVehicle, graph);
     expect(result).toEqual({ meters: 200, mode: 'road', fallback: false });
