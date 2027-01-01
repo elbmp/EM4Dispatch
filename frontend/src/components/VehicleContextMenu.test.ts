@@ -241,7 +241,7 @@ describe('Fahrzeugmenü von Elbstadt', () => {
     app.vehicles[0] = { ...app.vehicles[0], status: 2 };
     app.assignEvent = { id: 1000, game_event_id: '10', name: 'Wohnungsbrand', x: 0, y: 0, status: 'active', created_by: 'game' };
     const { unmount } = render(VehicleContextMenu);
-    await user.click(screen.getByRole('menuitem', { name: 'Für Einsatz 1000 vormerken' }));
+    await user.click(screen.getByRole('menuitem', { name: 'Für Einsatz 10 vormerken' }));
     expect(app.dispatchVehicleIds).toEqual([1]);
     expect(app.contextMenu).toBeNull();
     unmount();

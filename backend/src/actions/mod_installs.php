@@ -10,6 +10,8 @@ const HUB_RELEASES_REFRESH_SECONDS = 3600;
 // Unter diesem Namen führt die Statistik die Mod, siehe STATISTICS_MOD_ALIASES.
 const PUBLIC_STATS_MOD = 'ELBMP';
 const PUBLIC_STATS_DAYS = 30;
+// Der Hub meldet sich spätestens alle fünf Sekunden, solange das Spiel läuft.
+const PUBLIC_STATS_RUNNING_MINUTES = 3;
 
 // Steht auch so in schema.sql.
 function mod_install_tables(): array {
@@ -161,6 +163,8 @@ function public_stats(PDO $pdo, DateTimeImmutable $now): array {
         'rounds' => $one("SELECT COUNT(*) FROM stat_sessions WHERE started_at >= ? AND mod_id IN ($in)", [$from, ...$mods]),
         'alarms' => $one("SELECT COUNT(*) FROM stat_alarms a JOIN stat_sessions s ON s.session_id = a.session_id
             WHERE a.created_at >= ? AND s.mod_id IN ($in)", [$from, ...$mods]),
+        'running' => $one("SELECT COUNT(*) FROM sessions WHERE last_activity_at >= ? AND mod_id IN ($in)",
+            [$now->setTimezone(app_time_zone())->modify('-' . PUBLIC_STATS_RUNNING_MINUTES . ' minutes')->format('Y-m-d H:i:s'), ...$mods]),
     ];
 }
 

@@ -1,3 +1,4 @@
+import { eventNumber } from './event-number';
 import { focusWindow, inHub, tellHub } from './hub';
 import { modBrand } from './mod-brand';
 import { buildSpeechRequestEntries, isSpeechRequest, type SpeechRequestEntry } from './speech-requests';
@@ -66,7 +67,7 @@ window.addEventListener('hub-toast', (event) => {
 
 export function notifyNewIncidents(events: EventItem[]): void {
   if (!events.length) return;
-  const body = events.length === 1 ? events[0].name || `Einsatz ${events[0].id}` : `${events.length} neue Einsätze`;
+  const body = events.length === 1 ? events[0].name || `Einsatz ${eventNumber(events[0])}` : `${events.length} neue Einsätze`;
   show('Neuer Einsatz', body, events.length === 1 ? `incident-${events[0].id}` : 'new-incidents', () => {
     if (events.length === 1) openAssign(events[0]);
   });

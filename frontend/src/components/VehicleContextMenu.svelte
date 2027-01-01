@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { eventNumber } from '../lib/event-number';
   import FaIcon from './FaIcon.svelte';
   import { Check, CircleCheck, Construction, Crosshair, Hospital, Route, ShieldCheck, Undo2 } from '../lib/fontawesome-icons';
   import { api } from '../lib/api';
@@ -193,14 +194,14 @@
       <StatusBadge value={vehicle.status} alarmFrom={vehicle.alarm_from_status} />
       <span class="vehicle-title">
         <span class="name">{vehicle.name || vehicle.type || vehicle.game_vehicle_id}</span>
-        {#if currentEvent}<span class="assignment">{currentEvent.name || `Einsatz ${currentEvent.id}`}</span>{/if}
+        {#if currentEvent}<span class="assignment">{currentEvent.name || `Einsatz ${eventNumber(currentEvent)}`}</span>{/if}
         {#if vehicleLocation}<span class="assignment">{vehicleLocation}</span>{/if}
       </span>
     </div>
     {#if canToggleStage}
       <button class="item" role="menuitem" onclick={toggleStage}>
         <FaIcon icon={Check} size={14} />
-        {staged ? 'Vormerkung entfernen' : `Für Einsatz ${app.assignEvent?.id} vormerken`}
+        {staged ? 'Vormerkung entfernen' : `Für Einsatz ${app.assignEvent ? eventNumber(app.assignEvent) : ''} vormerken`}
       </button>
     {/if}
     <button class="item" role="menuitem" onclick={focus}>
@@ -229,7 +230,7 @@
           {#each reassignableEvents as event (event.id)}
             <button class="event-item" role="menuitem" disabled={reassigning || !canWrite()} onclick={() => void reassign(event.id)}>
               <span class="event-name">{event.name || 'Einsatz'}</span>
-              <small>Nr. {event.id}</small>
+              <small>Nr. {eventNumber(event)}</small>
             </button>
           {/each}
         </div>

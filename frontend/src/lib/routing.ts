@@ -689,6 +689,22 @@ export function offMapExit(target: Point, bounds: { min_x: number; max_x: number
   return target.x > bounds.max_x ? OFF_MAP_EXITS.east : null;
 }
 
+// Elbstadt: Auswärtige Fahrzeuge melden auf ihrer Wache alle denselben Parkpunkt weit außerhalb
+// der Karte. Gerechnet wird ab der Stelle, an der sie auf die Karte kommen.
+const OFF_MAP_PARKING = 60000;
+const OFF_MAP_ENTRIES: Record<string, Point> = {
+  '6': { x: -16284, y: -586 },
+  '7': { x: 16051, y: -6700 },
+  '11': { x: -5469, y: -16128 },
+  '31': { x: -701, y: 16185 },
+};
+
+/** Wo die Strecke eines Fahrzeugs beginnt, null bei unbekannter Herkunft. */
+export function routeStart(vehicle: Vehicle): Point | null {
+  if (Math.abs(Number(vehicle.x)) < OFF_MAP_PARKING && Math.abs(Number(vehicle.y)) < OFF_MAP_PARKING) return vehicle;
+  return OFF_MAP_ENTRIES[vehicle.game_vehicle_id.split('_')[0]] ?? null;
+}
+
 export function routeDistance(start: Point, end: Point, vehicle: Vehicle, config: RoutingConfig): RouteDistance | null {
   return createRouteCalculator(end, config)(start, vehicle);
 }

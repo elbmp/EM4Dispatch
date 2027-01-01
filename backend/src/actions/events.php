@@ -217,9 +217,10 @@ function action_events_reassign(PDO $pdo): void {
     }
 
     $pdo->beginTransaction();
-    $stmt = $pdo->prepare("SELECT id FROM events WHERE id = ? AND session_id = ? AND status = 'active' FOR UPDATE");
+    $stmt = $pdo->prepare("SELECT id, game_event_id FROM events WHERE id = ? AND session_id = ? AND status = 'active' FOR UPDATE");
     $stmt->execute([$event_id, $sid]);
-    if (!$stmt->fetchColumn()) {
+    $target = $stmt->fetch();
+    if (!$target) {
         $pdo->rollBack();
         respond_json(404, ['error' => 'Der ausgewählte Einsatz ist nicht mehr aktiv.']);
     }
@@ -253,13 +254,15 @@ function action_events_reassign(PDO $pdo): void {
     $vehicleLabel = trim((string)($vehicle['name'] ?? '')) ?: (string)$vehicle['game_vehicle_id'];
     record_event_journal($pdo, $sid, $event_id, 'dispatcher', 'vehicle_reassigned', $vehicleLabel . ' diesem Einsatz zugeordnet');
     if ($previous && (int)$previous['event_id'] !== $event_id) {
+        // Elbstadt zeigt die Nummer aus dem Spiel, siehe event-number.ts.
+        $number = in_array($session['mod_id'], ELBSTADT_MOD_IDS, true) && $target['game_event_id'] ? $target['game_event_id'] : $event_id;
         record_event_journal(
             $pdo,
             $sid,
             (int)$previous['event_id'],
             'dispatcher',
             'vehicle_reassigned',
-            $vehicleLabel . ' zu Einsatz #' . $event_id . ' umdisponiert'
+            $vehicleLabel . ' zu Einsatz #' . $number . ' umdisponiert'
         );
     }
     reconcile_event_leaders($pdo, $sid);

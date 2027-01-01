@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { eventNumber } from '../lib/event-number';
   import FaIcon from './FaIcon.svelte';
   import { ClipboardList, FileText, RadioTower, RefreshCw, Search, X } from '../lib/fontawesome-icons';
   import { onMount } from 'svelte';
@@ -25,7 +26,7 @@
 
   const filtered = $derived(
     events.filter((event) => {
-      const matchesText = `${event.name ?? ''} ${event.id}`
+      const matchesText = `${event.name ?? ''} ${eventNumber(event)}`
         .toLocaleLowerCase('de')
         .includes(query.trim().toLocaleLowerCase('de'));
       return matchesText && (status === 'all' || event.status === status);
@@ -191,7 +192,7 @@
                     onkeydown={(keyEvent) => onRecordKeydown(keyEvent, event.id)}
                   >
                     <td
-                      ><span class="record-title">{event.name || `Einsatz ${event.id}`}</span><small
+                      ><span class="record-title">{event.name || `Einsatz ${eventNumber(event)}`}</span><small
                         >{when(event.created_at)}</small
                       ></td
                     >
@@ -220,7 +221,7 @@
         {:else if record}
           <div class="record-head">
             <div>
-              <span class="eyebrow">Einsatz #{record.event.id}</span>
+              <span class="eyebrow">Einsatz #{eventNumber(record.event)}</span>
               <h3>{record.event.name || 'Ohne Bezeichnung'}</h3>
             </div>
             <span class="status {record.event.status}">{statusLabel(record.event.status)}</span>

@@ -814,6 +814,20 @@ test_case('Wirkstatus: Eine Sperre im Spiel endet erst mit der Freigabe', static
     expect_true(!vehicle_returned(vehicle_effective_status(['status' => 4, 'unavailable_override' => 0], 6)));
 });
 
+test_case('Wirkstatus: Eine unterwegs gesetzte Sperre endet auf der Wache, eine dort gesetzte bleibt', static function (): void {
+    $ends = static function (int $saved_game, int $incoming, int $level = 2): bool {
+        $saved = ['status' => 6, 'game_status' => $saved_game, 'unavailable_override' => $level];
+        return vehicle_lock_ends($saved, vehicle_effective_status($saved, $incoming));
+    };
+    expect_true($ends(1, 2));
+    expect_true($ends(4, 6), 'Der Adapter kann die kurze 2 mit der 6 zusammenfassen');
+    expect_true(!$ends(4, 1), 'Der Rückweg allein hebt nichts auf');
+    expect_true(!$ends(2, 6));
+    expect_true(!$ends(6, 2));
+    expect_true(!$ends(1, 2, 1), 'Ohne Sperre im Spiel endet die 6 schon mit Status 2');
+    expect_true(!vehicle_lock_ends(false, vehicle_effective_status(false, 2)));
+});
+
 test_case('Status von Hand: Standort und Einsatz entscheiden', static function (): void {
     $home = ['x' => 100, 'y' => 0, 'home_x' => 0, 'home_y' => 0, 'unavailable_override' => 0];
     expect_same(null, vehicle_status_blocker($home, 2, false));
@@ -995,9 +1009,20 @@ test_case('Changelog: jeder Abschnitt der Datei hat Datum, Titel und Text, neues
 test_case('Changelog: private Kanäle und andere Mods bleiben draußen', static function (): void {
     $pdo = mod_test_db();
     expect_same([], elbstadt_changelog($pdo));
+    expect_same([], elbstadt_betas($pdo, []));
     $pdo->exec("UPDATE mod_channels SET mod_id = 'AUBPlus'");
     $pdo->exec("UPDATE mod_versions SET mod_id = 'AUBPlus'");
     expect_same(['1.1', '1.0'], array_column(elbstadt_changelog($pdo), 'version'));
+});
+
+test_case('Changelog: Betas stehen getrennt, aber nur die neueren als die öffentliche Version', static function (): void {
+    $pdo = mod_test_db();
+    $pdo->exec("UPDATE mod_channels SET mod_id = 'AUBPlus'");
+    $pdo->exec("UPDATE mod_versions SET mod_id = 'AUBPlus'");
+    $betas = static fn(): array => array_column(elbstadt_betas($pdo, elbstadt_changelog($pdo)), 'version');
+    expect_same(['1.3-test'], $betas(), 'Zurückgezogene und Entwürfe fehlen');
+    $pdo->exec("UPDATE mod_versions SET published_at = '2026-11-10 10:00:00' WHERE version = '1.3-test'");
+    expect_same([], $betas(), 'Ältere kommen über den Verlauf des öffentlichen Kanals');
 });
 
 test_case('Mod-Download: Pfade aus dem Manifest bleiben im Mod-Ordner', static function (): void {
@@ -1401,6 +1426,8 @@ test_case('Mod-Download: Zähler je Tag und die Downloads des Hubs von GitHub', 
     $pdo->exec('CREATE TABLE stat_sessions (session_id INT, mod_id TEXT, started_at TEXT)');
     $pdo->exec('CREATE TABLE stat_events (event_id INT, session_id INT, created_at TEXT)');
     $pdo->exec('CREATE TABLE stat_alarms (alarm_id INT, session_id INT, created_at TEXT)');
+    $pdo->exec('CREATE TABLE sessions (id INT, mod_id TEXT, last_activity_at TEXT)');
+    $pdo->exec("INSERT INTO sessions VALUES (1, 'AUBPlus', '2026-12-30 00:29:00'), (2, 'AUBMP', '2026-12-30 00:29:00'), (3, 'AUBPlus', '2026-12-30 00:20:00')");
     $pdo->exec("INSERT INTO stat_sessions VALUES (1, 'AUBPlus', '2026-12-29 20:00:00'), (2, 'AUBMP', '2026-12-29 20:00:00')");
     $pdo->exec("INSERT INTO stat_events VALUES (1, 1, '2026-12-29 21:00:00'), (2, 2, '2026-12-29 21:00:00'), (3, 1, '2026-10-01 21:00:00')");
     $pdo->exec("INSERT INTO stat_alarms VALUES (1, 1, '2026-12-29 21:00:00'), (2, 2, '2026-12-29 21:00:00')");
@@ -1431,6 +1458,7 @@ test_case('Mod-Download: Zähler je Tag und die Downloads des Hubs von GitHub', 
     expect_same(30, count($public['days']));
     expect_same(['day' => '2026-12-29', 'events' => 1], $public['days'][28], 'Nur Runden mit Elbstadt');
     expect_same([1, 1], [$public['rounds'], $public['alarms']]);
+    expect_same(1, $public['running'], 'Nur Elbstadt, und nur wer sich gerade erst gemeldet hat');
 });
 
 test_case('Mod-Download: Aufräumjob packt den Speicher und verliert dabei nichts', static function (): void {

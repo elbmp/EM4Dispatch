@@ -515,12 +515,28 @@ function elbstadt_changelog(PDO $pdo): array {
     return $entries;
 }
 
+// Betas von Elbstadt, die neuer sind als alles Öffentliche, neueste zuerst. Die Hinweise
+// darf jeder lesen, zum Herunterladen braucht es weiter den Zugang zum Kanal.
+function elbstadt_betas(PDO $pdo, array $public): array {
+    $ids = implode(',', array_fill(0, count(ELBSTADT_MOD_IDS), '?'));
+    $stmt = $pdo->prepare("SELECT v.version, v.notes, v.published_at, c.name AS channel
+        FROM mod_versions v JOIN mod_channels c ON c.id = v.channel_id
+        WHERE v.mod_id IN ($ids) AND v.status = 'published' AND c.is_public = 0 AND v.published_at > ?
+        ORDER BY v.published_at DESC, v.id DESC");
+    $stmt->execute([...ELBSTADT_MOD_IDS, $public[0]['published_at'] ?? '']);
+    $entries = [];
+    foreach ($stmt->fetchAll(PDO::FETCH_ASSOC) as $v) if (trim((string)$v['notes']) !== '') $entries[(string)$v['version']] ??= $v;
+    return array_values($entries);
+}
+
 function action_changelog(PDO $pdo): void {
     // Die Startseite von Elbstadt liegt auf einer anderen Domain und liest das im Browser.
     header('Access-Control-Allow-Origin: *');
+    $mod = elbstadt_changelog($pdo);
     respond_json(200, [
         'dispatch' => dispatch_changelog((string)file_get_contents(__DIR__ . '/../../changelog.md')),
-        'mod' => elbstadt_changelog($pdo),
+        'mod' => $mod,
+        'beta' => elbstadt_betas($pdo, $mod),
     ]);
 }
 

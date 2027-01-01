@@ -1,3 +1,4 @@
+import { eventNumber } from './event-number';
 import { api } from './api';
 import { refreshState } from './polling';
 import { app, showNotice } from './state.svelte';
@@ -14,7 +15,7 @@ export function canReassign(vehicle: Vehicle): boolean {
 export async function reassignVehicle(vehicle: Vehicle, eventId: number): Promise<void> {
   await api('events_reassign', { vehicle_id: vehicle.id, event_id: eventId });
   const target = app.events.find((event) => event.id === eventId);
-  showNotice(`${vehicle.name || vehicle.game_vehicle_id} ist jetzt ${target?.name || `Einsatz ${eventId}`} zugeordnet`);
+  showNotice(`${vehicle.name || vehicle.game_vehicle_id} ist jetzt ${target?.name || `Einsatz ${target ? eventNumber(target) : eventId}`} zugeordnet`);
 }
 
 export function startReassignDrag(event: DragEvent, vehicle: Vehicle): void {
