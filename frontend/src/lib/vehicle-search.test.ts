@@ -8,16 +8,16 @@ const vehicle = (id: number, name: string, type: string): Vehicle => ({
 
 describe('matchesTerms', () => {
   it('findet Fahrzeuge von Elbstadt über ihre Art', () => {
-    const dlk = { ...vehicle(1, '1-DLK-1', '7'), name: '01/30-01' };
+    const dlk = { ...vehicle(1, '1-DLK-1', '7'), name: '01-30-01' };
     for (const query of ['dlk', 'drehleiter', 'dlk 01/30', '30-01']) expect(matchesTerms(dlk, searchTerms(query)), query).toBe(true);
-    expect(matchesTerms({ ...vehicle(2, '4-ORGL-1', '7'), name: '97/08-01' }, ['orgl'])).toBe(true);
+    expect(matchesTerms({ ...vehicle(2, '4-ORGL-1', '7'), name: '97-08-01' }, ['orgl'])).toBe(true);
     expect(matchesTerms(dlk, ['hlf'])).toBe(false);
     expect(matchesTerms(vehicle(3, '1-DLK-1', '7'), ['drehleiter'])).toBe(false);
   });
 
   it('zeigt bei ITW keine Einsatzleitwagen', () => {
-    const elw = { ...vehicle(1, '1-ELW-1', '7'), name: '01/11-01' };
-    const itw = { ...vehicle(2, '42-ITW-1', '7'), name: '42/86-01' };
+    const elw = { ...vehicle(1, '1-ELW-1', '7'), name: '01-11-01' };
+    const itw = { ...vehicle(2, '42-ITW-1', '7'), name: '42-86-01' };
     expect(matchesTerms(elw, ['itw'])).toBe(false);
     expect(matchesTerms(itw, ['itw'])).toBe(true);
     for (const query of ['elw', 'einsatzleitwagen', 'leitw']) expect(matchesTerms(elw, [query]), query).toBe(true);

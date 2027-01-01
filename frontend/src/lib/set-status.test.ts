@@ -6,7 +6,7 @@ import type { Vehicle } from './types';
 vi.mock('./api', () => ({ api: vi.fn().mockResolvedValue({ ok: true }) }));
 
 const vehicle = (extra: Partial<Vehicle> = {}): Vehicle => ({
-  id: 1, game_vehicle_id: '1_RTW_1', name: '01/83-01', type: 'RTW', modes: null, x: 5000, y: 0, status: 4, assigned_player_id: null, home_x: 0, home_y: 0, ...extra,
+  id: 1, game_vehicle_id: '1_RTW_1', name: '01-83-01', type: 'RTW', modes: null, x: 5000, y: 0, status: 4, assigned_player_id: null, home_x: 0, home_y: 0, ...extra,
 });
 
 describe('Status von Hand', () => {
@@ -39,7 +39,7 @@ describe('Antwort des Spiels', () => {
 
   const refused = (updated_at: string) => ({
     id: 9, type: 'vehicle' as const, entity_id: '1_RTW_1', event_id: null, message: 'Status abgelehnt',
-    long_message: 'Status 1 für 01/83-01 nicht übernommen: Patient an Bord', state: 'disabled' as const, updated_at,
+    long_message: 'Status 1 für 01-83-01 nicht übernommen: Patient an Bord', state: 'disabled' as const, updated_at,
   });
 
   it('zeigt den Grund, aber keine alte Ablehnung', async () => {
@@ -49,7 +49,7 @@ describe('Antwort des Spiels', () => {
     expect(app.notices).toHaveLength(0);
     app.logs = [refused('12:00:05')];
     vi.advanceTimersByTime(500);
-    expect(app.notices.at(-1)).toMatchObject({ kind: 'error', message: 'Status 1 für 01/83-01 nicht übernommen: Patient an Bord' });
+    expect(app.notices.at(-1)).toMatchObject({ kind: 'error', message: 'Status 1 für 01-83-01 nicht übernommen: Patient an Bord' });
   });
 
   it('bleibt still, wenn der Status kommt, und meldet eine fehlende Antwort', async () => {

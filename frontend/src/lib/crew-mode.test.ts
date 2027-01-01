@@ -11,13 +11,13 @@ const GWW = 'Mit Taucher,Ohne Taucher';
 function fleet(status: Record<string, number> = {}): Vehicle[] {
   const s = (id: string, normal = 2) => status[id] ?? normal;
   return [
-    car(1, '2_RW_1', '02/52-01', s('2_RW_1'), RW),
-    car(2, '2_TLF_1', '02/25-01', s('2_TLF_1')),
-    car(3, '2_RTW_5', '02/85-01', s('2_RTW_5')),
-    car(4, '3_GWW_1', '03/58-01', s('3_GWW_1'), GWW),
-    car(5, '3_HLF_1', '03/48-01', s('3_HLF_1')),
-    car(6, '2_ITW_9', '02/86-01', s('2_ITW_9', 6)),
-    car(7, '41_RTW_9', '64/83-09', s('41_RTW_9', 6)),
+    car(1, '2_RW_1', '02-52-01', s('2_RW_1'), RW),
+    car(2, '2_TLF_1', '02-25-01', s('2_TLF_1')),
+    car(3, '2_RTW_5', '02-85-01', s('2_RTW_5')),
+    car(4, '3_GWW_1', '03-58-01', s('3_GWW_1'), GWW),
+    car(5, '3_HLF_1', '03-48-01', s('3_HLF_1')),
+    car(6, '2_ITW_9', '02-86-01', s('2_ITW_9', 6)),
+    car(7, '41_RTW_9', '64-83-09', s('41_RTW_9', 6)),
   ];
 }
 
@@ -30,9 +30,9 @@ describe('modeBlocker', () => {
 
   it('sperrt die Springer, die woanders mitfahren', () => {
     const all = fleet({ '2_TLF_1': 4, '3_HLF_1': 3 });
-    expect(modeBlocker(all[0], 'Mit Angriffstrupp', all, [])).toBe('Die Springer sind mit 02/25-01 unterwegs');
+    expect(modeBlocker(all[0], 'Mit Angriffstrupp', all, [])).toBe('Die Springer sind mit 02-25-01 unterwegs');
     expect(modeBlocker(all[0], 'Ohne Angriffstrupp', all, [])).toBe('');
-    expect(modeBlocker(all[3], 'Mit Taucher', all, [])).toBe('Die Taucher sind mit 03/48-01 unterwegs');
+    expect(modeBlocker(all[3], 'Mit Taucher', all, [])).toBe('Die Taucher sind mit 03-48-01 unterwegs');
   });
 
   it('sperrt nichts, solange die Alarmstufe erhöht ist', () => {
@@ -51,8 +51,8 @@ describe('modeBlocker', () => {
     const all = fleet({ '2_RW_1': 1 });
     expect(modeBlocker(all[0], 'Mit Angriffstrupp', all, [])).toContain('Unterwegs');
     expect(modeBlocker(all[0], 'Ohne Angriffstrupp', all, [])).toContain('Unterwegs');
-    expect(modeBlocker(car(8, '42_ITW_1', '04/87-01', 1), 'Mit Notarzt', all, [])).toBe('');
-    expect(modeBlocker(car(9, '2_WLF_K_1', '02/67-01', 1), 'AB-Rüst', all, [])).toBe('');
+    expect(modeBlocker(car(8, '42_ITW_1', '04-87-01', 1), 'Mit Notarzt', all, [])).toBe('');
+    expect(modeBlocker(car(9, '2_WLF_K_1', '02-67-01', 1), 'AB-Rüst', all, [])).toBe('');
   });
 });
 

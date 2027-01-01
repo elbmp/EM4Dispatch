@@ -14,7 +14,8 @@ export interface CountPick {
 }
 
 export function searchTerms(text: string): string[] {
-  return text.trim().toLocaleLowerCase('de').split(/\s+/).filter(Boolean);
+  // Bis V0.7.1 schrieb Elbstadt 64/83-01, so tippen es viele noch.
+  return text.replace(/\b(\d\d)\/(?=\d\d)/g, '$1-').trim().toLocaleLowerCase('de').split(/\s+/).filter(Boolean);
 }
 
 // Die Rufnamen von Elbstadt sind reine Zahlen, dort findet die Suche das Fahrzeug auch über seine Art.

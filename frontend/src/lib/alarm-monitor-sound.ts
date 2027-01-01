@@ -286,9 +286,9 @@ export function playMonitorCall(settings: MonitorSoundSettings, modId: string | 
 export function testMonitorAlarm(settings: MonitorSoundSettings, modId: string | null): boolean {
   return playMonitorAlarm(
     [
-      { gameVehicleId: '1_HLF_1', displayName: isElbstadt(modId) ? '01/48-01' : '1-HLF-1' },
+      { gameVehicleId: '1_HLF_1', displayName: isElbstadt(modId) ? '01-48-01' : '1-HLF-1' },
       isElbstadt(modId)
-        ? { gameVehicleId: '1_RTW_1', displayName: '01/83-01' }
+        ? { gameVehicleId: '1_RTW_1', displayName: '01-83-01' }
         : { gameVehicleId: '1_RTW_A', displayName: '1-RTW-A' },
     ],
     settings,

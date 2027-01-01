@@ -4,6 +4,11 @@ Der Hub und die Startseite von Elbstadt zeigen diese Abschnitte, ausgeliefert ü
 `adapter.php/v1/changelog`. Neue Einträge kommen nach oben, mit dem Tag, an dem sie live
 gehen, und einem kurzen Titel in der Überschrift.
 
+## 2027-01-01 Rufnamen
+
+### Geändert
+- Elbstadt: Rufnamen stehen jetzt mit Bindestrich, also 64-83-01 statt 64/83-01. Die Suche findet beide Schreibweisen.
+
 ## 2026-12-31 Karte, Kliniken und Wetter
 
 ### Neu
@@ -25,7 +30,7 @@ gehen, und einem kurzen Titel in der Überschrift.
 ### Neu
 - Elbstadt: Die Kampfmittelbeseitigung gehört ab der nächsten Version der Mod zur Polizei. Du alarmierst sie wie die Stadtwerke über die Suche, mit dem ganzen Namen oder mit KMB. Einen Status meldet sie nicht.
 - Elbstadt: Verlegungen heißen ab der nächsten Version der Mod Notfallverlegung oder Intensivverlegung. Bei der Intensivverlegung muss ein Notarzt mit.
-- Elbstadt: VLF 01/49-01 und KdoW 99/01-01 haben ihr Bild. Die Stimme Thorsten sagt beide an.
+- Elbstadt: VLF 01-49-01 und KdoW 99-01-01 haben ihr Bild. Die Stimme Thorsten sagt beide an.
 - Elbstadt: Busbahnhof, Tankstelle und die Betriebsfeuerwehr stehen auf dem Stadtplan.
 
 ### Behoben
@@ -38,7 +43,7 @@ gehen, und einem kurzen Titel in der Überschrift.
 - Die Fahrzeugsuche kennt auch die Fahrzeugart. "HLF" oder "Drehleiter" findet alle passenden Fahrzeuge.
 - In den Anzeigeeinstellungen lässt sich abschalten, dass die Karte beim Öffnen eines Einsatzes dorthin springt.
 - Der Alarmmonitor meldet eine Sprechaufforderung mit einem kurzen Ton.
-- Elbstadt: Die Stimme Thorsten sagt auch die Nummern an, die mit der nächsten Version kommen: TLF 25, KLF 49, B-Dienst 99/03-01 und RTW 02/85-01.
+- Elbstadt: Die Stimme Thorsten sagt auch die Nummern an, die mit der nächsten Version kommen: TLF 25, KLF 49, B-Dienst 99-03-01 und RTW 02-85-01.
 - Elbstadt: Neues Fahrzeugmenü. Ist ein Einsatz offen, merkt ein Klick auf das Fahrzeug es vor, ein zweiter nimmt es zurück. Alles Weitere steht im Menü der rechten Maustaste.
 - Elbstadt: Fahrzeuge in Status 3 und 4 lassen sich auf einen anderen Einsatz ziehen. Über die rechte Maustaste öffnet sich dafür ein Fenster mit Suche, der nächste Einsatz steht oben.
 - Elbstadt: Externe Wachen stehen je Bereich in einer Gruppe. Der GW-RH steht bei der Feuerwehr.

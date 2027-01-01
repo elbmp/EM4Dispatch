@@ -25,7 +25,7 @@ beforeEach(() => {
 afterEach(() => cleanup());
 
 describe('Fahrzeugtyp hinter dem Rufnamen', () => {
-  it.each([['ELBMP', '41/82-01', 'NEF'], ['AUBMP', '4-NEF-A', undefined]])('%s zeigt bei %s: %s', async (modId, name, type) => {
+  it.each([['ELBMP', '41-82-01', 'NEF'], ['AUBMP', '4-NEF-A', undefined]])('%s zeigt bei %s: %s', async (modId, name, type) => {
     app.modId = modId;
     // Auch ein Typ in Buchstaben bleibt in der AUBMP unsichtbar.
     app.vehicles = [{ ...transport(1, 'A'), game_vehicle_id: '41_NEF_1', name, type: 'NEF' }];
@@ -180,10 +180,10 @@ describe('Statusbadge mit Spielstatus und Sprechaufforderung', () => {
 describe('Fahrzeugmenü von Elbstadt', () => {
   const event = { id: 9, game_event_id: '9', name: 'Brand', x: 0, y: 0, status: 'active' as const, created_by: 'game' as const };
   const fleet = () => [
-    { ...fireVehicle(1, 1, 'HLF', 2), name: '01/48-01' },
-    { ...fireVehicle(2, 1, 'DLK', 4), name: '01/30-01' },
-    { ...fireVehicle(3, 11, 'HLF', 2), name: '11/48-01' },
-    { ...fireVehicle(4, 31, 'HLF', 2), name: '31/48-01' },
+    { ...fireVehicle(1, 1, 'HLF', 2), name: '01-48-01' },
+    { ...fireVehicle(2, 1, 'DLK', 4), name: '01-30-01' },
+    { ...fireVehicle(3, 11, 'HLF', 2), name: '11-48-01' },
+    { ...fireVehicle(4, 31, 'HLF', 2), name: '31-48-01' },
   ];
 
   it('merkt mit einem Klick auf die Zeile vor und nimmt es mit dem nächsten zurück', async () => {
@@ -192,7 +192,7 @@ describe('Fahrzeugmenü von Elbstadt', () => {
     app.vehicles = fleet();
     app.assignEvent = event;
     const { container } = render(VehiclesPanel);
-    const row = screen.getByRole('button', { name: '01/48-01 HLF, Status 2, für Einsatz 9 vormerken' });
+    const row = screen.getByRole('button', { name: '01-48-01 HLF, Status 2, für Einsatz 9 vormerken' });
 
     await user.click(row);
     expect(app.dispatchVehicleIds).toEqual([1]);
@@ -209,12 +209,12 @@ describe('Fahrzeugmenü von Elbstadt', () => {
     app.vehicles = fleet();
     app.assignEvent = event;
     render(VehiclesPanel);
-    await user.click(screen.getByRole('button', { name: '01/30-01 DLK, Status 4, auf Karte zeigen' }));
+    await user.click(screen.getByRole('button', { name: '01-30-01 DLK, Status 4, auf Karte zeigen' }));
     expect(app.dispatchVehicleIds).toEqual([]);
     expect(app.highlightedVehicleId).toBe(2);
 
     app.assignEvent = null;
-    await user.click(await screen.findByRole('button', { name: '01/48-01 HLF, Status 2, auf Karte zeigen' }));
+    await user.click(await screen.findByRole('button', { name: '01-48-01 HLF, Status 2, auf Karte zeigen' }));
     expect(app.dispatchVehicleIds).toEqual([]);
   });
 
@@ -235,8 +235,8 @@ describe('Fahrzeugmenü von Elbstadt', () => {
     app.lastSuccessfulSync = Date.now();
     app.vehicles = fleet();
     render(VehiclesPanel);
-    expect(screen.getByText('01/30-01').closest('.row')?.getAttribute('draggable')).toBe('true');
-    expect(screen.getByText('01/48-01').closest('.row')?.getAttribute('draggable')).toBeNull();
+    expect(screen.getByText('01-30-01').closest('.row')?.getAttribute('draggable')).toBe('true');
+    expect(screen.getByText('01-48-01').closest('.row')?.getAttribute('draggable')).toBeNull();
   });
 
   it('lässt die AUBMP, wie sie war', async () => {

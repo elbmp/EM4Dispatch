@@ -15,6 +15,11 @@ function valid_vehicle_lanes($lanes): bool {
     return is_string($lanes) && preg_match('/^[0-3]{2}$/', $lanes) === 1;
 }
 
+// Elbstadt schickt bis V0.7.1 noch 64/83-01.
+function vehicle_call_sign(string $name): string {
+    return preg_replace('~^(\d\d)/(\d\d-\d\d)$~', '$1-$2', trim($name)) ?? $name;
+}
+
 // Der Modus, auf dem das Fahrzeug im Spiel steht (geladener AB, Besatzung des ITW).
 // Leer heißt ohne, etwa ein WLF ohne Container. Fehlt das Feld, gilt der letzte Stand.
 function vehicle_mode($saved, array $vehicle): ?string {

@@ -46,7 +46,7 @@ Fehlt einer Stimme ein Rufname, bleibt nur das betroffene Fahrzeug stumm.
 `tts-thorsten/` spricht die freie Stimme Thorsten-Voice (CC0,
 https://github.com/thorstenMueller/Thorsten-Voice) über Piper, ohne Dienst und
 ohne Schlüssel. Sie nennt die Fahrzeuge von Elbstadt nach OPTA, also
-„vierundsechzig, zweiundachtzig, eins“ für 64/82-01. Deren Aufnahmen
+„vierundsechzig, zweiundachtzig, eins“ für 64-82-01. Deren Aufnahmen
 heißen nach dem Rufnamen (`01_48_01.mp3`), weil die AUBMP dieselben IDs hat.
 Das Modell `de_DE-thorsten-high` liegt unter
 https://huggingface.co/rhasspy/piper-voices.

@@ -158,9 +158,9 @@ describe('Aktueller Einsatz', () => {
   it('bietet in Elbstadt nur Springer an, die frei sind', async () => {
     const base = app.vehicles[0];
     const fleet = (tlf: number, rw = 2) => [
-      { ...base, game_vehicle_id: '2_RW_1', name: '02/52-01', type: '7', status: rw, modes: 'Mit Angriffstrupp,Ohne Angriffstrupp', mode: null },
-      { ...base, id: 51, game_vehicle_id: '2_TLF_1', name: '02/25-01', status: tlf, modes: null },
-      { ...base, id: 52, game_vehicle_id: '2_ITW_9', name: '02/86-01', status: 6, modes: null },
+      { ...base, game_vehicle_id: '2_RW_1', name: '02-52-01', type: '7', status: rw, modes: 'Mit Angriffstrupp,Ohne Angriffstrupp', mode: null },
+      { ...base, id: 51, game_vehicle_id: '2_TLF_1', name: '02-25-01', status: tlf, modes: null },
+      { ...base, id: 52, game_vehicle_id: '2_ITW_9', name: '02-86-01', status: 6, modes: null },
     ];
     app.assignments = [];
     app.dispatchVehicleIds = [4];
@@ -176,7 +176,7 @@ describe('Aktueller Einsatz', () => {
     app.modId = 'AUBPlus';
     await waitFor(() => expect(mode().value).toBe('Ohne Angriffstrupp'));
     expect(free()).toEqual([false, true]);
-    expect(mode().dataset.tooltip).toBe('Die Springer sind mit 02/25-01 unterwegs');
+    expect(mode().dataset.tooltip).toBe('Die Springer sind mit 02-25-01 unterwegs');
 
     app.vehicles = fleet(2);
     await waitFor(() => expect(mode().value).toBe('Mit Angriffstrupp'));

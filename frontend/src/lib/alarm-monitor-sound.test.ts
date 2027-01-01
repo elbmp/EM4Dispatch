@@ -148,14 +148,14 @@ describe('Alarmmonitor-Stimme', () => {
 
   it('sagt mit Thorsten den OPTA-Rufnamen, wenn das Fahrzeug so heißt', () => {
     const datei = (name: string) => [`./sounds/monitor/tts-thorsten/callsigns/${name}.mp3`];
-    expect(monitorVehicleSpeechSources('1_HLF_1', 'thorsten', '01/46-01')).toEqual(datei('01_46_01'));
+    expect(monitorVehicleSpeechSources('1_HLF_1', 'thorsten', '01-46-01')).toEqual(datei('01_46_01'));
     expect(monitorVehicleSpeechSources('VA99_KLF_1', 'thorsten', 'VAW 48')).toEqual(datei('vaw_48'));
-    expect(monitorVehicleSpeechSources('1_VLF_1', 'thorsten', '01/49-01')).toEqual(datei('01_49_01'));
-    expect(monitorVehicleSpeechSources('1_KDOW_1', 'thorsten', '99/01-01')).toEqual(datei('99_01_01'));
-    expect(monitorVehicleSpeechSources('41_NEF_1', 'thorsten', '64/82-01')).toEqual(datei('64_82_01'));
+    expect(monitorVehicleSpeechSources('1_VLF_1', 'thorsten', '01-49-01')).toEqual(datei('01_49_01'));
+    expect(monitorVehicleSpeechSources('1_KDOW_1', 'thorsten', '99-01-01')).toEqual(datei('99_01_01'));
+    expect(monitorVehicleSpeechSources('41_NEF_1', 'thorsten', '64-82-01')).toEqual(datei('64_82_01'));
     expect(monitorVehicleSpeechSources('1_HLF_1', 'thorsten', '1-HLF-1')).toEqual(datei('1_hlf_1'));
-    expect(monitorVehicleSpeechSources('1_RTW_1', 'thorsten', '01/83-01')).toEqual(datei('1_rtw_1'));
-    expect(monitorVehicleSpeechSources('1_HLF_1', 'konrad', '01/46-01')).toEqual(['./sounds/monitor/tts-konrad/callsigns/1_hlf_1.mp3']);
+    expect(monitorVehicleSpeechSources('1_RTW_1', 'thorsten', '01-83-01')).toEqual(datei('1_rtw_1'));
+    expect(monitorVehicleSpeechSources('1_HLF_1', 'konrad', '01-46-01')).toEqual(['./sounds/monitor/tts-konrad/callsigns/1_hlf_1.mp3']);
   });
 
   it('kündigt das getauschte 2-TLF-1 und 4-VLF-1 an', () => {
