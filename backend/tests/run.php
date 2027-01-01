@@ -995,9 +995,20 @@ test_case('Changelog: jeder Abschnitt der Datei hat Datum, Titel und Text, neues
 test_case('Changelog: private Kanäle und andere Mods bleiben draußen', static function (): void {
     $pdo = mod_test_db();
     expect_same([], elbstadt_changelog($pdo));
+    expect_same([], elbstadt_betas($pdo, []));
     $pdo->exec("UPDATE mod_channels SET mod_id = 'AUBPlus'");
     $pdo->exec("UPDATE mod_versions SET mod_id = 'AUBPlus'");
     expect_same(['1.1', '1.0'], array_column(elbstadt_changelog($pdo), 'version'));
+});
+
+test_case('Changelog: Betas stehen getrennt, aber nur die neueren als die öffentliche Version', static function (): void {
+    $pdo = mod_test_db();
+    $pdo->exec("UPDATE mod_channels SET mod_id = 'AUBPlus'");
+    $pdo->exec("UPDATE mod_versions SET mod_id = 'AUBPlus'");
+    $betas = static fn(): array => array_column(elbstadt_betas($pdo, elbstadt_changelog($pdo)), 'version');
+    expect_same(['1.3-test'], $betas(), 'Zurückgezogene und Entwürfe fehlen');
+    $pdo->exec("UPDATE mod_versions SET published_at = '2026-11-10 10:00:00' WHERE version = '1.3-test'");
+    expect_same([], $betas(), 'Ältere kommen über den Verlauf des öffentlichen Kanals');
 });
 
 test_case('Mod-Download: Pfade aus dem Manifest bleiben im Mod-Ordner', static function (): void {
