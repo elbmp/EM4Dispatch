@@ -260,6 +260,12 @@ export interface StatisticsVehicleStatus {
   created_at: string;
 }
 
+export interface StatisticsAlarmLevel {
+  level: string;
+  active: number;
+  created_at: string;
+}
+
 export interface SessionStatisticsResponse {
   session: {
     token: string;
@@ -272,6 +278,8 @@ export interface SessionStatisticsResponse {
   events: StatisticsEvent[];
   dispatches: StatisticsDispatch[];
   status_history: StatisticsVehicleStatus[];
+  // Nur bei Elbstadt.
+  alarm_levels?: StatisticsAlarmLevel[] | null;
   log_count: number;
 }
 

@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import type { SessionStatisticsResponse } from './types';
-import { buildSessionStatistics, formatStatisticDuration } from './statistics';
+import { buildSessionStatistics, formatStatisticDuration, paint } from './statistics';
 
 describe('Session-Statistik', () => {
   it('fasst Einsätze und Alarmierungen für die Übersicht zusammen', () => {
@@ -79,6 +79,36 @@ describe('Session-Statistik', () => {
     expect(model.dispatchCount).toBe(7);
   });
 
+  it('rechnet aus, welchen Anteil der Spieldauer eine Alarmstufe galt', () => {
+    const row = (level: string, active: number, time: string) => ({ level, active, created_at: `2026-08-09 ${time}` });
+    const data: SessionStatisticsResponse = {
+      session: { token: 'stufe', created_at: '2026-08-09 12:00:00', generated_at: '2026-08-09 14:00:00' },
+      events: [],
+      dispatches: [],
+      status_history: [],
+      log_count: 0,
+    };
+
+    expect(buildSessionStatistics(data).alarmLevels).toEqual([]);
+    expect(buildSessionStatistics({ ...data, alarm_levels: [] }).alarmLevels.map((item) => item.value)).toEqual([0, 0, 0]);
+
+    const model = buildSessionStatistics({
+      ...data,
+      alarm_levels: [
+        row('alarm-level', 1, '12:10:00'),
+        row('ambulance-shortage', 1, '12:30:00'),
+        row('alarm-level', 0, '12:40:00'),
+        row('alarm-level', 1, '13:54:00'),
+        row('ambulance-shortage', 0, '12:42:00'),
+      ],
+    });
+    expect(model.alarmLevels.map((item) => [item.label, item.value, item.durationMs / 60_000])).toEqual([
+      ['Alarmstufe', 30, 36],
+      ['Rettungsmittelknappheit', 10, 12],
+      ['Notarztreduzierung', 0, 0],
+    ]);
+  });
+
   it('teilt kurze Sitzungen in mehrere Zeitfenster auf', () => {
     const data: SessionStatisticsResponse = {
       session: { token: 'kurz', created_at: '2026-08-09 20:17:00', generated_at: '2026-08-09 20:47:00' },
@@ -97,5 +127,19 @@ describe('Session-Statistik', () => {
     expect(model.timeline).toHaveLength(6);
     expect(model.timeline.map((item) => item.label)).toEqual(['20:17', '20:22', '20:27', '20:32', '20:37', '20:42']);
     expect(model.timeline.map((item) => item.value)).toEqual([1, 0, 1, 0, 0, 1]);
+  });
+});
+
+describe('paint', () => {
+  it('nimmt die Farbe der Ansicht nur bei Elbstadt, sonst den festen Wert', () => {
+    const root = document.documentElement;
+    root.style.setProperty('--cat-fire', '#c80000');
+    expect(paint('var(--cat-fire, #e8524a)')).toBe('#e8524a');
+    root.dataset.brand = 'elbstadt';
+    expect(paint('var(--cat-fire, #e8524a)')).toBe('#c80000');
+    expect(paint('var(--cat-info, #7c8ea3)')).toBe('#7c8ea3');
+    expect(paint('#9aa0a6')).toBe('#9aa0a6');
+    delete root.dataset.brand;
+    root.style.removeProperty('--cat-fire');
   });
 });

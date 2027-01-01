@@ -1,0 +1,245 @@
+/* Fenster, Menüs und Hinweise im Aussehen von Elbstadt. Farben und Grundregeln stehen in elbstadt.css. */
+
+:root[data-brand='elbstadt'] {
+  /* ---------- Rahmen aller Fenster ---------- */
+  & .backdrop:not(.embedded):has(> :is(.modal, .dialog)) { background: rgb(9 24 39 / 0.66); }
+  & .backdrop:not(.embedded) > :is(.modal, .dialog) { border: 0; border-radius: 14px; }
+  & .backdrop > :is(.modal, .dialog) > header { gap: 10px; padding: 16px 20px 10px; border-bottom: 0; color: var(--text); }
+  & .backdrop > :is(.modal, .dialog) > header :is(h2, h3) { overflow: hidden; font-size: 19px; line-height: 1.2; letter-spacing: -0.01em; text-overflow: ellipsis; }
+  & .backdrop > :is(.modal, .dialog) > header :is(div > span, .meta) { font-size: 13px; }
+  & .backdrop > :is(.modal, .dialog) > header > :is(svg, .icon, .header-icon) { display: none; }
+  & .backdrop > :is(.modal, .dialog) > header button { width: 34px; height: 34px; justify-content: center; margin-right: -7px; padding: 0; }
+  & .backdrop > :is(.modal, .dialog) > footer { padding: 12px 20px 16px; border-top: 0; }
+  & .backdrop > :is(.modal, .dialog) > .body { padding: 6px 20px 20px; }
+  & .backdrop > :is(.modal, .dialog) :is(footer, .buttons) button { min-height: 36px; padding: 0 15px; }
+  & .backdrop .error { border-left: 0; border-radius: var(--radius-sm); }
+  & .backdrop .error[role='alert'] { padding: 9px 12px; background: var(--alert-row); color: var(--text); font-size: 13px; }
+
+  /* ---------- Sitzungsübersicht ---------- */
+  & .modal > .tabs { gap: 20px; padding: 0 20px; border-top: 0; }
+  & .modal > .tabs .tab { min-width: 0; padding: 8px 0 10px; font-size: 14.5px; }
+  & .modal > .tabs .tab svg { display: none; }
+  & .modal :is(.tab, .detail-tabs button).active { font-weight: 700; }
+  & .modal > .tabs .tab.active::after { border-radius: 1px; background: var(--accent); }
+  & .modal .detail-tabs { gap: 20px; margin-top: 0; }
+  & .modal .detail-tabs button { padding: 8px 0 9px; font-size: 14px; }
+  & .modal .detail-tabs button:hover:not(:disabled) { background: none; color: var(--text); }
+  & .modal .detail-tabs button.active { border-bottom-color: var(--accent); }
+
+  /* ---------- Einsatzakte ---------- */
+  & .modal .workspace { grid-template-columns: 400px minmax(0, 1fr); }
+  & .modal .workspace aside { border-right: 1px solid var(--border); background: none; }
+  & .modal .filters { gap: 6px; padding: 12px 12px 8px 20px; border-bottom: 0; }
+  & .modal .filters label { padding-left: 9px; border-radius: var(--radius-sm); background: var(--bg-raised); }
+  & .modal .filters label:focus-within { outline: 2px solid var(--focus); outline-offset: 1px; }
+  & .modal .filters input { padding-left: 0; outline: 0; background: none; }
+  & .modal .record-list { padding: 0 6px 10px 12px; }
+  & .modal .record-list thead { background: var(--panel); }
+  & .modal .record-list th { padding: 4px 8px; font-size: 12px; font-weight: 400; }
+  & .modal .record-list th:nth-child(2) { width: 116px; }
+  & .modal .record-list :is(th, td):is(:nth-child(3), :nth-child(4)) { width: 30px; padding-inline: 2px; }
+  & .modal .record-list td { padding: 7px 8px; border-bottom: 0; font-size: 12.5px; }
+  & .modal .record-list td:first-child { border-radius: var(--radius-sm) 0 0 var(--radius-sm); }
+  & .modal .record-list td:last-child { border-radius: 0 var(--radius-sm) var(--radius-sm) 0; }
+  & .modal .record-list tr.selected { background: var(--row-selected); box-shadow: none; }
+  & .modal .record-list tr.selected :is(td, small, .record-meta) { color: var(--text); }
+  & .modal .record-list tr:focus-visible { outline-offset: -2px; }
+  & .modal .record-title { font-size: 13.5px; font-weight: 700; line-height: 1.25; white-space: normal; }
+  & .modal .record-list :is(small, .record-meta) { font-size: 12px; }
+  & .modal .record-meta i { flex: none; width: 8px; height: 8px; border-radius: 50%; }
+  & .modal .workspace main { padding: 14px 20px 20px; }
+  & .modal .record-head { align-items: center; }
+  & .modal .eyebrow { font-size: 13px; letter-spacing: 0; text-transform: none; }
+  & .modal .record-head h3 { margin-top: 1px; font-size: 21px; line-height: 1.2; letter-spacing: -0.01em; }
+  & .modal .record-head .status { padding: 5px 10px; border: 0; border-radius: var(--radius-sm); background: var(--unseen); color: var(--text); font-size: 13px; font-weight: 700; }
+  & .modal .record-head .status.completed { background: color-mix(in srgb, var(--good) 24%, var(--panel)); }
+  & .modal .record-head .status.canceled { background: var(--alert-row); }
+  & .modal dl div { padding: 9px 12px; border: 0; border-radius: var(--radius-sm); }
+  & .modal dt { font-size: 12.5px; }
+  & .modal dd { margin-top: 1px; font-size: 13.5px; font-weight: 700; }
+  & .modal .workspace :is(.note, .history) { margin-top: 10px; padding: 12px 14px; border: 0; border-radius: var(--radius); }
+  & .modal .workspace .note { background: var(--note); }
+  & .modal :is(.note, .history) h4 { margin-bottom: 6px; font-size: 14px; }
+  & .modal .note p { font-size: 13.5px; }
+  & .modal .history li { grid-template-columns: 148px 96px minmax(0, 1fr); gap: 10px; padding: 6px 0; font-size: 13px; }
+  & .modal .history li strong { color: var(--text); }
+  & .modal .history .empty { min-height: 60px; font-size: 13px; }
+  & .modal .replay { overflow: hidden; margin-top: 12px; border: 0; border-radius: var(--radius); }
+  & .modal .replay .map { background: var(--bg-raised); }
+  & .modal .replay .controls { grid-template-columns: auto minmax(120px, 1fr) 150px; padding: 10px 12px; border-top: 0; }
+  & .modal .replay .controls button { min-width: 92px; justify-content: center; }
+  & .modal .replay time { font-size: 13px; }
+
+  /* ---------- Statistik ---------- */
+  & .modal .content { padding: 14px 20px 20px; }
+  & .modal .metrics { gap: 8px; margin-bottom: 8px; }
+  & .modal .metrics > div { padding: 11px 14px; border: 0; border-radius: var(--radius); }
+  & .modal .metrics :is(span, small) { margin: 0; font-size: 12.5px; }
+  & .modal .metrics strong { font-size: 23px; line-height: 1.25; white-space: nowrap; }
+  & .modal .charts { gap: 8px; }
+  & .modal .chart { padding: 13px 16px 15px; border: 0; border-radius: var(--radius); }
+  & .modal .chart h3 { margin-bottom: 12px; font-size: 15px; }
+  & .modal .session-chart { grid-column: 1 / -1; min-height: 0; }
+  & .modal .bar-row { font-size: 13px; font-variant-numeric: tabular-nums; }
+  & .modal .bar-track { height: 10px; border: 0; border-radius: 3px; background: var(--border); }
+  & .modal .utilization-key { margin-top: -4px; font-size: 12.5px; }
+  & .modal .utilization-key i { border-radius: 2px; background: var(--cat-water); }
+  & .modal .utilization-key i.unavailable, & .modal .utilization-track > span + span { background: var(--border-strong) !important; }
+  & .modal .utilization-row { grid-template-columns: minmax(110px, 145px) minmax(80px, 1fr) 82px; }
+  & .modal .alarm-levels .bar-row { grid-template-columns: 172px minmax(80px, 1fr) 44px; }
+  & .modal .chart :is(.subheading, .session-times span) { font-size: 12.5px; }
+  & .modal .timeline-track { overflow: hidden; border-bottom: 0; border-radius: 3px; background: var(--border); }
+  & .modal .timeline-track > span { background: var(--cat-thl); }
+  & .modal .timeline-value { color: var(--text); font-size: 12.5px; }
+  & .modal .timeline-label { font-size: 12px; }
+  & .modal .legend-row { font-size: 13px; }
+  & .modal .legend-row i { border-radius: 2px; }
+  & .modal .export-note { font-size: 13px; }
+  & .modal .heatmap { border-radius: var(--radius-sm); background: var(--bg); }
+  & .modal .heatmap .zoom-controls { gap: 4px; border: 0; background: none; }
+  & .modal .heatmap .zoom-controls button { width: 32px; height: 32px; border: 0; border-radius: var(--radius-sm); background: rgb(9 24 39 / 0.88); color: #fff; }
+  & .modal .heatmap .zoom-controls button:hover:not(:disabled) { background: #17395a; }
+  & .modal .heatmap .scale { padding: 5px 9px; border-radius: 6px; background: rgb(9 24 39 / 0.85); color: #fff; font-size: 12px; }
+  & .modal .heatmap .scale i { border-radius: 3px; }
+
+  /* ---------- Aktionen ---------- */
+  & .modal .card { padding: 12px 14px 14px; border: 0; border-radius: var(--radius); }
+  & .modal .card-name { font-size: 15px; }
+  & .modal .card .sent { color: var(--good-text); font-size: 13px; }
+  & .modal .card .mode { min-height: 36px; border-color: transparent; background: color-mix(in srgb, var(--cat-fire) 30%, var(--panel)); }
+  & .modal .card .mode:hover:not(:disabled) { background: color-mix(in srgb, var(--cat-fire) 48%, var(--panel)); }
+  & .modal .card .mode.release { background: color-mix(in srgb, var(--cat-medical) 36%, var(--panel)); }
+  & .modal .card .mode.release:hover:not(:disabled) { background: color-mix(in srgb, var(--cat-medical) 56%, var(--panel)); }
+
+  /* ---------- Klinik zuweisen ---------- */
+  & .dialog .body > p { font-size: 13.5px; }
+  & .dialog .hospital-list { border: 0; }
+  & .dialog .hospital-list-head { top: -6px; padding: 4px 0; background: var(--panel); font-size: 12.5px; font-weight: 400; }
+  & .dialog .hospital-row { padding: 9px 0; }
+  & .dialog .hospital-name strong { font-size: 14.5px; }
+  & .dialog .hospital-name :is(span, small) { font-size: 12.5px; }
+  & .dialog .hospital-row button { min-height: 38px; padding: 0 11px; }
+  & .dialog .hospital-row button :is(.bed-label, span:last-child) { font-size: 13px; }
+  & .dialog .hospital-row button.active { border-color: transparent; background: var(--row-selected); box-shadow: inset 0 0 0 1px var(--accent); }
+
+  /* ---------- Einsatz zuordnen ---------- */
+  & .dialog > .search { padding: 2px 20px 12px; border-bottom: 0; }
+  & .dialog > .search input { height: 36px; }
+  & .dialog .targets { padding: 0 12px 14px; }
+  & .dialog .target { grid-template-columns: 14px minmax(0, 1fr) auto; gap: 12px; padding: 8px; border-color: transparent; }
+  & .dialog .target:is(.active, :hover:not(:disabled)) { border-color: transparent; background: var(--row-selected); }
+  & .dialog .target.active small { color: var(--text); }
+  & .dialog .target i { width: 14px; height: 14px; background: var(--cat-info); }
+  & .dialog .target.fire i { background: var(--cat-fire); }
+  & .dialog .target.hazard i { background: var(--cat-hazard); }
+  & .dialog .target.thl i { background: var(--cat-thl); }
+  & .dialog .target.water i { background: var(--cat-water); }
+  & .dialog .target.medical i { background: var(--cat-medical); }
+  & .dialog .target .what strong { font-size: 14px; font-weight: 700; }
+  & .dialog .target :is(small, .where) { font-size: 12.5px; }
+  & .dialog > p { padding: 4px 20px 20px; font-size: 13.5px; }
+  & .dialog > .error { margin: 0 20px 16px; }
+
+  /* ---------- Kleine Fenster ---------- */
+  & .dialog .body > .meta { font-size: 13.5px; }
+  & .dialog .body > input { height: 40px; font-size: 15px; }
+  & .dialog[role='alertdialog'] { width: min(400px, 92vw); gap: 20px; align-items: stretch; padding: 24px; text-align: left; }
+  & .dialog[role='alertdialog'] .icon { display: none; }
+  & .dialog[role='alertdialog'] p { padding: 0; color: var(--text); font-size: 15px; line-height: 1.45; }
+  & .dialog[role='alertdialog'] .buttons { justify-content: flex-end; }
+
+  /* ---------- Ansichten ---------- */
+  & .modal .workspace-list { display: grid; gap: 2px; border: 0; }
+  & .modal .workspace-list li + li { border-top: 0; }
+  & .modal .workspace-row { padding: 8px 12px; border-radius: var(--radius-sm); }
+  & .modal .workspace-row:hover:not(:disabled) { background: var(--accent-soft); }
+  & .modal .workspace-row.active { background: var(--row-selected); box-shadow: none; }
+  & .modal .workspace-row.active .workspace-panels { color: var(--text); }
+  & .modal .workspace-name { font-size: 14px; font-weight: 700; }
+  & .modal .workspace-name .code { border: 0; border-radius: 4px; background: var(--field); font: 700 12px var(--font); }
+  & .modal .workspace-panels { font-size: 12.5px; }
+  & .modal .body label { font-size: 13px; }
+  & .modal :is(.actions, .file-section, .import-row) button { min-height: 34px; padding: 0 12px; }
+  & .modal .section-head h4 { font-size: 15px; }
+  & .modal .actions button.ghost, & .modal :is(.file-section, .import-row) button { background: var(--field); }
+  & .modal .actions button.ghost:hover:not(:disabled), & .modal :is(.file-section, .import-row) button:hover:not(:disabled) { background: var(--field-hover); }
+  & .modal :is(.import-row, .share-field) input { font-family: var(--font); }
+
+  /* ---------- Anordnung bearbeiten ---------- */
+  & .edit-bar { padding: 10px 14px; border-bottom: 0; }
+  & .edit-bar .hint { color: var(--text); font-size: 13px; }
+  & .edit-bar .add { background: var(--field); font-size: 13px; }
+  & .edit-bar .add:hover:not(:disabled) { background: var(--field-hover); }
+  & .grid-panel .edit-handle { border-bottom: 0; border-radius: var(--radius) var(--radius) 0 0; background: #2a6fb5; color: #fff; }
+  & .grid-panel .edit-handle .handle-icon { color: inherit; }
+  & .grid-panel .edit-handle .remove { background: none; color: #fff; }
+  & .grid-panel .edit-handle .remove:hover { background: rgb(255 255 255 / 0.2); }
+
+  /* ---------- Alarmierung, wenn die Ansicht kein Feld für den aktuellen Einsatz hat ---------- */
+  & .modal > .incident-command { gap: 3px 20px; padding: 8px 20px; border-bottom: 0; background: var(--accent-soft); font-size: 13px; }
+  & .modal > .incident-command .leader-dot { display: none; }
+  & .modal > .incident-command .leader-name { font-weight: 700; }
+  & .modal > .incident-command + .body { gap: 20px; padding-top: 14px; }
+  & .modal .block-label { color: var(--text); font-size: 13.5px; font-weight: 700; letter-spacing: 0; text-transform: none; }
+  & .modal .event-log { padding: 9px 11px; border: 0; border-radius: var(--radius-sm); background: var(--bg-raised); font-size: 13px; }
+  & .modal .log-row { padding-left: 0; border-left: 0; }
+  & .modal .log-row.note { margin-inline: -5px; padding: 3px 5px; border-radius: 4px; background: var(--note); }
+  & .modal .chip { padding: 4px 9px; border: 0; }
+  & .modal .chip.selected { background: var(--row-selected); }
+  & .modal .controls .availability { border: 0; border-radius: 50%; }
+  & .modal .sort-toggle { border-color: transparent; }
+  & .modal .sort-toggle.active { border-color: transparent; background: var(--toggle-on); color: var(--toggle-on-text); }
+  & .modal .dispatch-state { border: 0; background: var(--note); color: var(--text); font-size: 13px; }
+  & .modal .groups { padding: 0; border: 0; }
+  & .modal .station-head { border-bottom-color: var(--border-strong); }
+  & .modal .station-label { font-size: 13px; letter-spacing: 0; text-transform: none; }
+  & .modal .zug { padding: 1px 5px; border: 0; border-radius: 4px; background: none; color: var(--text); font-size: 12px; }
+  & .modal .zug:hover:not(:disabled) { background: var(--field); }
+  & .modal .veh { border-color: transparent; font-size: 14px; font-variant-numeric: tabular-nums; }
+  /* Die Entfernung steht unter dem Rufnamen, daneben bliebe von ihm nichts übrig. */
+  & .modal .veh label { flex-wrap: wrap; gap: 1px 7px; }
+  & .modal .veh .identity { flex: 1 0 60%; flex-direction: row; align-items: baseline; gap: 6px; }
+  & .modal .veh .distance { flex: 1 0 100%; margin-left: 21px; }
+  & .modal .veh .status-badge ~ .distance { margin-left: 51px; }
+  & .modal .veh .name { flex: none; font-weight: 700; }
+  & .modal .veh :is(.secondary, .distance) { font-size: 12.5px; }
+  & .modal .veh.checked { background: var(--row-selected); }
+  & .modal footer .hint { font-size: 13px; }
+
+  /* ---------- Menüs ---------- */
+  & :is(.menu, .request-menu) { border: 0; box-shadow: 0 0 0 1px var(--border-strong), 0 10px 26px rgb(0 0 0 / 0.35); }
+  & :is(.menu .head, .menu-head) { padding: 7px 8px 9px; }
+  & .menu .head .name, & .menu-head strong { font-size: 14.5px; font-weight: 700; }
+  & .menu :is(.assignment, .statuses-title), & .menu-head span { font-size: 12.5px; }
+  & .menu .item, & .request-menu button { min-height: 32px; gap: 10px; font-size: 13.5px; }
+  & .menu .item:hover:not(:disabled), & .request-menu button:hover:not(:disabled) { background: var(--field); }
+  & .menu .statuses .item { min-height: 28px; }
+  & .menu .statuses .item[aria-current] { background: var(--row-selected); font-weight: 700; }
+
+  /* ---------- Hinweise ---------- */
+  & .app-tooltip { padding: 6px 9px; border: 0; background: #0b2033; color: #fff; box-shadow: 0 4px 14px rgb(0 0 0 / 0.35); font-size: 12.5px; }
+  & .notice { padding: 13px 12px 13px 14px; border: 0; border-radius: var(--radius); box-shadow: 0 0 0 1px var(--border-strong), 0 10px 26px rgb(0 0 0 / 0.35); }
+  & .notice strong { font-size: 14px; }
+  & .notice div > span { font-size: 13px; }
+  & .connection-lost { border: 0; background: #f0b354; color: #2c1d00; }
+  & .connection-lost :is(strong, div span) { color: inherit; }
+  & .connection-lost button { padding: 4px 11px; border: 0; background: rgb(44 29 0 / 0.16); color: inherit; font-size: 12.5px; font-weight: 700; }
+  & .connection-lost button:hover:not(:disabled) { background: rgb(44 29 0 / 0.28); }
+  & .new-build { border-bottom: 0; background: var(--info); color: var(--info-text); }
+  & .new-build div span { color: inherit; }
+  & .new-build button { padding: 4px 11px; border: 0; background: color-mix(in srgb, var(--info-text) 16%, transparent); color: inherit; }
+  & .new-build button:hover:not(:disabled) { background: color-mix(in srgb, var(--info-text) 28%, transparent); }
+  & .new-build button.reload { background: var(--toggle-on); color: var(--toggle-on-text); font-weight: 700; }
+}
+
+@media (min-width: 1000px) {
+  :root[data-brand='elbstadt'] .modal .metrics { grid-template-columns: repeat(6, 1fr); }
+}
+@media (max-width: 760px) {
+  :root[data-brand='elbstadt'] {
+    & .modal .workspace { grid-template-columns: 1fr; }
+    & .modal .workspace aside { border-right: 0; }
+    & .modal .history li { grid-template-columns: 1fr; gap: 1px; }
+    & .backdrop > .modal .metrics :is(strong) { font-size: 20px; }
+  }
+}

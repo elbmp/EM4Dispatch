@@ -86,6 +86,16 @@ CREATE TABLE IF NOT EXISTS vehicle_status_history (
   CONSTRAINT fk_vehicle_status_vehicle FOREIGN KEY (vehicle_id) REFERENCES vehicles(id) ON DELETE CASCADE
 ) ENGINE=InnoDB;
 
+CREATE TABLE IF NOT EXISTS alarm_level_history (
+  id INT AUTO_INCREMENT PRIMARY KEY,
+  session_id INT NOT NULL,
+  level VARCHAR(20) NOT NULL,
+  active TINYINT(1) NOT NULL,
+  created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  INDEX idx_alarm_level_session (session_id, level, id),
+  CONSTRAINT fk_alarm_level_session FOREIGN KEY (session_id) REFERENCES sessions(id) ON DELETE CASCADE
+) ENGINE=InnoDB;
+
 CREATE TABLE IF NOT EXISTS hospitals (
   id INT AUTO_INCREMENT PRIMARY KEY,
   session_id INT NOT NULL,

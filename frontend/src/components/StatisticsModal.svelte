@@ -161,6 +161,20 @@
             {:else}
               <div class="empty">Noch keine Einsatzzeiten erfasst</div>
             {/if}
+            {#if model.alarmLevels.length}
+              <div class="alarm-levels">
+                <span class="subheading">Alarmstufen, Anteil an der Spieldauer</span>
+                <div class="bar-list compact">
+                  {#each model.alarmLevels as item (item.key)}
+                    <div class="bar-row">
+                      <span>{item.label}</span>
+                      <span class="bar-track" data-tooltip={`${item.label}: ${formatStatisticDuration(item.durationMs)}`}><span style={`width: ${item.value}%; background: ${item.color};`}></span></span>
+                      <strong>{item.value}%</strong>
+                    </div>
+                  {/each}
+                </div>
+              </div>
+            {/if}
           </section>
 
           <section class="chart session-chart">
@@ -234,6 +248,8 @@
   .utilization-key i.unavailable { background: var(--status-6-border); }
   .utilization-row { grid-template-columns: minmax(110px, 145px) minmax(80px, 1fr) 72px; }
   .utilization-row strong > span { color: var(--text-dim); font-weight: 500; }
+  .alarm-levels { margin-top: 14px; padding-top: 12px; border-top: 1px solid var(--border); }
+  .alarm-levels .bar-row { grid-template-columns: 155px minmax(80px, 1fr) 38px; }
   .bar-track { display: block; height: 12px; overflow: hidden; border: 1px solid var(--border); background: #202226; }
   .bar-track > span { display: block; min-width: 0; height: 100%; }
   .utilization-track { display: flex; }

@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import type { Vehicle } from './types';
-import { formatDistance, nearestRoadSnap, parseRoutingConfig, roadLocation, roadLocationLabel, roadRoutePreview, routeDistance, routeStart, usesDirectLine, validateRoutingNetwork, type RoutingConfig } from './routing';
+import { formatDistance, missionDistance, nearestRoadSnap, parseRoutingConfig, roadLocation, roadLocationLabel, roadRoutePreview, routeDistance, routeStart, sortMeters, usesDirectLine, validateRoutingNetwork, type RoutingConfig } from './routing';
 
 const landVehicle: Vehicle = {
   id: 1,
@@ -35,6 +35,19 @@ describe('Routing', () => {
     expect(routeStart(parked('Christoph_84'))).toBeNull();
     const driving = { ...landVehicle, game_vehicle_id: '7_NEF_1', x: 500, y: 500 };
     expect(routeStart(driving)).toBe(driving);
+  });
+
+  it('zählt bei auswärtigen Fahrzeugen auf ihrer Wache die Zeit bis zum Kartenrand mit', () => {
+    const route = () => ({ meters: 400, mode: 'road' as const, fallback: false });
+    const parked = { ...landVehicle, game_vehicle_id: '7_RTW_1', x: -65500, y: 65500 };
+    const outside = missionDistance(parked, route);
+    const across = missionDistance({ ...landVehicle, x: 16000, y: 16000 }, () => ({ meters: 3300, mode: 'road', fallback: false }));
+    expect(sortMeters(outside)).toBeGreaterThan(sortMeters(across)!);
+    expect(formatDistance(outside)).toBe('400 m · Straße + 2 min Anfahrt');
+    expect(formatDistance(outside, false)).toBe('400 m + 2 min');
+    expect(missionDistance({ ...parked, game_vehicle_id: '7_NEF_1' }, route)?.leadSeconds).toBe(205);
+    expect(sortMeters(missionDistance({ ...parked, x: 500, y: 500 }, route))).toBe(400);
+    expect(missionDistance({ ...parked, game_vehicle_id: 'Christoph_84' }, route)).toBeNull();
   });
 
   it('folgt für Landfahrzeuge dem Straßengraphen', () => {

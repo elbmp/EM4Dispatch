@@ -4,6 +4,15 @@ Der Hub und die Startseite von Elbstadt zeigen diese Abschnitte, ausgeliefert ü
 `adapter.php/v1/changelog`. Neue Einträge kommen nach oben, mit dem Tag, an dem sie live
 gehen, und einem kurzen Titel in der Überschrift.
 
+## 2027-01-01 Alarmstufen in der Statistik, Fenster im Elbstadt-Look
+
+### Neu
+- Elbstadt: Die Statistik der Sitzung zeigt unter der Fahrzeugauslastung, welchen Anteil der Spieldauer Alarmstufe, Rettungsmittelknappheit und Notarztreduzierung galten. Die Zeiten stehen auch im PNG-Export.
+
+### Geändert
+- Elbstadt: Bei Fahrzeugen der Wachen 6, 7, 11 und 31 zählt die Anfahrt bis zum Kartenrand mit, dahinter steht zum Beispiel „+ 2 min Anfahrt“.
+- Elbstadt: Einsatzakte, Statistik, Alarmierung, Klinikzuweisung und alle weiteren Fenster, Menüs und Hinweise haben jetzt das Aussehen von Elbstadt, hell und dunkel. Das gilt auch für das exportierte Bild der Statistik.
+
 ## 2027-01-01 Einsatznummern, Status 6 und Entfernungen
 
 ### Geändert

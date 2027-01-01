@@ -65,6 +65,12 @@ function action_session_statistics(PDO $pdo): void {
     $stmt = $pdo->prepare('SELECT COUNT(*) FROM activity_logs WHERE session_id = ?');
     $stmt->execute([$sid]);
     $log_count = (int)$stmt->fetchColumn();
+    $alarm_levels = null;
+    if (in_array($session['mod_id'], ELBSTADT_MOD_IDS, true)) {
+        $stmt = $pdo->prepare('SELECT level, active, created_at FROM alarm_level_history WHERE session_id = ? ORDER BY id ASC');
+        $stmt->execute([$sid]);
+        $alarm_levels = $stmt->fetchAll();
+    }
     $generated_at = (string)$pdo->query('SELECT NOW()')->fetchColumn();
 
     respond_json(200, [
@@ -83,6 +89,7 @@ function action_session_statistics(PDO $pdo): void {
         'events' => $events,
         'dispatches' => $dispatches,
         'status_history' => $status_history,
+        'alarm_levels' => $alarm_levels,
         'log_count' => $log_count,
     ]);
 }
@@ -175,6 +182,7 @@ function sync_session(PDO $pdo, array $data) {
     upsert_vehicles($pdo, $sid, $data['vehicles'] ?? [], $leaders_dirty, $leader_event_ids, $vehicle_changes);
     foreach (($data['hospitals'] ?? []) as $h) { upsert_hospital($pdo, $sid, $h); }
     $orgl_reports = false;
+    $elbstadt = in_array($session['mod_id'], ELBSTADT_MOD_IDS, true);
     foreach (($data['messages'] ?? []) as $m) {
         $report = is_array($m) ? orgl_hospital_report($m) : null;
         if ($report) {
@@ -182,6 +190,7 @@ function sync_session(PDO $pdo, array $data) {
             $rejected = apply_orgl_hospital_report($pdo, $session, $report);
             if ($rejected !== null) $m['long_message'] = ($m['long_message'] ?? '') . ' (abgelehnt: ' . $rejected . ')';
         }
+        if ($elbstadt) record_alarm_level($pdo, $sid, $m);
         upsert_message($pdo, $sid, $m);
     }
     foreach (($data['events'] ?? []) as $e) {

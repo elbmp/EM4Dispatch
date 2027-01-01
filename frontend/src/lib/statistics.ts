@@ -1,3 +1,4 @@
+import { MONITOR_STATES } from './alarm-monitor';
 import { eventCategory, isActionUnit, isHiddenUnit, type EventCategory } from './classify';
 import type { MapBounds, SessionStatisticsResponse } from './types';
 
@@ -15,6 +16,10 @@ export interface TimelineValue {
 
 export interface VehicleUtilizationValue extends StatisticValue {
   unavailable: number;
+}
+
+export interface AlarmLevelValue extends StatisticValue {
+  durationMs: number;
 }
 
 export interface SessionStatisticsModel {
@@ -35,17 +40,18 @@ export interface SessionStatisticsModel {
   timeline: TimelineValue[];
   vehicles: StatisticValue[];
   vehicleUtilization: VehicleUtilizationValue[];
+  alarmLevels: AlarmLevelValue[];
   heatmapPoints: Array<{ x: number; y: number }>;
   mapBounds: MapBounds;
 }
 
 export const CATEGORY_META: Record<EventCategory, { label: string; color: string }> = {
-  fire: { label: 'Brand', color: '#e8524a' },
-  hazard: { label: 'Gefahrgut', color: '#f0a03c' },
-  water: { label: 'Wasser', color: '#2aa6b7' },
-  thl: { label: 'Hilfeleistung', color: '#4c8dff' },
-  medical: { label: 'Medizin', color: '#2ec98e' },
-  info: { label: 'Info', color: '#7c8ea3' },
+  fire: { label: 'Brand', color: 'var(--cat-fire, #e8524a)' },
+  hazard: { label: 'Gefahrgut', color: 'var(--cat-hazard, #f0a03c)' },
+  water: { label: 'Wasser', color: 'var(--cat-water, #2aa6b7)' },
+  thl: { label: 'Hilfeleistung', color: 'var(--cat-thl, #4c8dff)' },
+  medical: { label: 'Medizin', color: 'var(--cat-medical, #2ec98e)' },
+  info: { label: 'Info', color: 'var(--cat-info, #7c8ea3)' },
   other: { label: 'Sonstige', color: '#9a9da4' },
 };
 
@@ -81,6 +87,30 @@ function timelineFor(data: SessionStatisticsResponse, start: Date, end: Date): T
       ? date.toLocaleDateString('de-DE', { day: '2-digit', month: '2-digit' })
       : date.toLocaleTimeString('de-DE', { hour: '2-digit', minute: '2-digit' });
     return { label, value };
+  });
+}
+
+// Anteil der Spieldauer, in der eine Alarmstufe galt. Leer, wenn der Mod keine meldet.
+function alarmLevelsFor(data: SessionStatisticsResponse, start: number, end: number): AlarmLevelValue[] {
+  const rows = data.alarm_levels;
+  if (!rows) return [];
+  return MONITOR_STATES.filter((state) => state.tone !== 'traffic').map((state) => {
+    let since: number | null = null;
+    let durationMs = 0;
+    for (const row of rows) {
+      if (row.level !== state.id) continue;
+      const time = Math.min(end, Math.max(start, parseDate(row.created_at).getTime()));
+      if (since !== null) durationMs += time - since;
+      since = Number(row.active) ? time : null;
+    }
+    if (since !== null) durationMs += end - since;
+    return {
+      key: state.id,
+      label: state.label,
+      value: Math.round(durationMs / Math.max(1, end - start) * 100),
+      durationMs,
+      color: state.tone === 'critical' ? 'var(--cat-fire, #e8524a)' : 'var(--cat-hazard, #f0a03c)',
+    };
   });
 }
 
@@ -150,7 +180,7 @@ export function buildSessionStatistics(data: SessionStatisticsResponse): Session
       label: entry.label,
       value: busyPercent,
       unavailable: unavailablePercent,
-      color: '#2aa6b7',
+      color: 'var(--cat-water, #2aa6b7)',
     }];
   }).sort((a, b) => b.value - a.value || b.unavailable - a.unavailable || a.label.localeCompare(b.label, 'de', { numeric: true })).slice(0, 8);
 
@@ -175,20 +205,21 @@ export function buildSessionStatistics(data: SessionStatisticsResponse): Session
       color: CATEGORY_META[key].color,
     })),
     statuses: [
-      { key: 'completed', label: 'Abgeschlossen', value: statusCounts.get('completed') ?? 0, color: '#2ec98e' },
-      { key: 'active', label: 'Laufend', value: statusCounts.get('active') ?? 0, color: '#f0a03c' },
-      { key: 'canceled', label: 'Abgebrochen', value: statusCounts.get('canceled') ?? 0, color: '#e8524a' },
+      { key: 'completed', label: 'Abgeschlossen', value: statusCounts.get('completed') ?? 0, color: 'var(--cat-medical, #2ec98e)' },
+      { key: 'active', label: 'Laufend', value: statusCounts.get('active') ?? 0, color: 'var(--cat-hazard, #f0a03c)' },
+      { key: 'canceled', label: 'Abgebrochen', value: statusCounts.get('canceled') ?? 0, color: 'var(--cat-fire, #e8524a)' },
     ],
     sources: [
       { key: 'game', label: 'Aus EM4', value: sourceCounts.get('game') ?? 0, color: '#9a9da4' },
-      { key: 'frontend', label: 'Leitstelle', value: sourceCounts.get('frontend') ?? 0, color: '#4c8dff' },
+      { key: 'frontend', label: 'Leitstelle', value: sourceCounts.get('frontend') ?? 0, color: 'var(--cat-thl, #4c8dff)' },
     ],
     timeline,
     vehicles: [...vehicleCounts.entries()]
-      .map(([key, value]) => ({ key, ...value, color: '#4c8dff' }))
+      .map(([key, value]) => ({ key, ...value, color: 'var(--cat-thl, #4c8dff)' }))
       .sort((a, b) => b.value - a.value || a.label.localeCompare(b.label, 'de', { numeric: true }))
       .slice(0, 8),
     vehicleUtilization,
+    alarmLevels: alarmLevelsFor(data, createdAt.getTime(), generatedAt.getTime()),
     heatmapPoints: data.events
       .map((event) => ({ x: Number(event.x), y: Number(event.y) }))
       .filter((point) => Number.isFinite(point.x) && Number.isFinite(point.y)),
@@ -207,6 +238,35 @@ export function formatStatisticDuration(milliseconds: number | null): string {
   return `${minutes} Min.`;
 }
 
+const isElbstadtLook = (): boolean => document.documentElement.dataset.brand === 'elbstadt';
+
+// Das Bild für Elbstadt nimmt die Farben der Ansicht, auch im hellen Modus. Alle anderen behalten die festen Werte.
+function themed(name: string, fallback: string): string {
+  return (isElbstadtLook() && getComputedStyle(document.documentElement).getPropertyValue(name).trim()) || fallback;
+}
+
+// Ein Canvas versteht var() nicht.
+export function paint(color: string): string {
+  const match = /^var\((--[\w-]+), (.+)\)$/.exec(color);
+  return match ? themed(match[1], match[2]) : color;
+}
+
+const EXPORT_COLORS = {
+  bg: ['--bg', '#101113'],
+  tile: ['--panel', '#151619'],
+  metric: ['--panel', '#17181b'],
+  line: ['--panel', '#34373c'],
+  text: ['--text', '#e9eaec'],
+  label: ['--text', '#b9bcc2'],
+  dim: ['--text-dim', '#9a9da4'],
+  track: ['--border', '#27292d'],
+  unavailable: ['--border-strong', '#697281'],
+  bar: ['--cat-thl', '#4c8dff'],
+  foot: ['--text-dim', '#71747b'],
+} as const;
+const ink = (key: keyof typeof EXPORT_COLORS): string => themed(EXPORT_COLORS[key][0], EXPORT_COLORS[key][1]);
+const exportFont = (): string => themed('--font', 'system-ui, sans-serif');
+
 function roundedRect(ctx: CanvasRenderingContext2D, x: number, y: number, width: number, height: number, radius = 8): void {
   ctx.beginPath();
   ctx.roundRect(x, y, width, height, radius);
@@ -215,12 +275,12 @@ function roundedRect(ctx: CanvasRenderingContext2D, x: number, y: number, width:
 }
 
 function drawSection(ctx: CanvasRenderingContext2D, x: number, y: number, width: number, height: number, title: string): void {
-  ctx.fillStyle = '#151619';
-  ctx.strokeStyle = '#34373c';
+  ctx.fillStyle = ink('tile');
+  ctx.strokeStyle = ink('line');
   ctx.lineWidth = 1;
   roundedRect(ctx, x, y, width, height);
-  ctx.fillStyle = '#e9eaec';
-  ctx.font = '600 22px system-ui, sans-serif';
+  ctx.fillStyle = ink('text');
+  ctx.font = `600 22px ${exportFont()}`;
   ctx.fillText(title, x + 24, y + 36);
 }
 
@@ -235,14 +295,14 @@ function drawHorizontalBars(
   const max = Math.max(1, ...values.map((item) => item.value));
   values.forEach((item, index) => {
     const rowY = y + index * rowHeight;
-    ctx.fillStyle = '#b9bcc2';
-    ctx.font = '18px system-ui, sans-serif';
+    ctx.fillStyle = ink('label');
+    ctx.font = `18px ${exportFont()}`;
     ctx.fillText(item.label, x, rowY + 17);
-    ctx.fillStyle = '#27292d';
+    ctx.fillStyle = ink('track');
     ctx.fillRect(x + 190, rowY, width - 235, 20);
-    ctx.fillStyle = item.color;
+    ctx.fillStyle = paint(item.color);
     ctx.fillRect(x + 190, rowY, (width - 235) * (item.value / max), 20);
-    ctx.fillStyle = '#e9eaec';
+    ctx.fillStyle = ink('text');
     ctx.textAlign = 'right';
     ctx.fillText(String(item.value), x + width, rowY + 17);
     ctx.textAlign = 'left';
@@ -261,16 +321,16 @@ function drawVehicleUtilizationBars(
     const rowY = y + index * rowHeight;
     const trackX = x + 190;
     const trackWidth = width - 275;
-    ctx.fillStyle = '#b9bcc2';
-    ctx.font = '18px system-ui, sans-serif';
+    ctx.fillStyle = ink('label');
+    ctx.font = `18px ${exportFont()}`;
     ctx.fillText(item.label, x, rowY + 17);
-    ctx.fillStyle = '#27292d';
+    ctx.fillStyle = ink('track');
     ctx.fillRect(trackX, rowY, trackWidth, 20);
-    ctx.fillStyle = item.color;
+    ctx.fillStyle = paint(item.color);
     ctx.fillRect(trackX, rowY, trackWidth * (item.value / 100), 20);
-    ctx.fillStyle = '#697281';
+    ctx.fillStyle = ink('unavailable');
     ctx.fillRect(trackX + trackWidth * (item.value / 100), rowY, trackWidth * (item.unavailable / 100), 20);
-    ctx.fillStyle = '#e9eaec';
+    ctx.fillStyle = ink('text');
     ctx.textAlign = 'right';
     ctx.fillText(`${item.value}% / ${item.unavailable}%`, x + width, rowY + 17);
     ctx.textAlign = 'left';
@@ -285,16 +345,17 @@ function drawTimeline(ctx: CanvasRenderingContext2D, values: TimelineValue[], x:
     const barHeight = (height - 38) * (item.value / max);
     const barX = x + index * (barWidth + gap);
     const barTop = y + height - 38 - barHeight;
-    ctx.fillStyle = '#27292d';
+    ctx.fillStyle = ink('track');
     ctx.fillRect(barX, y, barWidth, height - 38);
-    ctx.fillStyle = '#4c8dff';
+    ctx.fillStyle = ink('bar');
     ctx.fillRect(barX, barTop, barWidth, barHeight);
-    ctx.fillStyle = '#9a9da4';
-    ctx.font = '14px system-ui, sans-serif';
+    ctx.fillStyle = ink('dim');
+    ctx.font = `14px ${exportFont()}`;
     ctx.textAlign = 'center';
     ctx.fillText(item.label, barX + barWidth / 2, y + height - 12);
     if (item.value) {
-      ctx.fillStyle = '#e9eaec';
+      // Steht die Zahl im Balken, bleibt sie auch im hellen Bild hell.
+      ctx.fillStyle = barTop - 10 < y + 16 ? '#e9eaec' : ink('text');
       ctx.fillText(String(item.value), barX + barWidth / 2, Math.max(y + 16, barTop - 10));
     }
   });
@@ -307,22 +368,24 @@ export async function exportSessionStatisticsPng(model: SessionStatisticsModel):
     : 56;
   const frequentVehicleRows = Math.min(5, model.vehicles.length);
   const frequentVehicleHeight = Math.max(150, 88 + Math.max(0, frequentVehicleRows - 1) * 28);
+  // Drei weitere Kacheln für die Alarmstufen schieben alles darunter eine Reihe tiefer.
+  const shift = model.alarmLevels.length ? 116 : 0;
   const frequentVehicleY = 1098;
   const footerY = frequentVehicleY + frequentVehicleHeight + 52;
 
   const canvas = document.createElement('canvas');
   canvas.width = 1600;
-  canvas.height = footerY + 40;
+  canvas.height = footerY + 40 + shift;
   const ctx = canvas.getContext('2d');
   if (!ctx) throw new Error('PNG konnte nicht erstellt werden');
 
-  ctx.fillStyle = '#101113';
+  ctx.fillStyle = ink('bg');
   ctx.fillRect(0, 0, canvas.width, canvas.height);
-  ctx.fillStyle = '#e9eaec';
-  ctx.font = '700 42px system-ui, sans-serif';
+  ctx.fillStyle = ink('text');
+  ctx.font = `700 42px ${exportFont()}`;
   ctx.fillText('Session-Statistik', 64, 72);
-  ctx.fillStyle = '#9a9da4';
-  ctx.font = '20px system-ui, sans-serif';
+  ctx.fillStyle = ink('dim');
+  ctx.font = `20px ${exportFont()}`;
   ctx.fillText(`Sitzung ${model.token} · ${model.createdAt.toLocaleString('de-DE')} bis ${model.generatedAt.toLocaleString('de-DE')}`, 64, 108);
 
   const metrics = [
@@ -332,45 +395,47 @@ export async function exportSessionStatisticsPng(model: SessionStatisticsModel):
     ['Funkmeldungen', model.logCount],
     ['Ø Einsatzdauer', formatStatisticDuration(model.averageEventDurationMs)],
     ['Spitzenzeit', `${model.peakLabel} · ${model.peakCount}`],
+    ...model.alarmLevels.map((item) => [item.label, `${item.value} % der Spieldauer`] as const),
   ] as const;
   metrics.forEach(([label, value], index) => {
     const x = 64 + (index % 3) * 498;
     const y = 142 + Math.floor(index / 3) * 116;
-    ctx.fillStyle = '#17181b';
-    ctx.strokeStyle = '#34373c';
+    ctx.fillStyle = ink('metric');
+    ctx.strokeStyle = ink('line');
     roundedRect(ctx, x, y, 470, 92);
-    ctx.fillStyle = '#9a9da4';
-    ctx.font = '18px system-ui, sans-serif';
+    ctx.fillStyle = ink('dim');
+    ctx.font = `18px ${exportFont()}`;
     ctx.fillText(label, x + 22, y + 30);
-    ctx.fillStyle = '#e9eaec';
-    ctx.font = '700 30px system-ui, sans-serif';
+    ctx.fillStyle = ink('text');
+    ctx.font = `700 30px ${exportFont()}`;
     ctx.fillText(String(value), x + 22, y + 70);
   });
 
+  ctx.translate(0, shift);
   drawSection(ctx, 64, 390, 710, 318, 'Einsätze je Kategorie');
   drawHorizontalBars(ctx, model.categories, 88, 448, 660, categoryRowHeight);
   drawSection(ctx, 802, 390, 734, 318, 'Einsätze im Verlauf');
   drawTimeline(ctx, model.timeline, 830, 450, 678, 230);
 
   drawSection(ctx, 64, 738, 710, 330, 'Fahrzeugauslastung in Prozent');
-  ctx.fillStyle = '#9a9da4';
-  ctx.font = '15px system-ui, sans-serif';
-  ctx.fillText('Im Einsatz / nicht verfügbar', 88, 785);
+  ctx.fillStyle = ink('dim');
+  ctx.font = `15px ${exportFont()}`;
+  ctx.fillText('Im Einsatz / nicht verfügbar', 88, 797);
   drawVehicleUtilizationBars(ctx, model.vehicleUtilization.slice(0, 6), 88, 810, 660, 42);
   drawSection(ctx, 802, 738, 734, 330, 'Session');
   drawHorizontalBars(ctx, model.statuses, 830, 800, 650, 46);
   drawHorizontalBars(ctx, model.sources, 830, 950, 650, 46);
-  ctx.fillStyle = '#9a9da4';
-  ctx.font = '18px system-ui, sans-serif';
+  ctx.fillStyle = ink('dim');
+  ctx.font = `18px ${exportFont()}`;
   ctx.fillText(`Dauer: ${formatStatisticDuration(model.durationMs)} · Spitzenzeit: ${model.peakLabel} (${model.peakCount})`, 830, 1045);
 
   drawSection(ctx, 64, frequentVehicleY, 1472, frequentVehicleHeight, 'Häufig alarmierte Fahrzeuge');
   drawHorizontalBars(ctx, model.vehicles.slice(0, 5), 88, 1154, 1400, 28);
 
-  ctx.fillStyle = '#71747b';
-  ctx.font = '16px system-ui, sans-serif';
+  ctx.fillStyle = ink('foot');
+  ctx.font = `16px ${exportFont()}`;
   ctx.textAlign = 'right';
-  ctx.fillText('Erstellt mit aublst.hypax.wtf/frontend', 1536, footerY);
+  ctx.fillText(`Erstellt mit ${isElbstadtLook() ? location.host : 'aublst.hypax.wtf/frontend'}`, 1536, footerY);
   ctx.textAlign = 'left';
 
   const blob = await new Promise<Blob>((resolve, reject) => {

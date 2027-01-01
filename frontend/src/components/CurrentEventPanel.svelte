@@ -34,7 +34,7 @@
   } from '../lib/classify';
   import { reservationAffectsCapacity } from '../lib/hospital-reservations';
   import { refreshState } from '../lib/polling';
-  import { createRouteCalculator, formatDistance, roadLocationLabel, routeStart, type RouteDistance } from '../lib/routing';
+  import { createRouteCalculator, formatDistance, missionDistance, roadLocationLabel, sortMeters, type RouteDistance } from '../lib/routing';
   import { buildSpeechRequestEntries } from '../lib/speech-requests';
   import {
     app,
@@ -144,15 +144,15 @@
   const routeToEvent = $derived(currentEvent ? createRouteCalculator(currentEvent, app.routing) : null);
   function distanceToEvent(vehicle: Vehicle): RouteDistance | null {
     if (!routeToEvent || !hasMapPosition(vehicle)) return null;
-    const start = isElbstadt(app.modId) ? routeStart(vehicle) : vehicle;
-    return start && routeToEvent(start, vehicle);
+    return isElbstadt(app.modId) ? missionDistance(vehicle, routeToEvent) : routeToEvent(vehicle, vehicle);
   }
-  // Road distance stands in for travel time: the game reports no speeds. Units without a position go last.
+  // Road distance stands in for travel time: the game reports no speeds. Units from outside add the time until
+  // they are on the map. Units without a position go last.
   const nearestVehicles = $derived.by(() => {
     const meters = new Map(
       availableVehicles.map((vehicle) => [
         vehicle.id,
-        distanceToEvent(vehicle)?.meters ?? Infinity,
+        sortMeters(distanceToEvent(vehicle)) ?? Infinity,
       ]),
     );
     return [...availableVehicles].sort((a, b) => (meters.get(a.id) ?? Infinity) - (meters.get(b.id) ?? Infinity));
