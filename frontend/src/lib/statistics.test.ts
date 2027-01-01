@@ -79,6 +79,36 @@ describe('Session-Statistik', () => {
     expect(model.dispatchCount).toBe(7);
   });
 
+  it('rechnet aus, welchen Anteil der Spieldauer eine Alarmstufe galt', () => {
+    const row = (level: string, active: number, time: string) => ({ level, active, created_at: `2026-08-09 ${time}` });
+    const data: SessionStatisticsResponse = {
+      session: { token: 'stufe', created_at: '2026-08-09 12:00:00', generated_at: '2026-08-09 14:00:00' },
+      events: [],
+      dispatches: [],
+      status_history: [],
+      log_count: 0,
+    };
+
+    expect(buildSessionStatistics(data).alarmLevels).toEqual([]);
+    expect(buildSessionStatistics({ ...data, alarm_levels: [] }).alarmLevels.map((item) => item.value)).toEqual([0, 0, 0]);
+
+    const model = buildSessionStatistics({
+      ...data,
+      alarm_levels: [
+        row('alarm-level', 1, '12:10:00'),
+        row('ambulance-shortage', 1, '12:30:00'),
+        row('alarm-level', 0, '12:40:00'),
+        row('alarm-level', 1, '13:54:00'),
+        row('ambulance-shortage', 0, '12:42:00'),
+      ],
+    });
+    expect(model.alarmLevels.map((item) => [item.label, item.value, item.durationMs / 60_000])).toEqual([
+      ['Alarmstufe', 30, 36],
+      ['Rettungsmittelknappheit', 10, 12],
+      ['Notarztreduzierung', 0, 0],
+    ]);
+  });
+
   it('teilt kurze Sitzungen in mehrere Zeitfenster auf', () => {
     const data: SessionStatisticsResponse = {
       session: { token: 'kurz', created_at: '2026-08-09 20:17:00', generated_at: '2026-08-09 20:47:00' },

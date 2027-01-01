@@ -438,8 +438,23 @@ function migration_definitions(): array {
                 if (!database_column_exists($pdo, 'vehicles', $column)) $pdo->exec("ALTER TABLE vehicles ADD COLUMN $column DOUBLE NULL");
             }
         },
+        // Wann eine Alarmstufe galt, siehe record_alarm_level().
+        '2027010101_alarm_level_history' => static function (PDO $pdo): void {
+            $pdo->exec(ALARM_LEVEL_HISTORY_TABLE);
+        },
     ];
 }
+
+// Steht auch so in schema.sql.
+const ALARM_LEVEL_HISTORY_TABLE = "CREATE TABLE IF NOT EXISTS alarm_level_history (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    session_id INT NOT NULL,
+    level VARCHAR(20) NOT NULL,
+    active TINYINT(1) NOT NULL,
+    created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    INDEX idx_alarm_level_session (session_id, level, id),
+    CONSTRAINT fk_alarm_level_session FOREIGN KEY (session_id) REFERENCES sessions(id) ON DELETE CASCADE
+) ENGINE=InnoDB";
 
 // Steht auch so in schema.sql. Kein Fremdschlüssel, wie bei session_log: Das Absturz-Log
 // überlebt seine Sitzung. log ist mit gzip gepackt, size die Länge davor.

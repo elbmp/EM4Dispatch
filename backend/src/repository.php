@@ -683,6 +683,22 @@ function open_speech_request_occurrence_id(PDO $pdo, $session_id, string $game_v
     return (int)$pdo->lastInsertId();
 }
 
+// Kennungen wie in MONITOR_STATES, siehe alarm-monitor.ts.
+const ALARM_LEVELS = ['1F692' => 'alarm-level', '1F691' => 'ambulance-shortage', '1FA7A' => 'doctor-reduction'];
+
+// activity_logs hält je Stufe nur den letzten Stand, die Statistik braucht jeden Wechsel.
+function record_alarm_level(PDO $pdo, $session_id, array $m): void {
+    // Das Spiel schickt das Zeichen als &#x1F692 ohne Strichpunkt.
+    $sign = preg_replace_callback('/^&#x([0-9a-f]+);?$/i', static fn($hit) => mb_chr((int)hexdec($hit[1])) ?: '', trim((string)($m['message'] ?? '')));
+    $level = ALARM_LEVELS[strtoupper(dechex((int)mb_ord($sign ?: ' ')))] ?? null;
+    if ($level === null) return;
+    $active = (int)(($m['state'] ?? 'active') === 'active');
+    $stmt = $pdo->prepare('SELECT active FROM alarm_level_history WHERE session_id = ? AND level = ? ORDER BY id DESC LIMIT 1');
+    $stmt->execute([$session_id, $level]);
+    if ((int)$stmt->fetchColumn() === $active) return;
+    $pdo->prepare('INSERT INTO alarm_level_history (session_id, level, active) VALUES (?, ?, ?)')->execute([$session_id, $level, $active]);
+}
+
 function upsert_message(PDO $pdo, $session_id, array $m) {
     $entity_id = $m['entity_id'] ?? null;
     if (isset($m['refused_status'])) {

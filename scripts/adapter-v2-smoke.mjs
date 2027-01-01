@@ -88,6 +88,18 @@ check(crashed.status === 200 && crashed.data.ok === true, `Absturz-Log: ${JSON.s
 const unpacked = await crash({ log: "GameLoop" });
 check(unpacked.status === 400 && unpacked.data.error?.retry === false, "Ungepacktes Absturz-Log wird nicht abgewiesen");
 
+const level = (state) =>
+  tick(token, { sync: { messages: [{ entity_id: "", message: "&#x1F692", long_message: "Alarmstufe", state }] } });
+await level("active");
+await level("active");
+await level("disabled");
+const statistics = await request(`${apiBase}?action=session_statistics&session_token=${token}`, { method: "GET" });
+check(
+  JSON.stringify(statistics.data.alarm_levels?.map((row) => [row.level, Number(row.active)])) ===
+    '[["alarm-level",1],["alarm-level",0]]',
+  `Alarmstufen in der Statistik: ${JSON.stringify(statistics.data.alarm_levels)}`,
+);
+
 // v1 bleibt beim Text-Fehler und nimmt den Sync wie bisher.
 const v1Error = await request(`${adapterBase}/v1/session/sync`, { body: {} });
 check(v1Error.status === 401 && typeof v1Error.data.error === "string", "v1-Fehler ist kein Text mehr");

@@ -1,3 +1,4 @@
+import { MONITOR_STATES } from './alarm-monitor';
 import { eventCategory, isActionUnit, isHiddenUnit, type EventCategory } from './classify';
 import type { MapBounds, SessionStatisticsResponse } from './types';
 
@@ -15,6 +16,10 @@ export interface TimelineValue {
 
 export interface VehicleUtilizationValue extends StatisticValue {
   unavailable: number;
+}
+
+export interface AlarmLevelValue extends StatisticValue {
+  durationMs: number;
 }
 
 export interface SessionStatisticsModel {
@@ -35,6 +40,7 @@ export interface SessionStatisticsModel {
   timeline: TimelineValue[];
   vehicles: StatisticValue[];
   vehicleUtilization: VehicleUtilizationValue[];
+  alarmLevels: AlarmLevelValue[];
   heatmapPoints: Array<{ x: number; y: number }>;
   mapBounds: MapBounds;
 }
@@ -81,6 +87,30 @@ function timelineFor(data: SessionStatisticsResponse, start: Date, end: Date): T
       ? date.toLocaleDateString('de-DE', { day: '2-digit', month: '2-digit' })
       : date.toLocaleTimeString('de-DE', { hour: '2-digit', minute: '2-digit' });
     return { label, value };
+  });
+}
+
+// Anteil der Spieldauer, in der eine Alarmstufe galt. Leer, wenn der Mod keine meldet.
+function alarmLevelsFor(data: SessionStatisticsResponse, start: number, end: number): AlarmLevelValue[] {
+  const rows = data.alarm_levels;
+  if (!rows) return [];
+  return MONITOR_STATES.filter((state) => state.tone !== 'traffic').map((state) => {
+    let since: number | null = null;
+    let durationMs = 0;
+    for (const row of rows) {
+      if (row.level !== state.id) continue;
+      const time = Math.min(end, Math.max(start, parseDate(row.created_at).getTime()));
+      if (since !== null) durationMs += time - since;
+      since = Number(row.active) ? time : null;
+    }
+    if (since !== null) durationMs += end - since;
+    return {
+      key: state.id,
+      label: state.label,
+      value: Math.round(durationMs / Math.max(1, end - start) * 100),
+      durationMs,
+      color: state.tone === 'critical' ? '#e8524a' : '#f0a03c',
+    };
   });
 }
 
@@ -189,6 +219,7 @@ export function buildSessionStatistics(data: SessionStatisticsResponse): Session
       .sort((a, b) => b.value - a.value || a.label.localeCompare(b.label, 'de', { numeric: true }))
       .slice(0, 8),
     vehicleUtilization,
+    alarmLevels: alarmLevelsFor(data, createdAt.getTime(), generatedAt.getTime()),
     heatmapPoints: data.events
       .map((event) => ({ x: Number(event.x), y: Number(event.y) }))
       .filter((point) => Number.isFinite(point.x) && Number.isFinite(point.y)),
@@ -307,12 +338,14 @@ export async function exportSessionStatisticsPng(model: SessionStatisticsModel):
     : 56;
   const frequentVehicleRows = Math.min(5, model.vehicles.length);
   const frequentVehicleHeight = Math.max(150, 88 + Math.max(0, frequentVehicleRows - 1) * 28);
+  // Drei weitere Kacheln für die Alarmstufen schieben alles darunter eine Reihe tiefer.
+  const shift = model.alarmLevels.length ? 116 : 0;
   const frequentVehicleY = 1098;
   const footerY = frequentVehicleY + frequentVehicleHeight + 52;
 
   const canvas = document.createElement('canvas');
   canvas.width = 1600;
-  canvas.height = footerY + 40;
+  canvas.height = footerY + 40 + shift;
   const ctx = canvas.getContext('2d');
   if (!ctx) throw new Error('PNG konnte nicht erstellt werden');
 
@@ -332,6 +365,7 @@ export async function exportSessionStatisticsPng(model: SessionStatisticsModel):
     ['Funkmeldungen', model.logCount],
     ['Ø Einsatzdauer', formatStatisticDuration(model.averageEventDurationMs)],
     ['Spitzenzeit', `${model.peakLabel} · ${model.peakCount}`],
+    ...model.alarmLevels.map((item) => [item.label, `${item.value} % der Spieldauer`] as const),
   ] as const;
   metrics.forEach(([label, value], index) => {
     const x = 64 + (index % 3) * 498;
@@ -347,6 +381,7 @@ export async function exportSessionStatisticsPng(model: SessionStatisticsModel):
     ctx.fillText(String(value), x + 22, y + 70);
   });
 
+  ctx.translate(0, shift);
   drawSection(ctx, 64, 390, 710, 318, 'Einsätze je Kategorie');
   drawHorizontalBars(ctx, model.categories, 88, 448, 660, categoryRowHeight);
   drawSection(ctx, 802, 390, 734, 318, 'Einsätze im Verlauf');
@@ -355,7 +390,7 @@ export async function exportSessionStatisticsPng(model: SessionStatisticsModel):
   drawSection(ctx, 64, 738, 710, 330, 'Fahrzeugauslastung in Prozent');
   ctx.fillStyle = '#9a9da4';
   ctx.font = '15px system-ui, sans-serif';
-  ctx.fillText('Im Einsatz / nicht verfügbar', 88, 785);
+  ctx.fillText('Im Einsatz / nicht verfügbar', 88, 797);
   drawVehicleUtilizationBars(ctx, model.vehicleUtilization.slice(0, 6), 88, 810, 660, 42);
   drawSection(ctx, 802, 738, 734, 330, 'Session');
   drawHorizontalBars(ctx, model.statuses, 830, 800, 650, 46);

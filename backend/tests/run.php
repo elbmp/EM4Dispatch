@@ -1006,6 +1006,20 @@ test_case('Changelog: jeder Abschnitt der Datei hat Datum, Titel und Text, neues
     );
 });
 
+test_case('Statistik hält jeden Wechsel einer Alarmstufe fest, Wiederholungen und andere Meldungen nicht', static function (): void {
+    $pdo = new PDO('sqlite::memory:', null, null, [PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION, PDO::ATTR_DEFAULT_FETCH_MODE => PDO::FETCH_ASSOC]);
+    $pdo->exec('CREATE TABLE alarm_level_history (id INTEGER PRIMARY KEY, session_id INT, level TEXT, active INT)');
+    foreach ([
+        ['&#x1F692', 'disabled'], ['&#x1F692', 'active'], ['&#x1F692;', 'active'], ["\u{1F691}", 'active'],
+        ['&#x1F692', 'disabled'], ['&#x1F692', 'active'], ['&#x1F6A2', 'active'], ['Sprechwunsch', 'active'], ['', 'active'],
+    ] as [$message, $state]) record_alarm_level($pdo, 1, ['message' => $message, 'state' => $state]);
+    record_alarm_level($pdo, 2, ['message' => '&#x1FA7A', 'state' => 'active']);
+    expect_same(
+        ['1 alarm-level 1', '1 ambulance-shortage 1', '1 alarm-level 0', '1 alarm-level 1', '2 doctor-reduction 1'],
+        array_map(static fn($row) => implode(' ', $row), $pdo->query('SELECT session_id, level, active FROM alarm_level_history ORDER BY id')->fetchAll())
+    );
+});
+
 test_case('Changelog: private Kanäle und andere Mods bleiben draußen', static function (): void {
     $pdo = mod_test_db();
     expect_same([], elbstadt_changelog($pdo));
