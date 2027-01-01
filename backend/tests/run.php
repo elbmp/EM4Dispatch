@@ -1426,6 +1426,8 @@ test_case('Mod-Download: Zähler je Tag und die Downloads des Hubs von GitHub', 
     $pdo->exec('CREATE TABLE stat_sessions (session_id INT, mod_id TEXT, started_at TEXT)');
     $pdo->exec('CREATE TABLE stat_events (event_id INT, session_id INT, created_at TEXT)');
     $pdo->exec('CREATE TABLE stat_alarms (alarm_id INT, session_id INT, created_at TEXT)');
+    $pdo->exec('CREATE TABLE sessions (id INT, mod_id TEXT, last_activity_at TEXT)');
+    $pdo->exec("INSERT INTO sessions VALUES (1, 'AUBPlus', '2026-12-30 00:29:00'), (2, 'AUBMP', '2026-12-30 00:29:00'), (3, 'AUBPlus', '2026-12-30 00:20:00')");
     $pdo->exec("INSERT INTO stat_sessions VALUES (1, 'AUBPlus', '2026-12-29 20:00:00'), (2, 'AUBMP', '2026-12-29 20:00:00')");
     $pdo->exec("INSERT INTO stat_events VALUES (1, 1, '2026-12-29 21:00:00'), (2, 2, '2026-12-29 21:00:00'), (3, 1, '2026-10-01 21:00:00')");
     $pdo->exec("INSERT INTO stat_alarms VALUES (1, 1, '2026-12-29 21:00:00'), (2, 2, '2026-12-29 21:00:00')");
@@ -1456,6 +1458,7 @@ test_case('Mod-Download: Zähler je Tag und die Downloads des Hubs von GitHub', 
     expect_same(30, count($public['days']));
     expect_same(['day' => '2026-12-29', 'events' => 1], $public['days'][28], 'Nur Runden mit Elbstadt');
     expect_same([1, 1], [$public['rounds'], $public['alarms']]);
+    expect_same(1, $public['running'], 'Nur Elbstadt, und nur wer sich gerade erst gemeldet hat');
 });
 
 test_case('Mod-Download: Aufräumjob packt den Speicher und verliert dabei nichts', static function (): void {
