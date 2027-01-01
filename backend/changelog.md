@@ -8,6 +8,7 @@ gehen, und einem kurzen Titel in der Überschrift.
 
 ### Geändert
 - Elbstadt: Rufnamen stehen jetzt mit Bindestrich, also 64-83-01 statt 64/83-01. Die Suche findet beide Schreibweisen.
+- Elbstadt: Auf der Karte heißt der Hafen jetzt auch an den Portalen und an der Verwaltung Elbport.
 
 ## 2026-12-31 Karte, Kliniken und Wetter
 
