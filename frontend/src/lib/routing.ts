@@ -36,6 +36,8 @@ export interface RoutingConfig {
 }
 
 export interface RouteDistance {
+  /** Sekunden, bis ein auswärtiges Fahrzeug überhaupt auf der Karte ist. */
+  leadSeconds?: number;
   meters: number;
   mode: 'road' | 'direct';
   fallback: boolean;
@@ -699,10 +701,30 @@ const OFF_MAP_ENTRIES: Record<string, Point> = {
   '31': { x: -701, y: 16185 },
 };
 
+// So lange lässt das Spiel sie nach dem Alarm ausrücken und anfahren (Strings/Auenburg.xml, *_ATIME).
+const OFF_MAP_LEAD_SECONDS: Record<string, number> = { '6': 145, '7': 145, '11': 165, '31': 165, '7_NEF_1': 205 };
+
+// Alarmfahrt: rund 7 m/s im Spiel, das sind etwa 300 Karteneinheiten oder 30 angezeigte Meter je Sekunde.
+const DRIVE_METERS_PER_SECOND = 30;
+
 /** Wo die Strecke eines Fahrzeugs beginnt, null bei unbekannter Herkunft. */
 export function routeStart(vehicle: Vehicle): Point | null {
   if (Math.abs(Number(vehicle.x)) < OFF_MAP_PARKING && Math.abs(Number(vehicle.y)) < OFF_MAP_PARKING) return vehicle;
   return OFF_MAP_ENTRIES[vehicle.game_vehicle_id.split('_')[0]] ?? null;
+}
+
+/** Strecke zum Einsatz, bei auswärtigen Fahrzeugen auf ihrer Wache mit der Zeit bis zum Kartenrand. */
+export function missionDistance(vehicle: Vehicle, route: (start: Point, vehicle: Vehicle) => RouteDistance | null): RouteDistance | null {
+  const start = routeStart(vehicle);
+  const distance = start && route(start, vehicle);
+  if (!distance || start === vehicle) return distance;
+  const leadSeconds = OFF_MAP_LEAD_SECONDS[vehicle.game_vehicle_id] ?? OFF_MAP_LEAD_SECONDS[vehicle.game_vehicle_id.split('_')[0]];
+  return { ...distance, leadSeconds };
+}
+
+/** Zum Sortieren: die Strecke, Wartezeit als Fahrweg umgerechnet. */
+export function sortMeters(distance: RouteDistance | null): number | null {
+  return distance && distance.meters + (distance.leadSeconds ?? 0) * DRIVE_METERS_PER_SECOND;
 }
 
 export function routeDistance(start: Point, end: Point, vehicle: Vehicle, config: RoutingConfig): RouteDistance | null {
@@ -714,7 +736,9 @@ export function formatDistance(distance: RouteDistance | null, includeMode = tru
   const value = distance.meters < 1000
     ? `${Math.round(distance.meters)} m`
     : `${(distance.meters / 1000).toFixed(1).replace('.', ',')} km`;
-  if (!includeMode) return value;
-  if (distance.mode === 'road') return `${value} · Straße`;
-  return `${value} · Luftlinie${distance.fallback ? ' (Fallback)' : ''}`;
+  const lead = distance.leadSeconds ? ` + ${Math.round(distance.leadSeconds / 60)} min` : '';
+  if (!includeMode) return value + lead;
+  const arrival = lead && `${lead} Anfahrt`;
+  if (distance.mode === 'road') return `${value} · Straße${arrival}`;
+  return `${value} · Luftlinie${distance.fallback ? ' (Fallback)' : ''}${arrival}`;
 }
