@@ -22,13 +22,13 @@ export function hospitalBedFor(requested: 'ward' | 'icu', freeWard: number, free
   return freeIcu > 0 ? 'icu' : null;
 }
 
-const HOSPITAL_ORDER = ['uni', 'hanse', 'berg', 'lichtenau'];
+const HOSPITAL_ORDER = [['uni', 'ukelb'], ['hanse'], ['berg'], ['lichtenau']];
 
 export function compareHospitalNames(left: string | null, right: string | null): number {
   const leftName = (left ?? '').toLocaleLowerCase('de-DE');
   const rightName = (right ?? '').toLocaleLowerCase('de-DE');
   const rank = (name: string) => {
-    const index = HOSPITAL_ORDER.findIndex((part) => name.includes(part));
+    const index = HOSPITAL_ORDER.findIndex((parts) => parts.some((part) => name.includes(part)));
     return index === -1 ? HOSPITAL_ORDER.length : index;
   };
   return rank(leftName) - rank(rightName) || leftName.localeCompare(rightName, 'de-DE');

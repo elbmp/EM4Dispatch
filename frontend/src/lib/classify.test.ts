@@ -341,6 +341,7 @@ describe('AUBMP-Einsatzkatalog', () => {
     ['Brennt Unterstand', 'fire'],
     ['Gebaeudebrand', 'fire'],
     ['Gebaeudebrand Menschenleben in Gefahr', 'fire'],
+    ['Krankenhausbrand', 'fire'],
     ['Waldbrand', 'fire'],
     ['Feuer - unklare Lage', 'fire'],
     ['Unklare Rauchentwicklung', 'fire'],

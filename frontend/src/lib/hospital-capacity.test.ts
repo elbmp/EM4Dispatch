@@ -31,5 +31,6 @@ describe('Klinikkapazität', () => {
   it('ordnet die Auenburger Kliniken in der festen Reihenfolge', () => {
     const names = ['Lichtenau', 'Berg', 'D. Hansen Klinik', 'Uniklinik', 'Auenklinik'];
     expect(names.sort(compareHospitalNames)).toEqual(['Uniklinik', 'D. Hansen Klinik', 'Berg', 'Lichtenau', 'Auenklinik']);
+    expect(['Lichtenau', 'Berg', 'Hansenstift', 'UKELB'].sort(compareHospitalNames)).toEqual(['UKELB', 'Hansenstift', 'Berg', 'Lichtenau']);
   });
 });

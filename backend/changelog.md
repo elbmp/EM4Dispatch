@@ -4,6 +4,14 @@ Der Hub und die Startseite von Elbstadt zeigen diese Abschnitte, ausgeliefert ü
 `adapter.php/v1/changelog`. Neue Einträge kommen nach oben, mit dem Tag, an dem sie live
 gehen, und einem kurzen Titel in der Überschrift.
 
+## 2027-01-02 UKELB und Hansenstift
+
+### Neu
+- Elbstadt: Mit der nächsten Version der Mod haben das UKELB und das Hansenstift eine Brandmeldeanlage. Löst sie aus, erscheint sie bei den anderen Anlagen in der BMA-Tabelle.
+
+### Geändert
+- Elbstadt: Die Leitstelle kennt die neuen Namen UKELB (bisher Uniklinik) und Hansenstift (bisher D. Hansen Klinik), mit Richtung und Platz in der Klinikliste.
+
 ## 2027-01-01 Alarmstufen in der Statistik, Fenster im Elbstadt-Look
 
 ### Neu
