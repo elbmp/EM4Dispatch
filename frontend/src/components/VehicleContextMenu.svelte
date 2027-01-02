@@ -3,8 +3,9 @@
   import FaIcon from './FaIcon.svelte';
   import { Check, CircleCheck, Construction, Crosshair, Hospital, Route, ShieldCheck, Undo2 } from '../lib/fontawesome-icons';
   import { api } from '../lib/api';
-  import { canStage, isHospitalTransportUnit, mainTab } from '../lib/classify';
+  import { canStage, mainTab } from '../lib/classify';
   import { focusTrap } from '../lib/focus';
+  import { canAssignHospital } from '../lib/hospital-reservations';
   import { isElbstadt } from '../lib/mod-brand';
   import { refreshState } from '../lib/polling';
   import { canReassign, reassignVehicle } from '../lib/reassign';
@@ -18,7 +19,7 @@
   const menu = app.contextMenu!;
   const vehicle = $derived(app.vehicles.find((v) => v.id === menu.vehicleId));
 
-  const isTransportUnit = $derived(Boolean(vehicle && isHospitalTransportUnit(vehicle)));
+  const isTransportUnit = $derived(Boolean(vehicle && canAssignHospital(vehicle)));
   const hospitalReservation = $derived(vehicle ? app.hospitalReservations.find((item) => item.vehicle_id === vehicle.id && item.status === 'reserved') : undefined);
   const canManageHospital = $derived(Boolean(vehicle && isTransportUnit && ([3, 4, 5, 7].includes(Number(vehicle.status)) || hospitalReservation)));
   const currentEvent = $derived(vehicle ? assignedEventForVehicle(vehicle.id) : undefined);

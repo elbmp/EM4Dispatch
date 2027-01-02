@@ -3,7 +3,7 @@
   import CallSign from './CallSign.svelte';
   import FaIcon from './FaIcon.svelte';
   import { Check, Crosshair, FolderOpen, Hospital } from '../lib/fontawesome-icons';
-  import { isHospitalTransportUnit } from '../lib/classify';
+  import { canAssignHospital } from '../lib/hospital-reservations';
   import { acknowledgeLog, dismissLog } from '../lib/polling';
   import { buildSpeechRequestEntries, speechRequestName, type SpeechRequestEntry } from '../lib/speech-requests';
   import { app, canWrite, focusVehicle, followVehicle, openAssign } from '../lib/state.svelte';
@@ -192,7 +192,7 @@
     <button role="menuitem" disabled={!menuEntry.event} onclick={() => menuOpenEvent(menuEntry)}
       ><FaIcon icon={FolderOpen} size={14} /> Einsatz öffnen</button
     >
-    {#if menuEntry.vehicle && isHospitalTransportUnit(menuEntry.vehicle)}
+    {#if menuEntry.vehicle && canAssignHospital(menuEntry.vehicle)}
       <button role="menuitem" disabled={!canWrite()} onclick={() => assignHospital(menuEntry)}
         ><FaIcon icon={Hospital} size={14} /> Klinik zuweisen</button
       >

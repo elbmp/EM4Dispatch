@@ -77,7 +77,12 @@ function assign_player_choice($requested, $event_player): array {
     return ['player_id' => $requested, 'adopt' => $event_player === null];
 }
 
+// Christoph Elbstadt bekommt seine Klinik wie ein RTW, Christoph 112 fliegt immer nach Lichtenau und meldet das selbst.
+const RTH_ASSIGNABLE = 'Christoph_82';
+const RTH_FIXED_HOSPITAL = 'Christoph_84';
+
 function is_hospital_transport_vehicle(array $vehicle): bool {
+    if (in_array($vehicle['game_vehicle_id'] ?? null, [RTH_ASSIGNABLE, RTH_FIXED_HOSPITAL], true)) return true;
     $text = strtoupper(implode(' ', array_filter([
         $vehicle['game_vehicle_id'] ?? null,
         $vehicle['name'] ?? null,

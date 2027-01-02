@@ -33,11 +33,17 @@ function action_hospital_reservation_set(PDO $pdo): void {
     if (!is_hospital_transport_vehicle($vehicle)) {
         respond_json(400, ['error' => 'Eine Klinik kann nur einem RTW oder ITW zugewiesen werden.']);
     }
+    if ($vehicle['game_vehicle_id'] === RTH_FIXED_HOSPITAL) {
+        respond_json(400, ['error' => 'Dieser RTH fliegt immer nach Lichtenau.']);
+    }
+    if ($vehicle['game_vehicle_id'] === RTH_ASSIGNABLE && !game_command_enabled($session, GAME_FEATURE_RTH_HOSPITAL, new DateTimeImmutable('now', app_time_zone()))) {
+        respond_json(409, ['error' => 'Diese Version der Mod nimmt für den RTH keine Klinik an.']);
+    }
     $stmt = $pdo->prepare("SELECT id FROM hospital_reservations WHERE session_id = ? AND vehicle_id = ? AND status = 'reserved'");
     $stmt->execute([$sid, $vehicle_id]);
     $has_reservation = (bool)$stmt->fetchColumn();
     if (!hospital_reservation_can_be_created($vehicle, $has_reservation)) {
-        respond_json(409, ['error' => 'Eine neue Klinikzuweisung ist für RTW und ITW in Status 4, 5 oder 7 möglich.']);
+        respond_json(409, ['error' => 'Eine neue Klinikzuweisung ist für RTW, ITW und RTH in Status 4, 5 oder 7 möglich.']);
     }
 
     $stmt = $pdo->prepare('SELECT * FROM hospitals WHERE session_id = ? AND id = ?');
@@ -82,13 +88,15 @@ function store_hospital_reservation(PDO $pdo, array $session, array $vehicle, ar
         ON DUPLICATE KEY UPDATE hospital_id = VALUES(hospital_id), bed_type = VALUES(bed_type),
             status = 'reserved', baseline_available = VALUES(baseline_available), arrived_at = NULL,
             assigned_by = VALUES(assigned_by), updated_at = CURRENT_TIMESTAMP");
-    $stmt->execute([$sid, $vehicle_id, (int)$hospital['id'], $bed_type, $available, $origin]);
+    $stmt->execute([$sid, $vehicle_id, (int)$hospital['id'], $bed_type, $available, $origin === 'orgl' ? 'orgl' : 'dispatch']);
     send_hospital_assignment($pdo, $session, (string)$vehicle['game_vehicle_id'], (string)$hospital['game_hospital_id'], $bed_type);
     $vehicleLabel = trim((string)($vehicle['name'] ?? '')) ?: (string)$vehicle['game_vehicle_id'];
     $hospitalLabel = trim((string)($hospital['name'] ?? '')) ?: 'Klinik #' . (int)$hospital['id'];
     $summary = $vehicleLabel . ' für ' . $hospitalLabel . ' vorgemerkt (' . ($bed_type === 'icu' ? 'Intensiv' : 'Normal') . ')';
     if ($origin === 'orgl') {
         record_vehicle_event_journal($pdo, $sid, $vehicle_id, 'hospital_assigned', 'OrgL: ' . $summary, 'game');
+    } elseif ($origin === 'vehicle') {
+        record_vehicle_event_journal($pdo, $sid, $vehicle_id, 'hospital_assigned', $summary, 'game');
     } else {
         record_vehicle_event_journal($pdo, $sid, $vehicle_id, 'hospital_assigned', $summary);
     }
@@ -117,7 +125,7 @@ function apply_orgl_hospital_report(PDO $pdo, array $session, array $report): ?s
 
     $reason = null;
     $booked = null;
-    if (!is_hospital_transport_vehicle($vehicle)) $reason = 'kein RTW oder ITW';
+    if (!is_hospital_transport_vehicle($vehicle)) $reason = 'kein RTW, ITW oder RTH';
     elseif (!$hospital) $reason = 'Klinik unbekannt';
     elseif (!hospital_reservation_can_be_created($vehicle, $current !== null)) $reason = 'Status ' . (int)$vehicle['status'];
     else {
@@ -131,7 +139,8 @@ function apply_orgl_hospital_report(PDO $pdo, array $session, array $report): ?s
         return $reason;
     }
     if (orgl_reservation_unchanged($current, (int)$hospital['id'], $booked)) return null;
-    store_hospital_reservation($pdo, $session, $vehicle, $hospital, $booked, 'orgl');
+    store_hospital_reservation($pdo, $session, $vehicle, $hospital, $booked,
+        $vehicle['game_vehicle_id'] === RTH_FIXED_HOSPITAL ? 'vehicle' : 'orgl');
     return null;
 }
 
