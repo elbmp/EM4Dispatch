@@ -5,7 +5,7 @@ declare(strict_types=1);
 // gespeichert wird nur die Summe je Tag und Version: keine Namen, keine Adressen.
 
 const MOD_INSTALL_KINDS = ['new', 'update'];
-const HUB_RELEASES_URL = 'https://api.github.com/repos/elbmp/EM4DispatchHub/releases?per_page=100';
+const HUB_RELEASES_URL = 'https://api.github.com/repos/elbmp/EM4Companion/releases?per_page=100';
 const HUB_RELEASES_REFRESH_SECONDS = 3600;
 // Unter diesem Namen führt die Statistik die Mod, siehe STATISTICS_MOD_ALIASES.
 const PUBLIC_STATS_MOD = 'ELBMP';

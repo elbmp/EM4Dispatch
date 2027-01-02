@@ -446,7 +446,7 @@ Produktionskonfiguration auf Plesk bleibt beim Hochladen damit erhalten.
 
 - Originalprojekt: [EMDispatch](https://github.com/Floko122/EMDispatch) von
   [Floko122](https://github.com/Floko122), Apache 2.0
-- Hub: [EM4DispatchHub](https://github.com/itshypax/EM4DispatchHub), hervorgegangen
+- Hub: [EM4Companion](https://github.com/elbmp/EM4Companion), hervorgegangen
   aus dem [EMLstAdapter](https://github.com/Floko122/EMLstAdapter) von Floko122
 - Kartenbild: Antonym (Discord: `@ant_0nym`)
 - Fahrzeugbilder: offizielles Auenburg-Handbuch
