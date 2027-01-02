@@ -420,7 +420,7 @@ const WATER_WORDS = ['wasser', 'gewässer', 'gewaesser', 'ertrink', 'boot', 'sch
 const THL_WORDS = [
   'hilfeleistung', 'thl', 'vu ', 'vu-', 'unfall', 'öl', 'oel', 'baum', ' tür ', ' tuer ', 'türöffnung', 'tueroeffnung', 'sturm', 'keller',
   'eingeklemmt', 'absturz', 'explosion', 'entgleist', 'angebaggert', 'kampfstoff', 'bombe', 'auslaufend', 'fallen vom dach', 'schwan',
-  'klettergerüst', 'klettergeruest', 'höhenrettung', 'hoehenrettung', 'drehleiter', 'dlk', 'gerüst', 'geruest', 'fallschirm',
+  'klettergerüst', 'klettergeruest', 'höhenrettung', 'hoehenrettung', 'drehleiter', 'dlk', 'gerüst', 'geruest', 'fallschirm', 'deckenteil',
 ];
 // Vor der Wasser-Prüfung, weil "Flughafen" sonst als Hafen zählt und "Fahrzeug" nicht nach Wasser gehört.
 const THL_PHRASES = [
