@@ -14,9 +14,10 @@
 
   function locationFor(name: string | null): HospitalLocation | null {
     const normalized = (name ?? '').toLocaleLowerCase('de').replace(/[^a-zäöüß]/g, '');
-    if (normalized.includes('uniklinik') || normalized.includes('universitaetsklinik'))
+    if (normalized.includes('uniklinik') || normalized.includes('universitaetsklinik') || normalized.includes('ukelb'))
       return { direction: 'Nordwest', onMap: true };
-    if (normalized.includes('hanseklinik') || normalized.includes('hansenklinik')) return { direction: 'Südost', onMap: true };
+    if (normalized.includes('hanseklinik') || normalized.includes('hansenklinik') || normalized.includes('hansenstift'))
+      return { direction: 'Südost', onMap: true };
     if (normalized.includes('berg')) return { direction: 'West', onMap: false };
     if (normalized.includes('lichtenau')) return { direction: 'Ost', onMap: false };
     return null;
