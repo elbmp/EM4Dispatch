@@ -13,7 +13,7 @@ const RESCUE_STATIONS = new Set(['72', '74', '6', '7', '49', '64', 'CHRISTOPH'])
 const SUBMOD_NEF_STATIONS: Record<string, string> = { '32': '2', '34': '4', '35': '5', '36': '6', '37': '7' };
 // Nach V0.2.3.2 heißen 2_NEF_1, 4_NEF_1, 4_RTW_1/2/9, 5_NEF_1 und 5_ITW_1 21_..., 41_... und 42_...; sie bleiben bei ihren Wachen.
 const SUBMOD_RD_STATIONS: Record<string, string> = { '21': '2', '41': '4', '42': '5' };
-// Betriebsfeuerwehr VAW (Elbstadt): VA99_PKW_1 und VA99_KLF_1 sind Wache 93,
+// Betriebsfeuerwehr VHW (Elbstadt): VA99_PKW_1 und VA99_KLF_1 sind Wache 93,
 // gehören aber zum Spieler der Wache 3.
 const WORKS_FIRE_PREFIX = 'VA99';
 export const WORKS_FIRE_STATION = '93';
@@ -197,7 +197,7 @@ function stationLabel(key: string, tab: MainTab): string {
   if (key === OTHER_KEY) return 'Weitere';
   if (key === '0') return 'Feuerwehrboote';
   if (key === 'CHRISTOPH') return 'Hubschrauber';
-  if (key === WORKS_FIRE_STATION) return 'Betriebsfeuerwehr VAW';
+  if (key === WORKS_FIRE_STATION) return 'Betriebsfeuerwehr VHW';
   if (DUTY_STATIONS.includes(key)) return 'Führungsdienst';
   if (key === JUH_STATION) return 'Johanniter 49';
   if (['72', '74', '6', '7', ASB_STATION].includes(key)) return `Rettungswache ${key}`;
@@ -314,7 +314,7 @@ const ALARM_LAYOUT: { key: string; label: string; stations: string[] }[] = [
   { key: '1', label: 'Wache 1', stations: ['1'] },
   { key: '2', label: 'Wache 2', stations: ['2'] },
   { key: '3', label: 'Wache 3', stations: ['3'] },
-  { key: 'wf-vaw', label: 'Betriebsfeuerwehr VAW', stations: [WORKS_FIRE_STATION] },
+  { key: 'wf-vhw', label: 'Betriebsfeuerwehr VHW', stations: [WORKS_FIRE_STATION] },
   { key: '4', label: 'Wache 4', stations: ['4'] },
   { key: '5', label: 'Notarztwache 5', stations: ['5'] },
   { key: 'asb', label: 'Rettungswache 64', stations: [ASB_STATION] },
