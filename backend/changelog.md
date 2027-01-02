@@ -18,6 +18,8 @@ gehen, und einem kurzen Titel in der Überschrift.
 
 ### Geändert
 - Elbstadt: Die Leitstelle kennt die neuen Namen UKELB (bisher Uniklinik) und Hansenstift (bisher D. Hansen Klinik), mit Richtung und Platz in der Klinikliste.
+- Elbstadt: Die Betriebsfeuerwehr gehört jetzt zu den Vereinigten Hafenwerken. Sie heißt „Betriebsfeuerwehr VHW“, auch auf den Karten.
+- Elbstadt: Neue Fahrzeugbilder für 11-48-01 und 11-25-01 im Design der Freiwilligen Feuerwehr Münsterach, für die Betriebsfeuerwehr und für 02-87-09, 03-66-01, 04-66-01 und 31-48-01.
 
 ## 2027-01-01 Alarmstufen in der Statistik, Fenster im Elbstadt-Look
 
