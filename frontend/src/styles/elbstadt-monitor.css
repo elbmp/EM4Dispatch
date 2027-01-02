@@ -137,7 +137,7 @@
   & .standby-label { color: var(--text); font-size: 1.25em; font-weight: 700; }
   & .standby strong { color: var(--text); font-size: clamp(96px, 14vw, 340px); letter-spacing: -0.04em; }
   & .standby span:last-child { font-size: inherit; }
-  & .map-standby { display: flex; align-items: flex-end; justify-content: flex-start; padding: 18px 20px; background: linear-gradient(transparent 55%, rgb(9 24 39 / 0.85)), url('../assets/elbstadt/titelbild.webp') 66% 60% / cover; color: #fff; font-weight: 700; }
+  & .map-standby { display: flex; align-items: flex-end; justify-content: flex-start; padding: 18px 20px; background: linear-gradient(transparent 55%, rgb(9 24 39 / 0.85)), url('../assets/elbstadt/titelbild.webp') 90% 60% / cover; color: #fff; font-weight: 700; }
   & .map-standby svg { display: none; }
   & .map-standby span { font-size: clamp(18px, 1.3vw, 30px); }
 
