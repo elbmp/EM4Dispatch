@@ -231,6 +231,10 @@ export interface EventFeedback {
   id: number;
   event_id: number;
   content: string;
+  source?: string | null;
+  is_system?: number | boolean;
+  pinned?: number | boolean;
+  edited_at?: string | null;
   created_at: string;
 }
 

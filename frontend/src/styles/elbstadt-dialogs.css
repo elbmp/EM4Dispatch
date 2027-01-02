@@ -113,14 +113,11 @@
 
   /* ---------- Klinik zuweisen ---------- */
   & .dialog .body > p { font-size: 13.5px; }
-  & .dialog .hospital-list { border: 0; }
-  & .dialog .hospital-list-head { top: -6px; padding: 4px 0; background: var(--panel); font-size: 12.5px; font-weight: 400; }
-  & .dialog .hospital-row { padding: 9px 0; }
+  & .dialog .hospital-row { margin-inline: -12px; padding: 9px 12px; }
   & .dialog .hospital-name strong { font-size: 14.5px; }
-  & .dialog .hospital-name :is(span, small) { font-size: 12.5px; }
-  & .dialog .hospital-row button { min-height: 38px; padding: 0 11px; }
-  & .dialog .hospital-row button :is(.bed-label, span:last-child) { font-size: 13px; }
-  & .dialog .hospital-row button.active { border-color: transparent; background: var(--row-selected); box-shadow: inset 0 0 0 1px var(--accent); }
+  & .dialog .hospital-name span { font-size: 12.5px; }
+  & .dialog .bed { min-height: 48px; font-size: 13px; }
+  & .dialog .bed.active { border-color: transparent; background: var(--row-selected); box-shadow: inset 0 0 0 2px var(--accent); }
 
   /* ---------- Einsatz zuordnen ---------- */
   & .dialog > .search { padding: 2px 20px 12px; border-bottom: 0; }
@@ -176,14 +173,10 @@
   & .grid-panel .edit-handle .remove:hover { background: rgb(255 255 255 / 0.2); }
 
   /* ---------- Alarmierung, wenn die Ansicht kein Feld für den aktuellen Einsatz hat ---------- */
-  & .modal > .incident-command { gap: 3px 20px; padding: 8px 20px; border-bottom: 0; background: var(--accent-soft); font-size: 13px; }
-  & .modal > .incident-command .leader-dot { display: none; }
-  & .modal > .incident-command .leader-name { font-weight: 700; }
+  & .modal > .incident-command { padding: 8px 20px; }
   & .modal > .incident-command + .body { gap: 20px; padding-top: 14px; }
+  & .modal .notes { border: 0; border-radius: var(--radius-sm); background: var(--bg-raised); }
   & .modal .block-label { color: var(--text); font-size: 13.5px; font-weight: 700; letter-spacing: 0; text-transform: none; }
-  & .modal .event-log { padding: 9px 11px; border: 0; border-radius: var(--radius-sm); background: var(--bg-raised); font-size: 13px; }
-  & .modal .log-row { padding-left: 0; border-left: 0; }
-  & .modal .log-row.note { margin-inline: -5px; padding: 3px 5px; border-radius: 4px; background: var(--note); }
   & .modal .chip { padding: 4px 9px; border: 0; }
   & .modal .chip.selected { background: var(--row-selected); }
   & .modal .controls .availability { border: 0; border-radius: 50%; }

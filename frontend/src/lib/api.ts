@@ -10,6 +10,8 @@ const WRITE_ACTIONS = new Set([
   'events_set_player',
   'events_set_note',
   'events_add_feedback',
+  'events_update_feedback',
+  'events_delete_feedback',
   'vehicles_assign_player',
   'vehicles_alarm',
   'vehicles_set_unavailable',

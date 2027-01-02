@@ -11,13 +11,7 @@
     Check,
     ChevronDown,
     Clock3,
-    MessageSquarePlus,
-    MessageSquareText,
-    Radio,
-    RadioTower,
     Search,
-    Settings,
-    ShieldCheck,
     Trash2,
     Undo2,
   } from '../lib/fontawesome-icons';
@@ -29,13 +23,11 @@
     isHiddenUnit,
     isHospitalTransportUnit,
     vehicleDisplayName,
-    vehicleDisplayNameForIdentifier,
     optaTypeLabel,
   } from '../lib/classify';
   import { reservationAffectsCapacity } from '../lib/hospital-reservations';
   import { refreshState } from '../lib/polling';
   import { createRouteCalculator, formatDistance, missionDistance, roadLocationLabel, sortMeters, type RouteDistance } from '../lib/routing';
-  import { buildSpeechRequestEntries } from '../lib/speech-requests';
   import {
     app,
     canWrite,
@@ -44,29 +36,27 @@
     showNotice,
     toggleDispatchVehicle,
   } from '../lib/state.svelte';
-  import { decodeEntities } from '../lib/text';
   import { acceptsReassign, canReassign, dropReassign, startReassignDrag } from '../lib/reassign';
   import { isElbstadt } from '../lib/mod-brand';
   import { modeBlocker, possibleMode } from '../lib/crew-mode';
   import { VEHICLE_DRAG_TYPE, matchesTerms, parseCountQuery, pickByCount, searchTerms } from '../lib/vehicle-search';
   import { canSendHome, cancelPending } from '../lib/status';
-  import type { EventFeedback, HospitalReservation, StateResponse, Vehicle } from '../lib/types';
+  import type { HospitalReservation, StateResponse, Vehicle } from '../lib/types';
   import EmptyState from './EmptyState.svelte';
+  import IncidentCommand from './IncidentCommand.svelte';
+  import IncidentFeedback from './IncidentFeedback.svelte';
   import StatusBadge from './StatusBadge.svelte';
 
   let vehicleSearch = $state('');
   let showResults = $state(false);
   let vehicleCombobox = $state<HTMLDivElement>();
   let searchInput = $state<HTMLInputElement>();
-  let feedbackInput = $state<HTMLTextAreaElement>();
+  let feedback = $state<ReturnType<typeof IncidentFeedback>>();
   let activeIndex = $state(-1);
   const marked = new SvelteSet<number>();
   let dropActive = $state(false);
-  let feedbackRows = $state<EventFeedback[]>([]);
-  let feedbackText = $state('');
   let modes = $state<Record<number, string>>({});
   let busy = $state(false);
-  let feedbackBusy = $state(false);
   let returning = $state<Set<number>>(new Set());
   let alarmTransitionVehicleIds = $state<Set<number>>(new Set());
   let alarmTransitionEventId = $state<number | null>(null);
@@ -105,16 +95,6 @@
       (vehicle) =>
         assignedIds.has(vehicle.id) && !(canStageAgain(vehicle) && app.dispatchVehicleIds.includes(vehicle.id)),
     ),
-  );
-  const fireLeader = $derived(
-    app.assignments.find((item) => Number(item.event_id) === currentEventId && item.leader_role === 'fire'),
-  );
-  const medicalLeader = $derived(
-    app.assignments.find((item) => Number(item.event_id) === currentEventId && item.leader_role === 'medical'),
-  );
-  const fireLeaderVehicle = $derived(app.vehicles.find((vehicle) => vehicle.id === Number(fireLeader?.vehicle_id)));
-  const medicalLeaderVehicle = $derived(
-    app.vehicles.find((vehicle) => vehicle.id === Number(medicalLeader?.vehicle_id)),
   );
   const stagedVehicles = $derived(
     app.dispatchVehicleIds
@@ -166,59 +146,6 @@
     const terms = searchTerms(vehicleSearch);
     return terms.length ? nearestVehicles.filter((vehicle) => matchesTerms(vehicle, terms)) : nearestVehicles;
   });
-  const speechRequests = $derived(
-    buildSpeechRequestEntries(app.logs, app.vehicles, app.events, app.assignments).filter(
-      (entry) => entry.event?.id === currentEventId,
-    ),
-  );
-  const speechLogIds = $derived(new Set(speechRequests.flatMap((entry) => entry.rows.map((row) => row.id))));
-
-  interface TimelineEntry {
-    id: string;
-    at: string;
-    kind: 'feedback' | 'command' | 'system' | 'radio' | 'speech';
-    source: string;
-    text: string;
-  }
-
-  function feedbackKind(content: string): Pick<TimelineEntry, 'kind' | 'source'> {
-    if (!/^Einsatzleiter (?:FW|RD)\b/i.test(content.trim())) return { kind: 'feedback', source: 'Leitstelle' };
-    if (/\bautomatisch\b/i.test(content)) return { kind: 'system', source: 'System' };
-    return { kind: 'command', source: 'Einsatzleitung' };
-  }
-
-  const timeline = $derived.by(() => {
-    const rows: TimelineEntry[] = feedbackRows.map((row) => {
-      const classification = feedbackKind(row.content);
-      return {
-        id: `feedback-${row.id}`,
-        at: row.created_at,
-        ...classification,
-        text: row.content,
-      };
-    });
-    for (const entry of speechRequests) {
-      rows.push({
-        id: `speech-${entry.key}`,
-        at: entry.requestedAt,
-        kind: 'speech',
-        source: entry.vehicle ? vehicleDisplayName(entry.vehicle) : entry.row.entity_id || 'Fahrzeug',
-        text: decodeEntities(entry.row.long_message || entry.row.message),
-      });
-    }
-    for (const row of app.logs) {
-      if (Number(row.event_id) !== currentEventId || speechLogIds.has(row.id)) continue;
-      rows.push({
-        id: `radio-${row.id}`,
-        at: row.created_at || row.updated_at,
-        kind: 'radio',
-        source: vehicleDisplayNameForIdentifier(row.entity_id, app.vehicles, 'Funk'),
-        text: decodeEntities(row.long_message || row.message),
-      });
-    }
-    return rows.sort((left, right) => right.at.localeCompare(left.at) || right.id.localeCompare(left.id));
-  });
-
   $effect(() => {
     function closeOnOutsidePointer(event: PointerEvent): void {
       if (!showResults || !(event.target instanceof Node) || vehicleCombobox?.contains(event.target)) return;
@@ -236,16 +163,10 @@
   }
 
   $effect(() => {
-    const id = currentEventId;
-    feedbackRows = [];
-    feedbackText = '';
+    void currentEventId;
     vehicleSearch = '';
     showResults = false;
     errorMsg = '';
-    if (!id) return;
-    void loadFeedback(id);
-    const timer = window.setInterval(() => void loadFeedback(id), 5000);
-    return () => window.clearInterval(timer);
   });
 
   $effect(() => {
@@ -379,7 +300,7 @@
     if (document.querySelector('[aria-modal="true"]')) return;
     if (event.key === 'F2') searchInput?.focus();
     else if (event.key === 'F3') void alarm();
-    else if (event.key === 'F4') feedbackInput?.focus();
+    else if (event.key === 'F4') feedback?.focus();
     else return;
     event.preventDefault();
   }
@@ -431,15 +352,6 @@
     if (!vehicle) return;
     if (app.dispatchVehicleIds.includes(vehicle.id)) unstageVehicle(vehicle.id);
     else stageVehicle(vehicle);
-  }
-
-  async function loadFeedback(eventId: number): Promise<void> {
-    try {
-      const response = await api<{ feedback: EventFeedback[] }>('events_get_feedback', { event_id: eventId });
-      if (currentEventId === eventId) feedbackRows = response.feedback ?? [];
-    } catch {
-      // Der nächste Abgleich versucht es erneut.
-    }
   }
 
   async function alarm(): Promise<void> {
@@ -524,23 +436,6 @@
     }
   }
 
-  async function addFeedback(): Promise<void> {
-    const content = feedbackText.trim();
-    if (!currentEvent || !content || feedbackBusy) return;
-    feedbackBusy = true;
-    try {
-      const response = await api<{ feedback: EventFeedback }>('events_add_feedback', {
-        event_id: currentEvent.id,
-        content,
-      });
-      feedbackRows = [...feedbackRows, response.feedback];
-      feedbackText = '';
-    } catch (error) {
-      errorMsg = (error as Error).message;
-    } finally {
-      feedbackBusy = false;
-    }
-  }
   const calledIds = $derived(calledVehicleIds(app.logs, app.vehicles));
 </script>
 
@@ -591,32 +486,17 @@
       </button>
     </div>
 
-    <div class="incident-command" aria-label="Einsatzleitung">
-      <span class="incident-leader"
-        ><i class="leader-dot fire" aria-hidden="true"></i><span class="leader-label">Einsatzleiter FW</span><span
-          class="leader-name">{#if fireLeaderVehicle}<CallSign name={displayName(fireLeaderVehicle)} />{:else}nicht bestimmt{/if}</span
-        ></span
-      >
-      <span class="incident-leader"
-        ><i class="leader-dot rescue" aria-hidden="true"></i><span class="leader-label">Einsatzleiter RD</span><span
-          class="leader-name">{#if medicalLeaderVehicle}<CallSign name={displayName(medicalLeaderVehicle)} />{:else}nicht bestimmt{/if}</span
-        ></span
-      >
-      <label class="incident-player">
-        <span class="leader-label">Spieler</span>
-        <select
-          value={currentEvent?.assigned_player_id ? String(currentEvent.assigned_player_id) : ''}
-          disabled={!canWrite() || playerBusy}
-          title="Neu alarmierte Einheiten gehen an diesen Spieler"
-          onchange={(event) => void setEventPlayer(event.currentTarget.value)}
-        >
-          <option value="">niemand</option>
-          {#each app.players as player (player.id)}
-            <option value={String(player.id)}>{player.name || player.player_id || `Spieler #${player.id}`}</option>
+    <IncidentCommand eventId={currentEvent.id}>
+      {@const player = currentEvent.assigned_player_id ? String(currentEvent.assigned_player_id) : ''}
+      <label class="leader-pick player" class:open={!player} title="Neu alarmierte Einheiten gehen an diesen Spieler">
+        <select aria-label="Spieler" value={player} disabled={!canWrite() || playerBusy} onchange={(event) => void setEventPlayer(event.currentTarget.value)}>
+          <option value="">kein Spieler</option>
+          {#each app.players as item (item.id)}
+            <option value={String(item.id)}>{item.name || item.player_id || `Spieler #${item.id}`}</option>
           {/each}
         </select>
       </label>
-    </div>
+    </IncidentCommand>
 
     <div class="dispatch-toolbar">
       <div bind:this={vehicleCombobox} class="vehicle-combobox" onfocusout={onComboboxFocusout}>
@@ -824,56 +704,7 @@
         </div>
       </div>
 
-      <aside class="feedback-pane">
-        <div class="feedback-head"><span>Rückmeldungen</span><span>{timeline.length}</span></div>
-        <div class="timeline" aria-live="polite">
-          {#each timeline as entry (entry.id)}
-            {@const TimelineIcon =
-              entry.kind === 'speech'
-                ? RadioTower
-                : entry.kind === 'radio'
-                  ? Radio
-                  : entry.kind === 'command'
-                    ? ShieldCheck
-                    : entry.kind === 'system'
-                      ? Settings
-                      : MessageSquareText}
-            <div class="timeline-row {entry.kind}">
-              <span class="timeline-icon"><FaIcon icon={TimelineIcon} size={12} aria-hidden="true" /></span>
-              <div class="timeline-content">
-                <div><strong><CallSign name={entry.source} /></strong><time>{entry.at.slice(11, 16)}</time></div>
-                <span>{entry.text}</span>
-              </div>
-            </div>
-          {:else}
-            <EmptyState
-              compact
-              title="Noch keine Rückmeldungen"
-              description="Funkmeldungen und Leitstellennotizen erscheinen hier."
-            />
-          {/each}
-        </div>
-        <div class="feedback-form">
-          <textarea
-            bind:this={feedbackInput}
-            bind:value={feedbackText}
-            rows="2"
-            aria-keyshortcuts="F4"
-            placeholder="Rückmeldung hinzufügen … (F4)"
-            onkeydown={(event) => {
-              if (event.key === 'Enter' && (event.ctrlKey || event.metaKey)) {
-                event.preventDefault();
-                void addFeedback();
-              }
-            }}></textarea>
-          <button
-            data-tooltip="Rückmeldung hinzufügen"
-            aria-label="Rückmeldung hinzufügen"
-            disabled={!feedbackText.trim() || feedbackBusy || !canWrite()}
-            onclick={() => void addFeedback()}><FaIcon icon={MessageSquarePlus} size={14} /></button
-          >
-        </div>
-      </aside>
+      <div class="feedback-slot"><IncidentFeedback bind:this={feedback} eventId={currentEvent.id} /></div>
     </div>
 
     {#if errorMsg}<div class="error" role="alert">{errorMsg}</div>{/if}
@@ -978,32 +809,6 @@
     gap: 4px;
     font-variant-numeric: tabular-nums;
   }
-  .incident-command {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 8px 18px;
-    padding: 5px 8px;
-    border-bottom: 1px solid var(--border);
-    font-size: 11px;
-  }
-  .incident-leader {
-    display: inline-flex;
-    min-width: 0;
-    align-items: center;
-    gap: 5px;
-  }
-  .incident-player {
-    display: inline-flex;
-    min-width: 0;
-    align-items: center;
-    gap: 5px;
-  }
-  .incident-player select {
-    max-width: 150px;
-    height: 22px;
-    padding: 0 4px;
-    font-size: 11px;
-  }
   .leader-dot {
     width: 7px;
     height: 7px;
@@ -1015,13 +820,6 @@
   }
   .leader-dot.rescue {
     background: var(--warn);
-  }
-  .leader-label {
-    color: var(--text-dim);
-  }
-  .leader-name {
-    color: var(--text);
-    font-weight: 600;
   }
   .alarm {
     min-height: 30px;
@@ -1153,7 +951,7 @@
     min-height: 0;
   }
   .vehicle-pane,
-  .feedback-pane {
+  .feedback-slot {
     min-width: 0;
     min-height: 0;
   }
@@ -1292,134 +1090,9 @@
     width: 5px;
     height: 5px;
   }
-  .feedback-pane {
-    display: flex;
-    flex-direction: column;
+  .feedback-slot {
+    display: grid;
     border-left: 1px solid var(--border);
-    background: rgba(255, 255, 255, 0.012);
-  }
-  .feedback-head {
-    display: flex;
-    justify-content: space-between;
-    padding: 6px 8px;
-    border-bottom: 1px solid var(--border);
-    color: var(--text-dim);
-    font-size: 10px;
-    font-weight: 600;
-  }
-  .timeline {
-    flex: 1 1 auto;
-    min-height: 70px;
-    overflow: auto;
-  }
-  .timeline-row {
-    display: grid;
-    grid-template-columns: 20px minmax(0, 1fr);
-    gap: 6px;
-    padding: 7px 8px;
-    border-bottom: 1px solid var(--border);
-    border-left: 2px solid transparent;
-    font-size: 11px;
-  }
-  .timeline-row.feedback {
-    border-left: 3px solid var(--warn);
-    background: rgba(240, 160, 60, 0.075);
-  }
-  .timeline-row.command {
-    border-left-color: var(--accent);
-    background: rgba(73, 147, 255, 0.04);
-  }
-  .timeline-row.system {
-    padding-top: 5px;
-    padding-bottom: 5px;
-    border-left-color: var(--border-strong);
-    background: rgba(255, 255, 255, 0.01);
-    color: var(--text-dim);
-    font-size: 10px;
-    opacity: 0.66;
-  }
-  .timeline-row.speech {
-    border-left-color: var(--danger);
-    background: rgba(232, 82, 74, 0.05);
-  }
-  .timeline-icon {
-    display: inline-flex;
-    align-items: flex-start;
-    justify-content: center;
-    padding-top: 2px;
-    color: var(--text-dim);
-  }
-  .timeline-row.feedback .timeline-icon {
-    color: var(--warn-text);
-  }
-  .timeline-row.feedback .timeline-content strong {
-    color: var(--warn-text);
-    letter-spacing: 0.015em;
-  }
-  .timeline-row.feedback .timeline-content > span {
-    color: var(--text);
-  }
-  .timeline-row.command .timeline-icon {
-    color: var(--accent);
-  }
-  .timeline-row.command .timeline-content strong {
-    color: var(--accent);
-  }
-  .timeline-row.system .timeline-icon {
-    color: var(--text-dim);
-  }
-  .timeline-row.system .timeline-content strong {
-    color: var(--text-dim);
-    font-weight: 500;
-  }
-  .timeline-row.system .timeline-content > span {
-    margin-top: 1px;
-    color: var(--text-dim);
-  }
-  .timeline-row.speech .timeline-icon {
-    color: var(--danger-text);
-  }
-  .timeline-content {
-    min-width: 0;
-  }
-  .timeline-content > div {
-    display: flex;
-    align-items: baseline;
-    gap: 6px;
-  }
-  .timeline-content strong {
-    flex: 1;
-    overflow: hidden;
-    text-overflow: ellipsis;
-    white-space: nowrap;
-  }
-  .timeline-content time {
-    color: var(--text-dim);
-    font-size: 10px;
-    font-variant-numeric: tabular-nums;
-  }
-  .timeline-content > span {
-    display: block;
-    margin-top: 2px;
-    color: var(--text-dim);
-    overflow-wrap: anywhere;
-  }
-  .feedback-form {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr) auto;
-    gap: 5px;
-    padding: 6px;
-    border-top: 1px solid var(--border);
-  }
-  .feedback-form textarea {
-    min-height: 44px;
-    max-height: 88px;
-    resize: vertical;
-    font-size: 11px;
-  }
-  .feedback-form button {
-    align-self: stretch;
-    padding: 5px 8px;
   }
   .error {
     padding: 6px 8px;
@@ -1436,7 +1109,7 @@
     .vehicle-pane {
       min-height: 150px;
     }
-    .feedback-pane {
+    .feedback-slot {
       min-height: 150px;
       border-top: 1px solid var(--border);
       border-left: 0;

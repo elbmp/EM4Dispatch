@@ -1,5 +1,6 @@
 import { cleanup, render, screen, waitFor, within } from '@testing-library/svelte';
 import userEvent from '@testing-library/user-event';
+import { tick } from 'svelte';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { app, resetSessionData } from '../lib/state.svelte';
 import HospitalAssignmentModal from './HospitalAssignmentModal.svelte';
@@ -56,12 +57,29 @@ describe('Klinikzuweisung', () => {
     expect(screen.getByText('3,2 km · Straße')).toBeTruthy();
   });
 
-  it('zeigt alle Entfernungen und hebt die nächste Klinik hervor', () => {
-    render(HospitalAssignmentModal);
+  it('sortiert nach Entfernung und hebt die nächste Klinik mit freiem Bett hervor, nicht die volle', () => {
+    app.hospitals = [
+      { id: 3, name: 'Uniklinik', x: 10000, y: 0, ward_total: 12, ward_available: 6, icu_total: 6, icu_available: 3 },
+      { id: 4, name: 'Hansenstift', x: 1000, y: 0, ward_total: 8, ward_available: 0, icu_total: 4, icu_available: 0 },
+      { id: 2, name: 'Hanseklinik', x: 3000, y: 4000, ward_total: 10, ward_available: 5, icu_total: 4, icu_available: 2 },
+    ];
+    const { container } = render(HospitalAssignmentModal);
 
-    const nearest = screen.getByText('500 m · Luftlinie (Fallback)');
-    expect(nearest.classList.contains('nearest')).toBe(true);
-    expect(screen.getByText('1,0 km · Luftlinie (Fallback)').classList.contains('nearest')).toBe(false);
+    const rows = [...container.querySelectorAll('.hospital-row')];
+    expect(rows.map((row) => row.querySelector('strong')?.textContent)).toEqual(['Hanseklinik', 'Uniklinik', 'Hansenstift']);
+    expect(rows.map((row) => row.classList.contains('nearest'))).toEqual([true, false, false]);
+    expect(rows[0].textContent).toContain('500 m · Luftlinie (Fallback)');
+    expect(rows[2].textContent).toContain('voll belegt');
+  });
+
+  it('behält die Reihenfolge, wenn eine Klinik währenddessen voll wird', async () => {
+    const { container } = render(HospitalAssignmentModal);
+    app.hospitals = app.hospitals.map((hospital) => (hospital.id === 2 ? { ...hospital, ward_available: 0, icu_available: 0 } : hospital));
+    await tick();
+
+    const rows = [...container.querySelectorAll('.hospital-row')];
+    expect(rows.map((row) => row.querySelector('strong')?.textContent)).toEqual(['Hanseklinik', 'Uniklinik']);
+    expect(rows.map((row) => row.classList.contains('nearest'))).toEqual([false, true]);
   });
 
   it('bietet bei vollem Normalbereich das Intensivbett an, aber nie umgekehrt', async () => {
@@ -90,7 +108,7 @@ describe('Klinikzuweisung', () => {
     const user = userEvent.setup();
     render(HospitalAssignmentModal);
 
-    expect(screen.getByRole('heading', { name: 'Klinikzuweisung ändern' })).toBeTruthy();
+    expect(screen.getByRole('heading', { name: 'Klinik für 72-RTW-1' })).toBeTruthy();
     await user.click(screen.getByRole('button', { name: 'Zuweisung aufheben' }));
 
     await waitFor(() => expect(mocks.api).toHaveBeenCalledWith('hospital_reservation_clear', { vehicle_id: 1 }));
