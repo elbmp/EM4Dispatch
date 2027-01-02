@@ -41,6 +41,7 @@ const handlers: UiSyncHandlers = {
   onCloseEvent: vi.fn(),
   onHighlight: vi.fn(),
   onFocusVehicle: vi.fn(),
+  onFocusPlace: vi.fn(),
   onDispatchSelection: vi.fn(),
   onSnapshot: vi.fn(),
   onCurrentEventHostChange: vi.fn(),

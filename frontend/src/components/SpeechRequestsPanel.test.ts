@@ -58,13 +58,11 @@ afterEach(() => {
   vi.useRealTimers();
 });
 
-describe('Sprechwunsch-Tabelle', () => {
+describe('Sprechwunsch-Kacheln', () => {
   it('kennzeichnet einen neuen Sprechwunsch als unbearbeitet', () => {
     render(SpeechRequestsPanel);
 
-    expect(screen.getByText('4-RTW-B').closest('tr')?.classList.contains('unacknowledged')).toBe(true);
-    expect(screen.getByRole('table', { name: 'Offene Sprechwünsche' }).hasAttribute('data-tooltip')).toBe(false);
-    expect(screen.queryByRole('columnheader', { name: 'Einsatz' })).toBeNull();
+    expect(screen.getByText('4-RTW-B').closest('button')?.classList.contains('alert')).toBe(true);
     expect(screen.queryByText('Verkehrsunfall')).toBeNull();
   });
 
@@ -139,11 +137,20 @@ describe('Sprechwunsch-Tabelle', () => {
     expect(app.highlightedVehicleId).toBeNull();
   });
 
-  it('hebt Status 0 als eigene Zeile hervor, ohne Zusatzzeichen am Fahrzeug', () => {
+  it('hebt Status 0 als eigene Kachel hervor, ohne Zusatzzeichen am Fahrzeug', () => {
     app.logs = [{ ...app.logs[0], meta: '{"priority":"urgent"}' }];
     render(SpeechRequestsPanel);
-    const row = screen.getByRole('row', { name: /^Status 0, 4-RTW-B/ });
-    expect(row.classList.contains('urgent')).toBe(true);
-    expect(row.querySelectorAll('td')[1].textContent?.trim()).toBe('4-RTW-B');
+    const tile = screen.getByRole('button', { name: /^Status 0, 4-RTW-B/ });
+    expect(tile.classList.contains('urgent')).toBe(true);
+    expect(tile.querySelector('.tile-name')?.textContent?.trim()).toBe('4-RTW-B');
+  });
+
+  it('unterscheidet Anrufe von Sprechwünschen und blinkt nach der Sprechaufforderung nicht mehr', () => {
+    app.logs = [{ ...app.logs[0], acknowledged: true, meta: '{"priority":"call"}' }];
+    render(SpeechRequestsPanel);
+    const tile = screen.getByRole('button', { name: /^Anruf, 4-RTW-B/ });
+    expect(tile.classList.contains('call')).toBe(true);
+    expect(tile.classList.contains('alert')).toBe(false);
+    expect(tile.textContent).toContain('ANRUF');
   });
 });

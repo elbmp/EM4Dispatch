@@ -4,6 +4,18 @@ Der Hub und die Startseite von Elbstadt zeigen diese Abschnitte, ausgeliefert ü
 `adapter.php/v1/changelog`. Neue Einträge kommen nach oben, mit dem Tag, an dem sie live
 gehen, und einem kurzen Titel in der Überschrift.
 
+## 2027-01-02 BMAs und Sprechwünsche als Kacheln, neue Heatmap
+
+### Geändert
+
+- BMAs und Sprechwünsche stehen als Knöpfe in ein bis drei Spalten, je nach Breite des Fensters.
+- Ein Klick auf eine BMA ohne Alarm zeigt die Anlage auf der Karte.
+- Die Heatmap in der Statistik ist größer und liegt auf der dunklen Karte. Jeder Einsatz ist als Punkt zu sehen, hell wird es erst bei mehreren Einsätzen am selben Ort.
+
+### Behoben
+
+- In der Heatmap lagen die Einsätze bei Karten mit Rahmen neben ihrem richtigen Ort.
+
 ## 2027-01-02 Funk in mehreren Fenstern
 
 ### Behoben

@@ -20,6 +20,7 @@ import { DEFAULT_MAP_STYLE, loadMapStyle, parseMapStyle, saveMapStyle, type MapS
 import {
   closeEventAcrossWindows,
   dispatchSelectionAcrossWindows,
+  focusPlaceAcrossWindows,
   focusVehicleAcrossWindows,
   highlightAcrossWindows,
   openEventAcrossWindows,
@@ -151,6 +152,14 @@ function focusEventLocally(ev: EventItem): void {
   const y = Number(ev.y);
   if (!Number.isFinite(x) || !Number.isFinite(y)) return;
   app.focusPoint = { x, y, seq: ++focusSeq };
+}
+
+export function focusPlaceLocally(x: number, y: number): void {
+  app.focusPoint = { x, y, seq: ++focusSeq };
+}
+
+export function focusPlace(x: number, y: number): void {
+  if (focusPlaceAcrossWindows(x, y)) focusPlaceLocally(x, y);
 }
 
 export function focusVehicle(v: Vehicle): void {

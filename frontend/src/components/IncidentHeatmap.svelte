@@ -1,31 +1,52 @@
 <script lang="ts">
   import { onMount } from 'svelte';
   import { Crosshair, Minus, Plus } from '../lib/fontawesome-icons';
-  import { visibleHeatmapPoints } from '../lib/heatmap';
-  import type { MapBounds } from '../lib/types';
+  import { heatmapDensity, heatmapPixels, HEATMAP_GRADIENT, visibleHeatmapPoints } from '../lib/heatmap';
+  import type { MapBounds, MapContentRect } from '../lib/types';
   import FaIcon from './FaIcon.svelte';
 
   const MIN_ZOOM = 1;
   const MAX_ZOOM = 6;
+  const GRID = 256;
 
   let {
     imageUrl,
     points,
     bounds,
+    contentRect = null,
+    filter = 'none',
   }: {
     imageUrl: string;
     points: Array<{ x: number; y: number }>;
     bounds: MapBounds;
+    contentRect?: MapContentRect | null;
+    filter?: string;
   } = $props();
 
   let container: HTMLDivElement;
   let canvas: HTMLCanvasElement;
-  let image = $state<HTMLImageElement>();
+  let natural = $state({ w: 1, h: 1 });
   let observer: ResizeObserver | null = null;
   let zoom = $state(1);
   let pan = $state({ x: 0, y: 0 });
   let panning = $state(false);
   let lastPointer = { x: 0, y: 0 };
+
+  // Nur die Karte ohne ihren Rahmen füllt die Fläche, damit Bild und Einsatzorte dieselben Ränder haben.
+  const crop = $derived(contentRect ?? { x: 0, y: 0, width: natural.w, height: natural.h });
+  const density = $derived(heatmapDensity(points, bounds, GRID));
+  const layer = $derived.by(() => {
+    const target = document.createElement('canvas');
+    target.width = GRID;
+    target.height = GRID;
+    target.getContext('2d')?.putImageData(new ImageData(heatmapPixels(density), GRID, GRID), 0, 0);
+    return target;
+  });
+
+  function onImageLoad(event: Event): void {
+    const image = event.currentTarget as HTMLImageElement;
+    natural = { w: image.naturalWidth, h: image.naturalHeight };
+  }
 
   function size(): { width: number; height: number } {
     const rect = container?.getBoundingClientRect();
@@ -110,34 +131,21 @@
     context.scale(ratio, ratio);
     context.clearRect(0, 0, width, height);
 
-    const natural =
-      image?.naturalWidth && image?.naturalHeight
-        ? { w: image.naturalWidth, h: image.naturalHeight }
-        : { w: width, h: height };
-    const visible = visibleHeatmapPoints(points, bounds, {
-      width,
-      height,
-      natural,
-      zoom,
-      pan,
-    });
-    const radius = Math.max(16, Math.min(34, width / 18));
-    context.globalCompositeOperation = 'lighter';
-    for (const point of visible) {
-      const gradient = context.createRadialGradient(point.x, point.y, 0, point.x, point.y, radius);
-      gradient.addColorStop(0, 'rgba(255, 245, 170, 0.78)');
-      gradient.addColorStop(0.28, 'rgba(240, 160, 60, 0.56)');
-      gradient.addColorStop(0.62, 'rgba(232, 82, 74, 0.32)');
-      gradient.addColorStop(1, 'rgba(232, 82, 74, 0)');
-      context.fillStyle = gradient;
-      context.fillRect(point.x - radius, point.y - radius, radius * 2, radius * 2);
+    context.imageSmoothingQuality = 'high';
+    context.drawImage(layer, pan.x, pan.y, width * zoom, height * zoom);
+    context.fillStyle = '#fff';
+    context.strokeStyle = '#0b1826';
+    context.lineWidth = 1.2;
+    for (const point of visibleHeatmapPoints(points, bounds, { width, height, natural: { w: width, h: height }, zoom, pan })) {
+      context.beginPath();
+      context.arc(point.x, point.y, 3.2, 0, Math.PI * 2);
+      context.fill();
+      context.stroke();
     }
-    context.globalCompositeOperation = 'source-over';
   }
 
   $effect(() => {
-    void points;
-    void bounds;
+    void layer;
     void zoom;
     void pan;
     if (canvas) requestAnimationFrame(draw);
@@ -159,6 +167,7 @@
 <div
   class="heatmap"
   class:panning
+  style:aspect-ratio={`${crop.width} / ${crop.height}`}
   bind:this={container}
   role="application"
   aria-label={`Zoombare Heatmap aus ${points.length} Einsätzen auf der Spielkarte`}
@@ -171,7 +180,18 @@
   onkeydown={onKeydown}
 >
   {#if imageUrl}
-    <img bind:this={image} src={imageUrl} alt="" onload={draw} style:transform={`translate(${pan.x}px, ${pan.y}px) scale(${zoom})`} />
+    <div class="scene" style:transform={`translate(${pan.x}px, ${pan.y}px) scale(${zoom})`}>
+      <img
+        src={imageUrl}
+        alt=""
+        onload={onImageLoad}
+        style:filter
+        style:left={`${(-crop.x / crop.width) * 100}%`}
+        style:top={`${(-crop.y / crop.height) * 100}%`}
+        style:width={`${(natural.w / crop.width) * 100}%`}
+        style:height={`${(natural.h / crop.height) * 100}%`}
+      />
+    </div>
   {:else}
     <div class="map-missing">Kartenbild nicht verfügbar</div>
   {/if}
@@ -182,13 +202,12 @@
     <button type="button" data-tooltip="Verkleinern" aria-label="Heatmap verkleinern" disabled={zoom <= MIN_ZOOM} onpointerdown={(event) => event.stopPropagation()} onclick={() => zoomAt(0.8)}><FaIcon icon={Minus} size={14} /></button>
     <button type="button" data-tooltip="Einpassen" aria-label="Heatmap einpassen" disabled={zoom === 1 && pan.x === 0 && pan.y === 0} onpointerdown={(event) => event.stopPropagation()} onclick={resetView}><FaIcon icon={Crosshair} size={14} /></button>
   </div>
-  <div class="scale" aria-hidden="true"><span>wenige</span><i></i><span>viele</span></div>
+  {#if points.length}<div class="scale" aria-hidden="true"><span>1</span><i style:background={HEATMAP_GRADIENT}></i><span>{Math.round(density.peak)} Einsätze</span></div>{/if}
 </div>
 
 <style>
   .heatmap {
     position: relative;
-    min-height: 310px;
     overflow: hidden;
     background: #0e0f11;
     cursor: grab;
@@ -198,15 +217,15 @@
   .heatmap.panning {
     cursor: grabbing;
   }
-  img {
+  .scene {
     position: absolute;
     inset: 0;
-    width: 100%;
-    height: 100%;
-    object-fit: contain;
-    opacity: 0.82;
     transform-origin: 0 0;
     pointer-events: none;
+  }
+  img {
+    position: absolute;
+    max-width: none;
   }
   canvas {
     position: absolute;
@@ -232,12 +251,11 @@
     padding: 4px 6px;
     background: rgba(14, 15, 17, 0.82);
     color: var(--text-dim);
-    font-size: 9px;
+    font-size: 11px;
   }
   .scale i {
     width: 70px;
     height: 6px;
-    background: linear-gradient(90deg, rgba(232, 82, 74, 0.18), #f0a03c, #fff5aa);
   }
   .zoom-controls {
     position: absolute;
@@ -267,10 +285,5 @@
   .zoom-controls button:disabled {
     color: var(--text-dim);
     opacity: 0.45;
-  }
-  @media (max-width: 620px) {
-    .heatmap {
-      min-height: 230px;
-    }
   }
 </style>
