@@ -8,7 +8,7 @@ gehen, und einem kurzen Titel in der Überschrift.
 
 ### Neu
 - Elbstadt: Mit der nächsten Version der Mod haben das UKELB und das Hansenstift eine Brandmeldeanlage. Löst sie aus, erscheint sie bei den anderen Anlagen in der BMA-Tabelle.
-- Elbstadt: Das gilt auch für die neue Kunsthalle. Ihr Einsatz „Person unter Skulptur“ zählt als technische Hilfe.
+- Elbstadt: Das gilt auch für die neue Kunsthalle. Ihre Einsätze „Person unter Skulptur“ und „Deckenteil eingestürzt“ zählen als technische Hilfe.
 
 ### Geändert
 - Elbstadt: Die Leitstelle kennt die neuen Namen UKELB (bisher Uniklinik) und Hansenstift (bisher D. Hansen Klinik), mit Richtung und Platz in der Klinikliste.
