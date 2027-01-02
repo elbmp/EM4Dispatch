@@ -4,6 +4,13 @@ Der Hub und die Startseite von Elbstadt zeigen diese Abschnitte, ausgeliefert ü
 `adapter.php/v1/changelog`. Neue Einträge kommen nach oben, mit dem Tag, an dem sie live
 gehen, und einem kurzen Titel in der Überschrift.
 
+## 2027-01-02 Funk in mehreren Fenstern
+
+### Behoben
+
+- Sprechwünsche und andere Funkmeldungen erscheinen wieder in jedem offenen Fenster, nicht erst nach dem Neuladen. Die
+  Anzeige „Funk gestört“ blieb stehen, obwohl die Verbindung in Ordnung war.
+
 ## 2027-01-02 Klinik für die Hubschrauber
 
 ### Neu
