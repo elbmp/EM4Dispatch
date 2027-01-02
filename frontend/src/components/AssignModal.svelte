@@ -4,7 +4,7 @@
   import { ArrowUpDown, Play, Search, Send, Siren, TruckFire, Undo2, X } from '../lib/fontawesome-icons';
   import { onMount } from 'svelte';
   import { api } from '../lib/api';
-  import { alarmGroups, alarmVehicleCount, hasLoeschzug, hasMapPosition, isHiddenUnit, loeschzugFor, vehicleAlarmPriority, vehicleDisplayName, vehicleDisplayNameForIdentifier, type StationGroup } from '../lib/classify';
+  import { alarmGroups, alarmVehicleCount, hasLoeschzug, hasMapPosition, isHiddenUnit, loeschzugFor, vehicleAlarmPriority, vehicleDisplayName, type StationGroup } from '../lib/classify';
   import { hasTerm, vehicleSearchText } from '../lib/vehicle-search';
   import { focusTrap } from '../lib/focus';
   import { modeBlocker, possibleMode } from '../lib/crew-mode';
@@ -12,9 +12,10 @@
   import { refreshState } from '../lib/polling';
   import { createRouteCalculator, formatDistance, missionDistance, roadLocationLabel, sortMeters, type RouteDistance } from '../lib/routing';
   import { app, canWrite, clearCurrentEvent, openVehicleMenu, showNotice } from '../lib/state.svelte';
-  import { decodeEntities } from '../lib/text';
   import { canSendHome, cancelPending, statusCode } from '../lib/status';
-  import type { AssignedVehicle, EventFeedback, LogRow, StateResponse, Vehicle } from '../lib/types';
+  import type { AssignedVehicle, LogRow, StateResponse, Vehicle } from '../lib/types';
+  import IncidentCommand from './IncidentCommand.svelte';
+  import IncidentFeedback from './IncidentFeedback.svelte';
   import StatusBadge from './StatusBadge.svelte';
   import DispatchVehicleOption from './assign/DispatchVehicleOption.svelte';
 
@@ -36,47 +37,11 @@
   let playerId = $state(initialEvent.assigned_player_id ? String(initialEvent.assigned_player_id) : '');
   let assigned = $state<AssignedVehicle[] | null>(null);
   let eventLogs = $state<LogRow[]>([]);
-  let feedbackRows = $state<EventFeedback[]>([]);
-  let feedbackText = $state('');
-  let feedbackBusy = $state(false);
   let errorMsg = $state('');
   let busy = $state(false);
   let returning = $state<Set<number>>(new Set());
   let preflightUnavailable = $state<Set<number>>(new Set());
   const selectedPlayer = $derived(players.find((player) => String(player.id) === playerId));
-  const fireLeader = $derived(assigned?.find((vehicle) => vehicle.leader_role === 'fire'));
-  const medicalLeader = $derived(assigned?.find((vehicle) => vehicle.leader_role === 'medical'));
-
-  interface TimelineEntry {
-    id: string;
-    at: string;
-    kind: 'log' | 'note';
-    source: string;
-    text: string;
-  }
-
-  const timeline = $derived.by(() => {
-    const entries: TimelineEntry[] = [];
-    for (const row of eventLogs) {
-      entries.push({
-        id: 'speech-' + row.id,
-        at: row.created_at || row.updated_at,
-        kind: 'log',
-        source: vehicleDisplayNameForIdentifier(row.entity_id, vehicles),
-        text: decodeEntities(row.long_message || row.message),
-      });
-    }
-    for (const row of feedbackRows) {
-      entries.push({
-        id: 'note-' + row.id,
-        at: row.created_at,
-        kind: 'note',
-        source: '',
-        text: row.content,
-      });
-    }
-    return entries.sort((left, right) => left.at.localeCompare(right.at) || left.id.localeCompare(right.id));
-  });
 
   const available = $derived(
     vehicles.filter((v) => {
@@ -224,7 +189,7 @@
 
   onMount(() => {
     void load();
-    const timer = setInterval(() => void loadTimeline(), 5000);
+    const timer = setInterval(() => void loadLogs(), 5000);
     return () => clearInterval(timer);
   });
 
@@ -232,44 +197,18 @@
     try {
       const res = await api<{ vehicles: AssignedVehicle[] }>('events_get_vehicles', { event_id: eventId });
       assigned = res.vehicles;
-      await loadTimeline();
+      await loadLogs();
     } catch (err) {
       errorMsg = (err as Error).message;
     }
   }
 
-  async function loadTimeline(): Promise<void> {
+  async function loadLogs(): Promise<void> {
     try {
-      const [logsResponse, feedbackResponse] = await Promise.all([
-        api<{ logs: LogRow[] }>('events_get_logs', { event_id: eventId }),
-        api<{ feedback: EventFeedback[] }>('events_get_feedback', { event_id: eventId }),
-      ]);
-      eventLogs = logsResponse.logs ?? [];
-      feedbackRows = feedbackResponse.feedback ?? [];
+      eventLogs = (await api<{ logs: LogRow[] }>('events_get_logs', { event_id: eventId })).logs ?? [];
     } catch {
-      // Rückmeldungen werden beim nächsten Abgleich erneut geladen.
+      // Der nächste Abgleich versucht es erneut.
     }
-  }
-
-  async function addFeedback(): Promise<void> {
-    const content = feedbackText.trim();
-    if (!content || feedbackBusy) return;
-    feedbackBusy = true;
-    try {
-      const response = await api<{ feedback: EventFeedback }>('events_add_feedback', { event_id: eventId, content });
-      feedbackRows = [...feedbackRows, response.feedback];
-      feedbackText = '';
-    } catch (err) {
-      errorMsg = (err as Error).message;
-    } finally {
-      feedbackBusy = false;
-    }
-  }
-
-  function onFeedbackKeydown(event: KeyboardEvent): void {
-    if (event.key !== 'Enter' || (!event.ctrlKey && !event.metaKey)) return;
-    event.preventDefault();
-    void addFeedback();
   }
 
   function toggle(v: Vehicle): void {
@@ -387,37 +326,10 @@
       <button class="ghost" data-tooltip="Schließen" aria-label="Schließen" disabled={busy} onclick={() => void close()}><FaIcon icon={X} size={18} /></button>
     </header>
 
-    <div class="incident-command" aria-label="Einsatzleitung">
-      <span class="incident-leader"><i class="leader-dot fire" aria-hidden="true"></i><span class="leader-label">Einsatzleiter FW</span><span class="leader-name">{fireLeader?.name || fireLeader?.game_vehicle_id || 'nicht bestimmt'}</span></span>
-      <span class="incident-leader"><i class="leader-dot rescue" aria-hidden="true"></i><span class="leader-label">Einsatzleiter RD</span><span class="leader-name">{medicalLeader?.name || medicalLeader?.game_vehicle_id || 'nicht bestimmt'}</span></span>
-    </div>
+    <IncidentCommand {eventId} />
 
     <div class="body">
-      <aside class="notes">
-        <span class="block-label">Rückmeldungen</span>
-        <div class="event-log">
-          {#each timeline as entry (entry.id)}
-            <div class="log-row {entry.kind}">
-              <span class="log-time" data-tooltip={entry.at}>{entry.at.slice(11, 16)}</span>
-              <span class="log-text">
-                {#if entry.source}<b>{entry.source}</b> · {/if}{entry.text}
-              </span>
-            </div>
-          {:else}
-            <span class="log-empty">Noch keine Rückmeldungen zu diesem Einsatz</span>
-          {/each}
-        </div>
-        <textarea
-          bind:value={feedbackText}
-          onkeydown={onFeedbackKeydown}
-          placeholder="Rückmeldung hinzufügen …"
-          rows="3"
-          disabled={feedbackBusy}
-        ></textarea>
-        <button class="feedback-submit" disabled={!feedbackText.trim() || feedbackBusy || !canWrite()} onclick={() => void addFeedback()}>
-          {feedbackBusy ? 'Wird hinzugefügt …' : 'Hinzufügen'}
-        </button>
-      </aside>
+      <div class="notes"><IncidentFeedback {eventId} logs={eventLogs} /></div>
 
       <div class="main">
         {#if assigned === null}
@@ -607,7 +519,7 @@
 
   .body {
     display: grid;
-    grid-template-columns: 220px 1fr;
+    grid-template-columns: 290px 1fr;
     gap: 14px;
     padding: 14px 16px;
     overflow: auto;
@@ -625,61 +537,11 @@
   }
 
   .notes {
-    display: flex;
-    flex-direction: column;
-    gap: 6px;
+    display: grid;
     min-height: 0;
-  }
-
-  .notes textarea {
-    flex: 0 0 auto;
-    min-height: 64px;
-    max-height: 96px;
-    resize: vertical;
-  }
-
-  .feedback-submit {
-    justify-content: center;
-  }
-
-  .event-log {
-    flex: 1 1 auto;
-    min-height: 90px;
-    overflow: auto;
     border: 1px solid var(--border);
     border-radius: var(--radius-sm);
-    padding: 6px;
-    display: flex;
-    flex-direction: column;
-    gap: 4px;
-    font-size: 12px;
-  }
-
-  .log-row {
-    display: flex;
-    gap: 6px;
-    align-items: baseline;
-    padding-left: 5px;
-    border-left: 2px solid var(--selection);
-  }
-
-  .log-row.note {
-    border-left-color: var(--warn);
-  }
-
-  .log-time {
-    color: var(--text-dim);
-    flex: 0 0 auto;
-    font-variant-numeric: tabular-nums;
-  }
-
-  .log-text {
-    min-width: 0;
-    overflow-wrap: anywhere;
-  }
-
-  .log-empty {
-    color: var(--text-dim);
+    overflow: hidden;
   }
 
   .main {
@@ -702,14 +564,6 @@
     flex-direction: column;
     gap: 6px;
   }
-
-  .incident-command { display: flex; flex-wrap: wrap; gap: 8px 18px; padding: 6px 16px; border-bottom: 1px solid var(--border); font-size: 11px; }
-  .incident-leader { display: inline-flex; min-width: 0; align-items: center; gap: 5px; }
-  .leader-dot { width: 7px; height: 7px; flex: 0 0 auto; border-radius: 50%; }
-  .leader-dot.fire { background: var(--danger); }
-  .leader-dot.rescue { background: var(--warn); }
-  .leader-label { color: var(--text-dim); }
-  .leader-name { color: var(--text); font-weight: 600; }
 
   .chips {
     display: flex;
@@ -847,12 +701,10 @@
     .modal { width: 96vw; max-height: 94vh; }
     .body { grid-template-columns: 1fr; gap: 12px; }
     .notes { max-height: 280px; }
-    .event-log { min-height: 110px; }
     .groups { max-height: 42vh; }
   }
 
   @media (max-width: 560px) {
-    .notes { display: flex; }
     .controls { align-items: stretch; }
     .player-combobox, .search { width: 100%; }
     .select-wrap, .search input { flex: 1; }

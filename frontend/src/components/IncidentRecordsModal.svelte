@@ -53,7 +53,7 @@
         id: 'feedback-' + feedback.id,
         at: feedback.created_at,
         kind: 'R\u00fcckmeldung',
-        text: feedback.content,
+        text: feedback.source ? `${feedback.source}: ${feedback.content}` : feedback.content,
       })),
     ];
     if (record.event.status !== 'active')

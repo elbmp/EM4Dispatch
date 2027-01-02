@@ -49,24 +49,22 @@ beforeEach(() => {
 
 afterEach(cleanup);
 
-describe('BMA-Tabelle', () => {
-  it('zeigt die Anlagen als Tabelle ohne Bereitschaftstext', () => {
+describe('BMA-Kacheln', () => {
+  it('stellt die ausgelöste Anlage nach vorn und lässt nur sie blinken', () => {
     render(BmaPanel);
 
-    expect(screen.getByRole('table', { name: 'Brandmeldeanlagen' })).toBeTruthy();
-    expect(screen.getByRole('columnheader', { name: 'Anlage' })).toBeTruthy();
-    expect(screen.getByText('Rathaus')).toBeTruthy();
-    expect(screen.getByText('Cinemax')).toBeTruthy();
-    expect(screen.queryByText('Bereit')).toBeNull();
-    expect(screen.getByText('Rathaus').closest('tr')?.classList.contains('active')).toBe(true);
-    expect(screen.getByText('Cinemax').closest('tr')?.classList.contains('active')).toBe(false);
+    const tiles = screen.getAllByRole('button');
+    expect(tiles.map((tile) => tile.textContent?.trim())).toEqual(['Rathaus', 'Cinemax']);
+    expect(tiles.map((tile) => tile.classList.contains('alert'))).toEqual([true, false]);
+    expect(tiles[0].getAttribute('aria-label')).toBe('Rathaus, ausgelöst');
   });
 
-  it('öffnet nur eine ausgelöste BMA', async () => {
+  it('öffnet bei Alarm den Einsatz und zeigt sonst die Anlage auf der Karte', async () => {
     render(BmaPanel);
 
     await fireEvent.click(screen.getByText('Cinemax'));
     expect(app.assignEvent).toBeNull();
+    expect(app.focusPoint).toMatchObject({ x: 110, y: 110 });
 
     await fireEvent.click(screen.getByText('Rathaus'));
     expect(app.assignEvent?.id).toBe(1030);

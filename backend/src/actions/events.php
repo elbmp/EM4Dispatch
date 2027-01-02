@@ -620,7 +620,7 @@ function action_event_record(PDO $pdo): void {
     $stmt->execute([$sid, $event_id]);
     $note = $stmt->fetch() ?: null;
 
-    $stmt = $pdo->prepare('SELECT id, event_id, content, created_at FROM event_feedback
+    $stmt = $pdo->prepare('SELECT ' . EVENT_FEEDBACK_FIELDS . ' FROM event_feedback
         WHERE session_id = ? AND event_id = ? ORDER BY created_at ASC, id ASC');
     $stmt->execute([$sid, $event_id]);
     $feedback = $stmt->fetchAll();
@@ -649,6 +649,24 @@ function action_event_record(PDO $pdo): void {
     ]);
 }
 
+const EVENT_FEEDBACK_FIELDS = 'id, event_id, content, source, is_system, pinned, edited_at, created_at';
+
+function event_feedback_content(array $data): string {
+    $content = trim((string)($data['content'] ?? ''));
+    if ($content === '') respond_json(400, ['error' => 'Die Rückmeldung ist leer.']);
+    if (strlen($content) > 4000) respond_json(400, ['error' => 'Die Rückmeldung ist zu lang.']);
+    return $content;
+}
+
+function event_feedback_row(PDO $pdo, $session_id, int $event_id, int $id): array {
+    $stmt = $pdo->prepare('SELECT ' . EVENT_FEEDBACK_FIELDS . ' FROM event_feedback
+        WHERE session_id = ? AND event_id = ? AND id = ?');
+    $stmt->execute([$session_id, $event_id, $id]);
+    $row = $stmt->fetch();
+    if (!$row) respond_json(404, ['error' => 'Diese Rückmeldung gibt es nicht mehr.']);
+    return $row;
+}
+
 function action_events_get_feedback(PDO $pdo): void {
     $data = get_json_input();
     $session = require_session($pdo, $data['session_token'] ?? null);
@@ -656,7 +674,7 @@ function action_events_get_feedback(PDO $pdo): void {
     $event_id = (int)($data['event_id'] ?? 0);
     if (!$event_id) respond_json(400, ['error' => 'Missing event_id']);
 
-    $stmt = $pdo->prepare('SELECT id, event_id, content, created_at
+    $stmt = $pdo->prepare('SELECT ' . EVENT_FEEDBACK_FIELDS . '
         FROM event_feedback
         WHERE session_id = ? AND event_id = ?
         ORDER BY created_at ASC, id ASC');
@@ -669,23 +687,60 @@ function action_events_add_feedback(PDO $pdo): void {
     $session = require_session($pdo, $data['session_token'] ?? null, $data['pin'] ?? null, true);
     $sid = $session['id'];
     $event_id = (int)($data['event_id'] ?? 0);
-    $content = trim((string)($data['content'] ?? ''));
-
     if (!$event_id) respond_json(400, ['error' => 'Missing event_id']);
-    if ($content === '') respond_json(400, ['error' => 'Die Rueckmeldung ist leer.']);
-    if (strlen($content) > 4000) respond_json(400, ['error' => 'Die Rueckmeldung ist zu lang.']);
+    $content = event_feedback_content($data);
+    $vehicle_id = (int)($data['vehicle_id'] ?? 0);
 
     $stmt = $pdo->prepare('SELECT id FROM events WHERE session_id = ? AND id = ?');
     $stmt->execute([$sid, $event_id]);
     if (!$stmt->fetchColumn()) respond_json(404, ['error' => 'Event not found']);
 
-    $stmt = $pdo->prepare('INSERT INTO event_feedback (session_id, event_id, content) VALUES (?, ?, ?)');
-    $stmt->execute([$sid, $event_id, $content]);
+    // Der Rufname, nicht die Nummer: Im Verlauf soll er stehen bleiben, auch wenn das Fahrzeug weg ist.
+    $source = $vehicle_id > 0 ? event_leader_vehicle_label($pdo, $sid, $vehicle_id) : null;
+    $stmt = $pdo->prepare('INSERT INTO event_feedback (session_id, event_id, content, source) VALUES (?, ?, ?, ?)');
+    $stmt->execute([$sid, $event_id, $content, $source === null ? null : mb_substr($source, 0, 100)]);
     $id = (int)$pdo->lastInsertId();
     record_event_journal($pdo, $sid, $event_id, 'dispatcher', 'feedback_added', 'Rückmeldung ergänzt');
     touch_session($pdo, $sid);
 
-    $stmt = $pdo->prepare('SELECT id, event_id, content, created_at FROM event_feedback WHERE session_id = ? AND id = ?');
-    $stmt->execute([$sid, $id]);
-    respond_json(200, ['ok' => true, 'feedback' => $stmt->fetch()]);
+    respond_json(200, ['ok' => true, 'feedback' => event_feedback_row($pdo, $sid, $event_id, $id)]);
+}
+
+// Ändert den Text oder heftet an. Was der Server selbst schreibt, bleibt wie es ist.
+function action_events_update_feedback(PDO $pdo): void {
+    $data = get_json_input();
+    $session = require_session($pdo, $data['session_token'] ?? null, $data['pin'] ?? null, true);
+    $sid = $session['id'];
+    $event_id = (int)($data['event_id'] ?? 0);
+    $row = event_feedback_row($pdo, $sid, $event_id, (int)($data['id'] ?? 0));
+    if ((int)$row['is_system'] === 1) respond_json(409, ['error' => 'Systemmeldungen lassen sich nicht ändern.']);
+
+    if (array_key_exists('pinned', $data)) {
+        $stmt = $pdo->prepare('UPDATE event_feedback SET pinned = ? WHERE id = ?');
+        $stmt->execute([$data['pinned'] ? 1 : 0, $row['id']]);
+    }
+    if (array_key_exists('content', $data)) {
+        $content = event_feedback_content($data);
+        if ($content !== $row['content']) {
+            $stmt = $pdo->prepare('UPDATE event_feedback SET content = ?, edited_at = NOW() WHERE id = ?');
+            $stmt->execute([$content, $row['id']]);
+            record_event_journal($pdo, $sid, $event_id, 'dispatcher', 'feedback_edited', 'Rückmeldung geändert');
+        }
+    }
+    touch_session($pdo, $sid);
+    respond_json(200, ['ok' => true, 'feedback' => event_feedback_row($pdo, $sid, $event_id, (int)$row['id'])]);
+}
+
+function action_events_delete_feedback(PDO $pdo): void {
+    $data = get_json_input();
+    $session = require_session($pdo, $data['session_token'] ?? null, $data['pin'] ?? null, true);
+    $sid = $session['id'];
+    $event_id = (int)($data['event_id'] ?? 0);
+    $row = event_feedback_row($pdo, $sid, $event_id, (int)($data['id'] ?? 0));
+    if ((int)$row['is_system'] === 1) respond_json(409, ['error' => 'Systemmeldungen lassen sich nicht löschen.']);
+
+    $pdo->prepare('DELETE FROM event_feedback WHERE id = ?')->execute([$row['id']]);
+    record_event_journal($pdo, $sid, $event_id, 'dispatcher', 'feedback_deleted', 'Rückmeldung gelöscht');
+    touch_session($pdo, $sid);
+    respond_json(200, ['ok' => true]);
 }

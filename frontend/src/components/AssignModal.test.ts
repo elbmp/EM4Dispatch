@@ -104,19 +104,17 @@ describe('Alarmierungsdialog', () => {
   it('fügt eine Rückmeldung zum Einsatz hinzu', async () => {
     const user = userEvent.setup();
     render(AssignModal);
-    const feedback = await screen.findByPlaceholderText('Rückmeldung hinzufügen …');
-    await fireEvent.input(feedback, { target: { value: 'Bewohner vermisst' } });
-    await user.click(screen.getByRole('button', { name: 'Hinzufügen' }));
+    const feedback = await screen.findByLabelText('Rückmeldung');
+    // Der Dialog setzt beim Öffnen selbst den Fokus.
+    await waitFor(() => expect(document.activeElement?.closest('.modal')).toBeTruthy());
+    await user.type(feedback, 'Bewohner vermisst{Control>}{Enter}{/Control}');
 
     await waitFor(() => {
-      expect(mocks.api).toHaveBeenCalledWith('events_add_feedback', {
-        event_id: 101,
-        content: 'Bewohner vermisst',
-      });
+      expect(mocks.api).toHaveBeenCalledWith('events_add_feedback', { event_id: 101, content: 'Bewohner vermisst' });
     });
-    expect(screen.getByText(/Bewohner vermisst/)).toBeTruthy();
-    expect(screen.queryByText(/Leitstelle/)).toBeNull();
-    expect(screen.getByText(/1-HLF-1 an der Einsatzstelle/)).toBeTruthy();
+    expect(await screen.findByText(/Bewohner vermisst/)).toBeTruthy();
+    expect(mocks.api.mock.calls.some(([action]) => action === 'events_assign')).toBe(false);
+    expect(screen.getByText(/an der Einsatzstelle/).textContent).toContain('1-HLF-1');
   });
 
   it('sortiert Fahrzeuge bei nahezu gleicher Distanz nach Einsatzwert', async () => {

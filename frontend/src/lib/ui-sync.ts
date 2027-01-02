@@ -25,6 +25,7 @@ type SyncMessage =
   | { type: 'close-event'; sender: string; scope: string }
   | { type: 'highlight'; sender: string; scope: string; entity: HighlightEntity; id: number | null }
   | { type: 'focus-vehicle'; sender: string; scope: string; vehicleId: number; target: string }
+  | { type: 'focus-place'; sender: string; scope: string; x: number; y: number; target: string }
   | { type: 'dispatch-selection'; sender: string; scope: string; eventId: number; vehicleIds: number[] };
 
 export interface UiSyncHandlers {
@@ -32,6 +33,7 @@ export interface UiSyncHandlers {
   onCloseEvent: () => void;
   onHighlight: (entity: HighlightEntity, id: number | null) => void;
   onFocusVehicle: (vehicleId: number) => void;
+  onFocusPlace: (x: number, y: number) => void;
   onDispatchSelection: (eventId: number, vehicleIds: number[]) => void;
   onSnapshot: (eventId: number, vehicleIds: number[], hostedHere: boolean) => void;
   onCurrentEventHostChange: (remoteHostAvailable: boolean) => void;
@@ -140,6 +142,10 @@ function onMessage(event: MessageEvent<SyncMessage>): void {
     if (message.target === windowId) handlers?.onFocusVehicle(message.vehicleId);
     return;
   }
+  if (message.type === 'focus-place') {
+    if (message.target === windowId) handlers?.onFocusPlace(message.x, message.y);
+    return;
+  }
   if (message.type === 'dispatch-selection') {
     handlers?.onDispatchSelection(message.eventId, message.vehicleIds);
   }
@@ -226,9 +232,18 @@ export function highlightAcrossWindows(entity: HighlightEntity, id: number | nul
   if (localPresence.scope) post({ type: 'highlight', sender: windowId, scope: localPresence.scope, entity, id });
 }
 
+function mapWindow(): string {
+  return localHasPanel('map') ? windowId : preferredPeer('map')?.sender ?? windowId;
+}
+
+export function focusPlaceAcrossWindows(x: number, y: number): boolean {
+  const target = mapWindow();
+  if (localPresence.scope) post({ type: 'focus-place', sender: windowId, scope: localPresence.scope, x, y, target });
+  return target === windowId;
+}
+
 export function focusVehicleAcrossWindows(vehicleId: number): boolean {
-  const peer = preferredPeer('map');
-  const target = localHasPanel('map') ? windowId : peer?.sender ?? windowId;
+  const target = mapWindow();
   if (localPresence.scope) {
     post({ type: 'focus-vehicle', sender: windowId, scope: localPresence.scope, vehicleId, target });
   }

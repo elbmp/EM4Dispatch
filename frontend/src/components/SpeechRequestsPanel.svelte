@@ -92,7 +92,7 @@
     void complete(entry);
   }
 
-  function onRowKeydown(event: KeyboardEvent, entry: SpeechRequestEntry): void {
+  function onTileKeydown(event: KeyboardEvent, entry: SpeechRequestEntry): void {
     if (event.key !== 'Enter' && event.key !== ' ') return;
     event.preventDefault();
     openRequest(entry);
@@ -136,35 +136,28 @@
     <h2>Sprechwünsche</h2>
     <span class="count" aria-label={`${entries.length} offene Sprechwünsche`}>{entries.length}</span>
   </div>
-  <div class="panel-body table-wrap">
-    <table aria-label="Offene Sprechwünsche">
-      <thead>
-        <tr><th>Zeit</th><th>Fahrzeug</th></tr>
-      </thead>
-      <tbody>
-        {#each entries as entry (entry.key)}
-          <tr
-            class:unacknowledged={!isAcknowledged(entry)}
-            class:urgent={entry.urgent}
-            class:call={entry.call && !entry.urgent}
-            class:busy={dismissing.has(entry.key)}
-            tabindex="0"
-            onclick={() => singleClick(entry)}
-            ondblclick={() => doubleClick(entry)}
-            oncontextmenu={(event) => openMenu(event, entry)}
-            onkeydown={(event) => onRowKeydown(event, entry)}
-            aria-label={`${entry.urgent ? 'Status 0, ' : entry.call ? 'Anruf, ' : ''}${vehicleName(entry)}, ${entry.event?.name || 'ohne Einsatzbezug'}`}
-          >
-            <td class="time">{timeOf(entry)}</td>
-            <td>
-              <span class="request-text"
-                ><CallSign name={vehicleName(entry)} />{#if entry.call && !entry.urgent}<span class="call-tag">ANRUF</span>{/if}</span
-              >
-            </td>
-          </tr>
-        {/each}
-      </tbody>
-    </table>
+  <div class="panel-body">
+    <div class="tile-grid" role="group" aria-label="Offene Sprechwünsche">
+      {#each entries as entry (entry.key)}
+        <button
+          type="button"
+          class="tile"
+          class:alert={!isAcknowledged(entry)}
+          class:urgent={entry.urgent}
+          class:call={entry.call && !entry.urgent}
+          class:busy={dismissing.has(entry.key)}
+          onclick={() => singleClick(entry)}
+          ondblclick={() => doubleClick(entry)}
+          oncontextmenu={(event) => openMenu(event, entry)}
+          onkeydown={(event) => onTileKeydown(event, entry)}
+          aria-label={`${entry.urgent ? 'Status 0, ' : entry.call ? 'Anruf, ' : ''}${vehicleName(entry)}, ${timeOf(entry)} Uhr, ${entry.event?.name || 'ohne Einsatzbezug'}`}
+        >
+          <span class="tile-name"><CallSign name={vehicleName(entry)} /></span>
+          {#if entry.call && !entry.urgent}<span class="call-tag">ANRUF</span>{/if}
+          <time>{timeOf(entry)}</time>
+        </button>
+      {/each}
+    </div>
     {#if !entries.length}<div class="empty-hint">Keine offenen Sprechwünsche</div>{/if}
   </div>
 </section>
@@ -226,128 +219,68 @@
       monospace;
     text-align: right;
   }
-  .table-wrap {
-    overflow: auto;
-    padding: 0;
+  .tile-grid {
+    --tile-min: 164px;
   }
-  table {
-    width: 100%;
-    border-collapse: collapse;
-    table-layout: fixed;
-    font-size: 12px;
+  .tile-grid .tile {
+    padding-inline: 8px;
+    gap: 6px;
   }
-  th {
-    padding: 3px 5px;
-    color: var(--text-dim);
-    font-size: 10px;
-    font-weight: 500;
-    text-align: left;
-    border-bottom: 1px solid var(--border);
+  /* Der Rufname bleibt immer ganz lesbar, eher weicht das Schild. */
+  .tile-name {
+    flex: none;
+    max-width: 100%;
   }
-  th:first-child {
-    width: 52px;
+  .tile {
+    --alert-bg: var(--speech-alert-bg);
+    --alert-text: var(--speech-alert-text);
   }
-  .speech-panel tbody td {
-    padding: 5px;
-    border-bottom: 1px solid var(--border);
-    color: var(--text);
-    font-size: 14px;
-    line-height: 1.25;
-    overflow: hidden;
-    text-overflow: ellipsis;
-    white-space: nowrap;
-  }
-  tbody tr {
-    cursor: pointer;
-    outline: none;
-  }
-  tbody tr:hover,
-  tbody tr:focus-visible {
-    background: var(--accent-soft);
-  }
-  tbody tr:focus-visible {
-    box-shadow: inset 0 0 0 1px var(--accent-outline);
-  }
-  tbody tr.busy {
+  .tile.busy {
     opacity: 0.55;
     pointer-events: none;
   }
-  .speech-panel td.time {
-    color: inherit;
+  time {
+    flex: none;
+    margin-left: auto;
+    font-size: 13px;
+    font-weight: 400;
     font-variant-numeric: tabular-nums;
   }
-  .request-text {
-    display: block;
-    overflow: hidden;
-    text-overflow: ellipsis;
-    white-space: nowrap;
-    font-weight: 600;
-  }
-  tbody tr.unacknowledged {
-    background-color: var(--speech-alert-bg);
-    color: var(--speech-alert-text);
-    animation: speech-request-alert 1.2s step-end infinite;
-  }
-  .speech-panel tbody tr.unacknowledged td {
-    color: var(--speech-alert-text);
-  }
-  @keyframes speech-request-alert {
-    0%, 49% {
-      background-color: var(--speech-alert-bg);
-    }
-    50%, 100% {
-      background-color: transparent;
-    }
-  }
   /* Anruf eines Streifenwagens: blau statt rot, im Takt des Sprechwunschs. */
-  tbody tr.call.unacknowledged {
-    background-color: var(--speech-call-bg);
-    animation-name: speech-request-call;
-  }
-  .speech-panel tbody tr.call.unacknowledged td {
-    color: var(--speech-call-text);
-  }
-  @keyframes speech-request-call {
-    0%, 49% {
-      background-color: var(--speech-call-bg);
-    }
-    50%, 100% {
-      background-color: transparent;
-    }
+  .tile.call {
+    --alert-bg: var(--speech-call-bg);
+    --alert-text: var(--speech-call-text);
   }
   .call-tag {
-    margin-left: 6px;
+    min-width: 0;
+    overflow: hidden;
     font-size: 11px;
-    letter-spacing: 0.04em;
   }
-  tbody tr.call:not(.unacknowledged) .call-tag {
+  .tile.call:not(.alert) .call-tag {
     color: var(--speech-call-tag);
   }
   /* Status 0: rot/weiß im schnellen Wechsel, nach dem Quittieren dauerhaft rot. */
-  .speech-panel tbody tr.urgent,
-  .speech-panel tbody tr.urgent td {
-    background-color: #d0261c;
+  .speech-panel .tile-grid .tile.urgent,
+  .speech-panel .tile-grid .tile.urgent:hover {
+    border-color: transparent;
+    background: #d0261c;
     color: #fff;
   }
-  .speech-panel tbody tr.urgent.unacknowledged,
-  .speech-panel tbody tr.urgent.unacknowledged td {
+  .speech-panel .tile-grid .tile.urgent.alert {
     animation: speech-request-urgent 0.5s step-end infinite;
   }
   @keyframes speech-request-urgent {
     0%, 49% {
-      background-color: #d0261c;
+      background: #d0261c;
       color: #fff;
     }
     50%, 100% {
-      background-color: #fff;
+      background: #fff;
       color: #b3261e;
     }
   }
   @media (prefers-reduced-motion: reduce) {
-    tbody tr.unacknowledged,
-    tbody tr.call.unacknowledged,
-    .speech-panel tbody tr.urgent.unacknowledged,
-    .speech-panel tbody tr.urgent.unacknowledged td {
+    .speech-panel .tile-grid .tile.urgent.alert {
       animation: none;
     }
   }

@@ -4,6 +4,28 @@ Der Hub und die Startseite von Elbstadt zeigen diese Abschnitte, ausgeliefert ü
 `adapter.php/v1/changelog`. Neue Einträge kommen nach oben, mit dem Tag, an dem sie live
 gehen, und einem kurzen Titel in der Überschrift.
 
+## 2027-01-02 Rückmeldungen, Einsatzleitung und Kliniken neu, BMAs als Kacheln
+
+### Neu
+
+- Rückmeldungen: Fertige Texte wie „Feuer aus“ gehen mit einem Klick raus. Dazu lässt sich wählen, von welchem Fahrzeug die Meldung kommt.
+- Eigene Rückmeldungen lassen sich ändern, löschen und oben anheften.
+- Der Einsatzleiter FW und RD wird direkt im Einsatz aus den Fahrzeugen vor Ort gewählt.
+
+### Geändert
+
+- Rückmeldungen: Enter sendet, Umschalt+Enter beginnt eine neue Zeile. Jede Meldung steht in einer Zeile, Meldungen des Systems sind zusammengefasst, und die Liste lässt sich auf eigene Meldungen oder Funk eingrenzen.
+- Klinik zuweisen: Die Kliniken stehen nach Entfernung, volle am Ende. Die nächste mit freiem Bett ist grün hinterlegt, Balken zeigen die freien Betten.
+- Neuer Ton für den dringenden Sprechwunsch (Status 0).
+
+- BMAs und Sprechwünsche stehen als Knöpfe in ein bis drei Spalten, je nach Breite des Fensters.
+- Ein Klick auf eine BMA ohne Alarm zeigt die Anlage auf der Karte.
+- Die Heatmap in der Statistik ist größer und liegt auf der dunklen Karte. Jeder Einsatz ist als Punkt zu sehen, hell wird es erst bei mehreren Einsätzen am selben Ort.
+
+### Behoben
+
+- In der Heatmap lagen die Einsätze bei Karten mit Rahmen neben ihrem richtigen Ort.
+
 ## 2027-01-02 Funk in mehreren Fenstern
 
 ### Behoben

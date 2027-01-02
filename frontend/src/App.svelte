@@ -21,6 +21,7 @@
   import {
     canWrite,    app,
     closeEventFromSync,
+    focusPlaceLocally,
     focusVehicleFromSync,
     initSettings,
     openEventFromSync,
@@ -139,6 +140,7 @@
         onCloseEvent: closeEventFromSync,
         onHighlight: setHighlightFromSync,
         onFocusVehicle: focusVehicleFromSync,
+        onFocusPlace: focusPlaceLocally,
         onDispatchSelection: setDispatchSelectionFromSync,
         onSnapshot: (eventId, vehicleIds, hostedHere) => openEventFromSync(eventId, hostedHere, vehicleIds),
         onCurrentEventHostChange: (remoteHostAvailable) => {

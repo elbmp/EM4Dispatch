@@ -442,6 +442,19 @@ function migration_definitions(): array {
         '2027010101_alarm_level_history' => static function (PDO $pdo): void {
             $pdo->exec(ALARM_LEVEL_HISTORY_TABLE);
         },
+        // Rückmeldungen ändern, anheften und einem Fahrzeug zuordnen. Meldungen über die
+        // Einsatzleiter schreibt der Server, bis hierher verriet sie nur ihr Text.
+        '2027010201_event_feedback_edit' => static function (PDO $pdo): void {
+            if (!database_column_exists($pdo, 'event_feedback', 'is_system')) {
+                $pdo->exec('ALTER TABLE event_feedback
+                    ADD COLUMN source VARCHAR(100) NULL AFTER content,
+                    ADD COLUMN is_system TINYINT(1) NOT NULL DEFAULT 0 AFTER source,
+                    ADD COLUMN pinned TINYINT(1) NOT NULL DEFAULT 0 AFTER is_system,
+                    ADD COLUMN edited_at DATETIME NULL AFTER pinned');
+            }
+            $pdo->exec("UPDATE event_feedback SET is_system = 1
+                WHERE content LIKE 'Einsatzleiter FW %' OR content LIKE 'Einsatzleiter RD %'");
+        },
     ];
 }
 

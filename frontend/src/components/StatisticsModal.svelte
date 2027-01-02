@@ -2,6 +2,7 @@
   import FaIcon from './FaIcon.svelte';
   import { ChartNoAxesCombined, Download, RefreshCw, X } from '../lib/fontawesome-icons';
   import { onMount } from 'svelte';
+  import { mapStyleSource, NORMAL_DARK_FILTER } from '../lib/map-style';
   import { api } from '../lib/api';
   import { focusTrap } from '../lib/focus';
   import { buildSessionStatistics, exportSessionStatisticsPng, formatStatisticDuration, type SessionStatisticsModel, type StatisticValue } from '../lib/statistics';
@@ -16,6 +17,7 @@
   let exporting = $state(false);
   let error = $state('');
 
+  const heatmapMap = $derived(mapStyleSource(app.mapImageUrl, { kind: 'stadtplan', mode: 'dark' }, app.mapStyles).src);
   const timelineMax = $derived(Math.max(1, ...(model?.timeline.map((item) => item.value) ?? [1])));
 
   function close(): void {
@@ -93,7 +95,13 @@
         <div class="charts">
           <section class="chart heatmap-chart">
             <h3>Einsatzschwerpunkte auf der Karte</h3>
-            <IncidentHeatmap imageUrl={app.mapImageUrl} points={model.heatmapPoints} bounds={model.mapBounds} />
+            <IncidentHeatmap
+              imageUrl={heatmapMap}
+              filter={heatmapMap === app.mapImageUrl ? NORMAL_DARK_FILTER : 'none'}
+              points={model.heatmapPoints}
+              bounds={model.mapBounds}
+              contentRect={app.mapContentRect}
+            />
           </section>
 
           <section class="chart">
@@ -236,7 +244,7 @@
   .charts { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
   .chart { min-height: 230px; padding: 13px 14px; border: 1px solid var(--border); background: var(--bg-raised); }
   .chart h3 { margin-bottom: 15px; font-size: 13px; }
-  .heatmap-chart { grid-column: 1 / -1; min-height: 0; }
+  .heatmap-chart { grid-row: span 2; min-height: 0; }
   .bar-list { display: grid; gap: 12px; }
   .bar-list.compact { gap: 7px; }
   .bar-row { display: grid; grid-template-columns: minmax(110px, 145px) minmax(80px, 1fr) 38px; align-items: center; gap: 9px; font-size: 12px; }
@@ -274,6 +282,7 @@
     .backdrop { padding: 8px; }
     .metrics { grid-template-columns: 1fr 1fr; }
     .charts { grid-template-columns: 1fr; }
+    .heatmap-chart { grid-row: auto; }
     .export-note { display: none; }
     footer { justify-content: flex-end; }
   }

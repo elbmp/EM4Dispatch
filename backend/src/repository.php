@@ -457,7 +457,7 @@ function record_event_leader_change(
         $automatic
     );
     if ($content === null) return;
-    $stmt = $pdo->prepare('INSERT INTO event_feedback (session_id, event_id, content) VALUES (?, ?, ?)');
+    $stmt = $pdo->prepare('INSERT INTO event_feedback (session_id, event_id, content, is_system) VALUES (?, ?, ?, 1)');
     $stmt->execute([$session_id, $event_id, $content]);
     if ($automatic) {
         record_event_journal($pdo, $session_id, $event_id, 'system', 'leader_changed', $content);

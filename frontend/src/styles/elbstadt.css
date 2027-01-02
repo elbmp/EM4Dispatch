@@ -202,13 +202,9 @@
   & .events-panel .table-head { padding: 3px 38px 3px 6px; font-size: 12px; font-weight: 400; }
 
   /* ---------- Sprechwünsche, BMA, FMS-Log ---------- */
-  & :is(.speech-panel, .bma-panel) th { position: sticky; top: 0; z-index: 1; padding: 3px 6px; border-bottom: 0; background: var(--panel); box-shadow: inset 0 -1px var(--border-strong); font-size: 12px; font-weight: 400; }
-  & :is(.speech-panel, .bma-panel) :is(th, td):first-child { padding-left: 12px; }
-  & .speech-panel tbody td:first-child, & .bma-panel tbody td { padding-block: 5px; }
-  & .speech-panel th:first-child { width: 62px; }
-  & :is(.speech-panel .request-text, .bma-panel .name) { font-weight: 700; }
-  & .speech-panel tr.unacknowledged .call-prefix, & .speech-panel tr.urgent .call-prefix { color: inherit; }
-  & .speech-panel .call-tag { font-size: 12px; letter-spacing: 0; }
+  & :is(.speech-panel, .bma-panel) .panel-body { padding: 2px 10px 10px; }
+  & .tile-grid .tile { --tile: var(--field); --tile-hover: var(--field-hover); border-color: transparent; font-weight: 700; }
+  & .speech-panel .tile:is(.alert, .urgent) .call-prefix { color: inherit; }
 
   & .log-panel .panel-header { flex-wrap: nowrap; }
   & .log-panel .panel-header .count { order: -1; }
@@ -282,11 +278,6 @@
   & .current-event .signal-toggle { min-width: 38px; height: 36px; padding: 0; }
   & .current-event .signal-toggle.off { border-color: transparent; background: var(--unseen); color: var(--warn-text); }
   & .current-event .alarm { height: 36px; padding: 0 15px; font-size: 14.5px; }
-  & .current-event .incident-command { gap: 3px 20px; padding: 7px 12px; border-bottom: 0; background: var(--accent-soft); font-size: 13px; }
-  & .current-event .incident-command .leader-dot { display: none; }
-  & .current-event .incident-command .leader-name { font-weight: 700; }
-  & .current-event .incident-player { flex-direction: row; }
-  & .current-event .incident-player select { height: 24px; border-radius: 5px; font-size: 13px; font-weight: 700; }
   /* Die Treffer schieben den Inhalt nach unten, statt die Fahrzeugliste zu verdecken. */
   & .current-event .dispatch-toolbar { flex: none; flex-wrap: wrap; gap: 6px; padding: 10px 12px; border-bottom: 1px solid var(--border); }
   & .current-event .vehicle-combobox { display: contents; }
@@ -303,7 +294,7 @@
   & .current-event .quick-unit { border-color: transparent; min-width: 42px; height: 34px; padding: 0 8px; background: var(--field); color: var(--text); font-size: 12.5px; letter-spacing: 0; }
   & .current-event .quick-unit.selected { border-color: transparent; background: var(--toggle-on); color: var(--toggle-on-text); }
   & .current-event .dispatch-state { padding: 7px 12px; background: var(--note); font-size: 13px; }
-  & .current-event :is(.table-head, .feedback-head) { padding: 6px 12px 4px; border-bottom: 0; font-size: 12.5px; font-weight: 400; }
+  & .current-event .table-head { padding: 6px 12px 4px; border-bottom: 0; font-size: 12.5px; font-weight: 400; }
   & .current-event :is(.table-head, .vehicle-row) { gap: 9px; }
   & .current-event .vehicle-row { min-height: 34px; padding: 3px 12px; }
   & .current-event .vehicle-row.staged { border-left: 0; background: var(--row-selected); }
@@ -316,16 +307,27 @@
   & .current-event .vehicle-name select { height: 25px; max-width: 100%; margin-bottom: 3px; border-radius: 5px; font-size: 12.5px; }
   & .current-event .leader-badge { padding: 3px 6px; border: 0; border-radius: 4px; background: var(--field); font-size: 12px; font-weight: 700; }
   & .current-event .leader-badge .leader-dot { display: none; }
-  & .current-event .feedback-pane { background: none; }
-  & .current-event .timeline-row { grid-template-columns: 16px minmax(0, 1fr); gap: 8px; padding: 7px 12px; border-left: 0; background: none; font-size: 13px; opacity: 1; }
-  & .current-event .timeline-row.feedback { background: var(--note); }
-  & .current-event .timeline-row .timeline-content > span { margin-top: 1px; color: var(--text); }
-  & .current-event .timeline-row.system .timeline-content > span { color: var(--text-dim); }
-  & .current-event .timeline-row.command .timeline-content strong { color: var(--text); }
-  & .current-event .timeline-content time { font-size: 13px; }
-  & .current-event .feedback-form { gap: 6px; padding: 8px 12px; }
-  & .current-event .feedback-form textarea { min-height: 40px; font-size: 13px; }
   & .current-event .error { padding: 7px 12px; font-size: 13px; }
+
+  /* ---------- Einsatzleitung und Rückmeldungen ---------- */
+  & .incident-command { padding: 8px 12px; border-bottom: 0; background: var(--accent-soft); font-size: 13px; }
+  & .incident-command .leader-pick { height: 30px; border-color: transparent; border-radius: 5px; background: var(--panel); }
+  & .incident-command .leader-pick select { font-weight: 700; }
+  & .incident-command .leader-tag { font-size: 11.5px; }
+  & .feedback-pane { font-size: 13px; }
+  & .feedback-pane .feedback-head { padding: 6px 12px 4px; border-bottom: 0; }
+  & .feedback-pane .title { color: var(--text); font-size: 13.5px; font-weight: 700; }
+  & .feedback-pane .filter { font-size: 12.5px; }
+  & .feedback-pane :is(.timeline-row, .folded) { grid-template-columns: 38px minmax(0, 1fr); padding: 5px 12px; border-bottom: 0; }
+  & .feedback-pane :is(.timeline-row:has(.edit, .danger), .folded) { grid-template-columns: 38px minmax(0, 1fr) auto; }
+  & .feedback-pane :is(.timeline-row.system, .timeline-row.command, .folded) { font-size: 12.5px; }
+  & .feedback-pane .timeline-row.feedback { background: var(--note); }
+  & .feedback-pane .quick-feedback { gap: 5px; padding: 8px 10px 0; }
+  & .feedback-pane .quick-feedback button:not(.toggle) { min-height: 27px; border-color: transparent; background: var(--field); color: var(--text); font-size: 12.5px; }
+  & .feedback-pane .quick-feedback button:not(.toggle):hover:not(:disabled) { background: var(--row-selected); }
+  & .feedback-pane .feedback-form { margin: 8px 10px 10px; border-color: transparent; background: var(--field); }
+  & .feedback-pane .feedback-form:focus-within { outline: 2px solid var(--focus); outline-offset: 1px; }
+  & .feedback-pane :is(.feedback-form textarea, .from) { font-size: 13px; }
 
   /* ---------- Karte ---------- */
   & .map-wrapper { background: var(--bg); }
@@ -366,8 +368,11 @@
 }
 
 /* ---------- Enge Fenster: jedes Fenster richtet sich nach seiner eigenen Breite ---------- */
-@container (max-width: 178px) {
+@container (max-width: 200px) {
   :root[data-brand='elbstadt'] .speech-panel .call-prefix { display: none; }
+}
+@container (max-width: 178px) {
+  :root[data-brand='elbstadt'] .speech-panel .tile-grid .tile { gap: 4px; padding-inline: 6px; }
   :root[data-brand='elbstadt'] .vehicles-panel {
     & .group-header { gap: 4px; font-size: 12.5px; }
     & .vehicle-main { gap: 5px; }

@@ -66,9 +66,9 @@ describe('Aktueller Einsatz', () => {
     app.events = [event];
     app.assignEvent = event;
 
-    const { container } = render(CurrentEventPanel);
+    render(CurrentEventPanel);
 
-    const select = container.querySelector<HTMLSelectElement>('.incident-player select')!;
+    const select = screen.getByLabelText<HTMLSelectElement>('Spieler');
     expect(select.value).toBe('3');
 
     await fireEvent.change(select, { target: { value: '2' } });
@@ -306,9 +306,9 @@ describe('Aktueller Einsatz', () => {
   });
 
   it('zeigt Sprechwünsche im Verlauf ohne eigene Aktion', () => {
-    render(CurrentEventPanel);
+    const { container } = render(CurrentEventPanel);
 
-    expect(screen.getByText('Rettung Auenburg 4-RTW-B mit Sprechwunsch')).toBeTruthy();
+    expect(container.querySelector('.timeline-row.speech')?.textContent).toContain('4-RTW-BSprechwunsch');
     expect(screen.queryByRole('button', { name: /Sprechwunsch .* abarbeiten/ })).toBeNull();
   });
 
@@ -337,14 +337,13 @@ describe('Aktueller Einsatz', () => {
     render(CurrentEventPanel);
 
     const controlRoomNote = await screen.findByText('DLK Rettung benötigt');
-    const manualLeaderChange = screen.getByText('Einsatzleiter FW gewechselt: 1-HLF-1 → 1-ELW-1');
-    const automaticLeaderChange = screen.getByText('Einsatzleiter RD automatisch bestimmt: 4-RTW-A');
     expect(controlRoomNote.closest('.timeline-row')?.classList.contains('feedback')).toBe(true);
-    expect(controlRoomNote.closest('.timeline-row')?.textContent).toContain('Leitstelle');
+    expect(screen.queryByText(/Einsatzleiter FW gewechselt/)).toBeNull();
+    await fireEvent.click(screen.getByRole('button', { name: /2 Systemmeldungen/ }));
+    const manualLeaderChange = screen.getByText(/Einsatzleiter FW gewechselt: 1-HLF-1 → 1-ELW-1/);
+    const automaticLeaderChange = screen.getByText(/Einsatzleiter RD automatisch bestimmt: 4-RTW-A/);
     expect(manualLeaderChange.closest('.timeline-row')?.classList.contains('command')).toBe(true);
-    expect(manualLeaderChange.closest('.timeline-row')?.textContent).toContain('Einsatzleitung');
     expect(automaticLeaderChange.closest('.timeline-row')?.classList.contains('system')).toBe(true);
-    expect(automaticLeaderChange.closest('.timeline-row')?.textContent).toContain('System');
   });
 
   it('zeigt Vormerkungen ohne separate Dispositionsspalte', () => {
@@ -392,11 +391,8 @@ describe('Aktueller Einsatz', () => {
     ];
     const { container } = render(CurrentEventPanel);
 
-    const command = screen.getByLabelText('Einsatzleitung');
-    expect(command.textContent).toContain('Einsatzleiter FW1-HLF-1');
-    expect(command.textContent).toContain('Einsatzleiter RD1-RTW-A');
-    expect(command.querySelector('.leader-dot.fire')).toBeTruthy();
-    expect(command.querySelector('.leader-dot.rescue')).toBeTruthy();
+    expect(screen.getByLabelText<HTMLSelectElement>('Einsatzleiter FW').selectedOptions[0].textContent).toBe('1-HLF-1');
+    expect(screen.getByLabelText<HTMLSelectElement>('Einsatzleiter RD').selectedOptions[0].textContent).toBe('1-RTW-A');
     const rows = Array.from(container.querySelectorAll<HTMLElement>('.vehicle-row.assigned'));
     const fireBadge = rows.find((row) => row.textContent?.includes('1-HLF-1'))?.querySelector('.leader-badge');
     const rescueBadge = rows.find((row) => row.textContent?.includes('1-RTW-A'))?.querySelector('.leader-badge');
