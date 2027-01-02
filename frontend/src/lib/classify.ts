@@ -425,7 +425,7 @@ const THL_WORDS = [
 // Vor der Wasser-Prüfung, weil "Flughafen" sonst als Hafen zählt und "Fahrzeug" nicht nach Wasser gehört.
 const THL_PHRASES = [
   'straße unter wasser', 'strasse unter wasser', 'person in aufzug', 'person im aufzug', 'person in fahrstuhl', 'person im fahrstuhl',
-  'luftnotlage', 'person unter fahrzeug',
+  'luftnotlage', 'person unter fahrzeug', 'person unter skulptur',
 ];
 const MED_WORDS = [
   'med', 'notfall', 'herz', 'kreislauf', 'sturz', 'gestürzt', 'gestuerzt', 'blutung', 'bewusstlos', 'atemnot', 'reanimation', 'verletzt',
