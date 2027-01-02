@@ -97,6 +97,23 @@ describe('Klinikziele in der Fahrzeugübersicht', () => {
   });
 });
 
+describe('Klinik für die Hubschrauber', () => {
+  const heli = (id: number, gameId: string, name: string): Vehicle => ({ ...transport(id, 'A'), game_vehicle_id: gameId, name, type: 'RTH', status: 4 });
+
+  it.each([[[505, 509], true], [[505], false]])('Codes %j der Mod: Christoph Elbstadt zuweisbar %s, Christoph 112 nie', async (commands, offered) => {
+    app.adapter = { game: true, round: true, version: '2.16.10', seenAt: Date.now(), commands };
+    app.vehicles = [heli(1, 'Christoph_82', 'Christoph Elbstadt'), heli(2, 'Christoph_84', 'Christoph 112')];
+    app.hospitalReservations = [{ ...app.hospitalReservations[1], hospital_name: 'Krankenhaus Lichtenau' }];
+    const user = userEvent.setup();
+    render(VehiclesPanel);
+    await user.click(screen.getByRole('tab', { name: /Rettungsdienst/ }));
+
+    expect(Boolean(screen.queryByRole('button', { name: 'Christoph Elbstadt eine Klinik zuweisen' }))).toBe(offered);
+    expect(screen.queryByRole('button', { name: /Christoph 112 .*Klinik/ })).toBeNull();
+    expect(screen.getByText('→ Krankenhaus Lichtenau · Intensiv')).toBeTruthy();
+  });
+});
+
 describe('Zugalarm in der Fahrzeugübersicht', () => {
   it('erscheint an den Hauptwachen nur bei einem offenen Einsatz', async () => {
     app.vehicles = [fireVehicle(1, 1, 'HLF'), fireVehicle(2, 2, 'HLF')];

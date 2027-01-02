@@ -65,6 +65,7 @@ export function typeToken(v: Vehicle): string {
 }
 
 export function isHospitalTransportUnit(v: Vehicle): boolean {
+  if (['Christoph_82', 'Christoph_84'].includes(v.game_vehicle_id)) return true;
   return ['RTW', 'ITW'].includes(typeToken(v));
 }
 

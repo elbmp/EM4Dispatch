@@ -6,7 +6,9 @@ declare(strict_types=1);
 // nie etwas, das sie nicht kennen.
 
 // 505 Klinik zuweisen, 506 Sprechaufforderung (J), 507 nächste Alarmierung ohne Sondersignal, 508 Status setzen. 501 schaltet frei.
-const GAME_COMMAND_CODES = [505, 506, 507, 508];
+// 509 ist kein Befehl: Beide Seiten zeigen damit, dass das 505 auch für Christoph Elbstadt gilt.
+const GAME_FEATURE_RTH_HOSPITAL = 509;
+const GAME_COMMAND_CODES = [505, 506, 507, 508, GAME_FEATURE_RTH_HOSPITAL];
 // Länger still, und der Adapter gilt als weg: ein J käme sonst Minuten später an.
 const GAME_COMMAND_ADAPTER_MAX_AGE = 15;
 const GAME_COMMAND_SYNC_SECONDS = 30;

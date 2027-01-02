@@ -4,6 +4,12 @@ Der Hub und die Startseite von Elbstadt zeigen diese Abschnitte, ausgeliefert ü
 `adapter.php/v1/changelog`. Neue Einträge kommen nach oben, mit dem Tag, an dem sie live
 gehen, und einem kurzen Titel in der Überschrift.
 
+## 2027-01-02 Klinik für die Hubschrauber
+
+### Neu
+- Elbstadt: Christoph Elbstadt bekommt seine Klinik jetzt wie ein RTW von der Leitstelle und belegt dort ein Bett. Das geht mit der nächsten Version der Mod.
+- Elbstadt: Christoph 112 fliegt immer nach Lichtenau und merkt sich sein Bett dort selbst vor. Das Ziel steht am Fahrzeug.
+
 ## 2027-01-02 UKELB, Hansenstift und Kunsthalle
 
 ### Neu

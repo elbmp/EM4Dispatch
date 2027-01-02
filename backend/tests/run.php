@@ -221,7 +221,7 @@ test_case('Abgleich schickt Freischaltung und nur offene Vormerkungen', static f
 });
 
 test_case('Spielbefehle sind bekannt, Sperren kommen mit jedem Abgleich', static function (): void {
-    expect_same([505, 506, 507, 508], GAME_COMMAND_CODES);
+    expect_same([505, 506, 507, 508, 509], GAME_COMMAND_CODES);
     expect_same([['code' => 501, 'fields' => [508]], ['code' => 508, 'fields' => ['1_RTW_1', 6, 1]]], game_sync_payloads([501, 508], [], ['1_RTW_1']));
     expect_same([['code' => 501, 'fields' => [506]]], game_sync_payloads([501, 506], [], ['1_RTW_1']));
 });
@@ -303,10 +303,12 @@ test_case('Fahrzeugstatus wird vor dem Speichern geprüft', static function (): 
     expect_true(!valid_vehicle_status('C'));
 });
 
-test_case('Klinikzuweisung gilt nur für RTW und ITW', static function (): void {
+test_case('Klinikzuweisung gilt nur für RTW, ITW und RTH', static function (): void {
     expect_true(is_hospital_transport_vehicle(['game_vehicle_id' => '4_RTW_B', 'name' => '4-RTW-B', 'type' => '24']));
     expect_true(is_hospital_transport_vehicle(['game_vehicle_id' => '2_ITW_R', 'name' => '2-ITW-R', 'type' => 'ITW']));
     expect_true(!is_hospital_transport_vehicle(['game_vehicle_id' => '4_NEF_A', 'name' => '4-NEF-A', 'type' => 'NEF']));
+    expect_true(is_hospital_transport_vehicle(['game_vehicle_id' => 'Christoph_82', 'name' => 'Christoph Elbstadt', 'type' => 'RTH']));
+    expect_true(is_hospital_transport_vehicle(['game_vehicle_id' => 'Christoph_84', 'name' => 'Christoph 112', 'type' => 'RTH']));
 });
 
 test_case('Klinikvormerkung folgt dem Statusablauf', static function (): void {

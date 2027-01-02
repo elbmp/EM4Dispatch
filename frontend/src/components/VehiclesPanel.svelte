@@ -5,7 +5,8 @@
   import { Check, Hospital, Play, Plus, Search, TrafficCone, TriangleAlert, TruckFire, Undo2 } from '../lib/fontawesome-icons';
   import { api } from '../lib/api';
   import { isElbstadt } from '../lib/mod-brand';
-  import { actionUnits, canStage, hasLoeschzug, isHospitalTransportUnit, loeschzugFor, stationColumns, stationColumnsMixed, stationGroups, tabLabel, vehicleDisplayName, vehicleTypeLabel, type MainTab, type StationGroup } from '../lib/classify';
+  import { actionUnits, canStage, hasLoeschzug, loeschzugFor, stationColumns, stationColumnsMixed, stationGroups, tabLabel, vehicleDisplayName, vehicleTypeLabel, type MainTab, type StationGroup } from '../lib/classify';
+  import { canAssignHospital } from '../lib/hospital-reservations';
   import { refreshState } from '../lib/polling';
   import { canReassign, startReassignDrag } from '../lib/reassign';
   import { roadLocationLabel } from '../lib/routing';
@@ -286,7 +287,7 @@
                         <span class="warn" data-tooltip="Nicht eingerückt" aria-label="Nicht eingerückt"><FaIcon icon={TriangleAlert} size={13} /></span>
                       {/if}
                     </button>
-                    {#if isHospitalTransportUnit(v) && ([4, 5, 7].includes(Number(v.status)) || reservation)}
+                    {#if canAssignHospital(v) && ([4, 5, 7].includes(Number(v.status)) || reservation)}
                       <button class="ghost row-action hospital-action" class:intensive={reservation?.bed_type === 'icu'} data-tooltip={reservation ? 'Klinikzuweisung ändern' : 'Klinik zuweisen'} aria-label={`${displayName(v)} ${reservation ? 'Klinikzuweisung ändern' : 'eine Klinik zuweisen'}`} disabled={!canWrite()} onclick={(e) => { e.stopPropagation(); app.hospitalAssignmentVehicleId = v.id; }}>
                         <FaIcon icon={Hospital} size={14} />
                       </button>
