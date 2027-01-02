@@ -621,7 +621,7 @@ export async function pollLogs(): Promise<void> {
       app.lastLogBatch = [];
     }
     logsInitialized = true;
-    broadcastPollingLogs(broadcastRows, logCursor, receivedAt, app.adapter ? { ...app.adapter } : null);
+    broadcastPollingLogs(broadcastRows, logCursor, receivedAt, plain(app.adapter));
   } catch (error) {
     if (controller.signal.aborted || requestGeneration !== generation) return;
     logFailures += 1;
@@ -766,7 +766,7 @@ export function pollingSnapshot(): PollingSnapshot {
     logsHealthy: app.logsHealthy,
     lastSuccessfulSync: app.lastSuccessfulSync,
     lastSuccessfulLogPoll: app.lastSuccessfulLogPoll,
-    adapter: app.adapter ? { ...app.adapter } : null,
+    adapter: plain(app.adapter),
     lastError: app.lastError,
     logError: app.logError,
   };
